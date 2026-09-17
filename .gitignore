@@ -1,0 +1,20 @@
+# macOS / Google Drive
+.DS_Store
+.Spotlight-V100
+.Trashes
+Icon?
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Regenerable analysis outputs.
+# Everything under derived/ is produced by analysis.py from the three source files,
+# which are tracked — so the repository stays reproducible without carrying ~3 MB of
+# derived CSV that churns on every run.
+derived/
+
+# figures/ IS tracked: the plots are small and are referenced as deliverables.
