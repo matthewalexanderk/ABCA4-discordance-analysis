@@ -204,16 +204,72 @@ reason for each group in the output.
 > **contradicts** the prediction once the convention is applied. Reporting the tabulated match would
 > have been a false confirmation.
 
-### ⚠ Group 5 may be mis-specified (flag to supervisor; do not silently amend)
+### Group 5 is mis-labelled, not mis-selected — RESOLVED 2026-09-17
 
-Group 5 is defined as "physicochemical **severity**", but `Envision_deltaPI` and
-`Envision_deltavolume` are **signed** differences — a positive value means the mutant residue has a
-higher pI or greater volume, not that the substitution is more severe. A severity measure would
-require the **absolute** value.
+Group 5 is defined as "physicochemical **severity**", but `Envision_deltaPI` is a **signed**
+difference: positive means the mutant residue has a higher isoelectric point, not that the
+substitution is more severe. A severity measure would need the **absolute** value.
 
-The observed +0.58 therefore reads as *"substitutions toward higher pI favour the AM-direction"* — a
-directional chemistry claim, not the severity claim the group name asserts. Switching to |ΔpI| now
-would be a post-hoc specification change; the mis-match is disclosed instead.
+**Decision: the primary model is unchanged. The claim is corrected instead.**
+
+Reasoning:
+
+- The pre-registration specified *"Envision_deltavolume (or nearest surviving Envision delta)"* —
+  it asked for a **delta**, and `Envision_deltaPI` is one. **The selection rule was followed
+  correctly.** The defect is in the group's *name*, which was an imprecise label written in advance
+  for a quantity a signed delta does not measure.
+- Substituting `|ΔpI|` now would be post-hoc — not because the substitution is wrong in principle,
+  but because the **trigger to look is having seen β = +0.49**. That is precisely the mechanism
+  pre-registration exists to prevent.
+- The honest correction is to change what is *claimed*, not what was *measured*.
+
+**Report as:** *"substitutions toward a higher isoelectric point favour the AM-direction"* — a
+directional chemistry finding. **Do not report as** "physicochemical severity loads AM-direction".
+
+**Permitted addition:** `|ΔpI|` may be fitted as an **explicitly post-hoc sensitivity**, labelled
+as such, and must never replace the primary specification or be presented as confirmatory.
+
+### Feature provenance — describe functionally, do not cite tools as the source
+
+**Decision:** until the pipeline author confirms it, do **not** cite mCSM, DDMut, Arpeggio, Envision,
+DeMaSk, ConSurf or MTR as having *generated* these columns. Describe each feature by what it
+measures, and reference the tools as "consistent with" rather than "produced by".
+
+Reasoning: the attribution in §7C is inferred from column names alone. The set spans **seven
+different tools**, which points to a bespoke aggregation rather than any single tool's native
+output — so only the person who built the file can confirm it. Citing a paper for a column it did
+not generate is a concrete, checkable error; describing the column accurately is never wrong, and
+the analysis does not depend on the attribution either way.
+
+### Data provenance dates — record the absence explicitly
+
+**Decision:** state in the notebook that the ClinVar release, gnomAD version and AlphaMissense
+export date are **not recorded**, rather than leaving the fields blank.
+
+Reasoning: an explicit "unknown" is auditable; a blank reads as an oversight. The SHA-256 checksums
+already pin exact file contents, which is the reproducibility-critical part — version strings add
+provenance context, not reproducibility.
+
+### ESM1b genome-wide baseline — not required; use the within-tool comparison
+
+**Decision:** do not block on downloading the Brandes et al. proteome-wide predictions.
+
+Reasoning: **AlphaMissense reports 32% likely-pathogenic genome-wide and calls 43.0% on ABCA4** —
++11 points, for a tool with **no sequence-window limitation whatsoever**. ABCA4 is therefore
+genuinely elevated independent of ESM1b's tiling.
+
+That converts the open question from *"we cannot distinguish constraint from artefact"* into
+*"there is real constraint in this protein, and ESM1b's 61.3% may additionally reflect windowing."*
+It does not quantify ESM1b's specific excess, so the download remains an **optional refinement**,
+not a prerequisite.
+
+**Discussion sentence, using only verified numbers:**
+
+> AlphaMissense classifies 43.0% of possible ABCA4 substitutions as likely pathogenic against a
+> reported proteome-wide rate of 32%, indicating genuine constraint in this protein. ESM1b's
+> markedly higher rate of 61.3% at its published threshold may reflect that constraint together
+> with the effect of scoring a 2,273-residue protein through overlapping 1,022-residue windows;
+> the two contributions cannot be separated without a proteome-wide ESM1b baseline.
 
 **Mandatory sensitivity run:** repeat the primary model without `MTR_score`. MTR is derived from
 population missense depletion, partially encoding the same frequency signal AlphaMissense was

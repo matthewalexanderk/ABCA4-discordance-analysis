@@ -1130,11 +1130,11 @@ memory.*
 - **Events per variable.** Peduzzi P et al. (1996) *A simulation study of the number of events per
   variable in logistic regression analysis.* **J Clin Epidemiol 49:1373–1379.**
   doi:10.1016/s0895-4356(96)00236-3 — the classic 10-EPV rule.
-- **Modern sample-size guidance.** Riley RD et al., *Minimum sample size for developing a
-  multivariable prediction model: Part II — binary outcomes*, **Stat Med**. More principled than a
-  flat EPV rule.
-  > ⚠ The Crossref lookup returned the **correction notice** (Stat Med 38:5672, doi:10.1002/sim.8409),
-  > not the original article. Pin the original Part II paper before citing.
+- **Modern sample-size guidance.** ✅ *Resolved 2026-09-17.* Riley RD et al. *Minimum sample size
+  for developing a multivariable prediction model: Part II — binary and time-to-event outcomes.*
+  **Stat Med 38:1276–1296**, doi:**10.1002/sim.7992**.
+  Do **not** cite in its place: the correction notice (Stat Med 38:5672, doi:10.1002/sim.8409) or
+  Part I, continuous outcomes (doi:10.1002/sim.7993).
 - **Bootstrap confidence intervals for coefficients.** Efron B & Tibshirani RJ (1993)
   *An Introduction to the Bootstrap*, Chapman & Hall. (A book — not indexed in Crossref, so
   unverified by that route; standard reference.)
