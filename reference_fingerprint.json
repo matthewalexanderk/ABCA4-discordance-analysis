@@ -1,0 +1,61 @@
+{
+  "bootstrap_excludes_0": {
+    "Consurf_score": false,
+    "DDmut_score": true,
+    "Envision_deltaPI": true,
+    "HH:1.50": true,
+    "MTR_score": false
+  },
+  "bootstrap_mean": {
+    "Consurf_score": -0.203336,
+    "DDmut_score": -0.827411,
+    "Envision_deltaPI": 0.493077,
+    "HH:1.50": 0.398985,
+    "MTR_score": 0.181076
+  },
+  "counts": {
+    "ambiguous_band": 311,
+    "analysis_cohort": 3405,
+    "annotated": 3915,
+    "discordant": 958,
+    "dual_scored": 3911,
+    "primary": 301,
+    "primary_am_direction": 64,
+    "primary_am_positions": 52,
+    "primary_esm_direction": 237,
+    "primary_positions": 262,
+    "with_gnomad": 647
+  },
+  "features_primary": [
+    "DDmut_score",
+    "Consurf_score",
+    "MTR_score",
+    "HH:1.50",
+    "Envision_deltaPI"
+  ],
+  "features_secondary": [
+    "DDmut_score",
+    "Consurf_score",
+    "MTR_score",
+    "HH:1.50",
+    "Envision_deltaPI",
+    "d_Hbond",
+    "IUPRED_score",
+    "Demask_matrix"
+  ],
+  "final_C": 0.03,
+  "final_coefficients": {
+    "Consurf_score": -0.186867,
+    "DDmut_score": -0.680572,
+    "Envision_deltaPI": 0.381752,
+    "HH:1.50": 0.328134,
+    "MTR_score": 0.176219
+  },
+  "n_after_vif": 51,
+  "n_eligible": 131,
+  "permutation_null_mean": 0.498156,
+  "permutation_observed": 0.839145,
+  "permutation_p": 0.004975,
+  "primary_auc_mean": 0.832999,
+  "primary_auc_sd": 0.024802
+}

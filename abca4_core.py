@@ -1,0 +1,467 @@
+"""Shared analytical core for the ABCA4 AlphaMissense/ESM1b discordance analysis.
+
+Every notebook edition imports from this module, so the analysis logic exists in exactly one
+place. The notebooks differ only in narration; if they ever disagree on a number, that is a bug
+and `test_equivalence.py` is designed to catch it.
+
+Nothing here prints or plots except where explicitly named `*_plot`. Functions take data and
+return data, so they can be tested without a notebook.
+
+Reference values (recorded 2026-09-18, environment pinned in requirements.txt):
+    cohort_analysis      3405        primary_auc_mean     0.833
+    discordant_total      958        primary_n             301
+    primary_am_direction   64        permutation_p       0.005
+"""
+
+from __future__ import annotations
+
+import hashlib
+import platform
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+# --------------------------------------------------------------------------------------
+# Fixed settings. These are pre-registered in analysis_plan.md and must not be changed
+# without recording the change there.
+# --------------------------------------------------------------------------------------
+RANDOM_STATE = 42
+
+AM_PATHOGENIC = 0.564       # Cheng et al. 2023, Science — threshold for 90% precision
+AM_AMBIGUOUS_LOW = 0.34     # below this AlphaMissense reports "likely benign"
+ESM_PATHOGENIC = -7.5       # Brandes et al. 2023, Nat Genet — TPR 81% / TNR 82%
+
+EXCLUDED_SOURCES = ["COSMIC", "Cornelis et al., 2022"]
+
+C_GRID = [0.1, 0.3, 1.0, 3.0, 10.0]                                # original, kept for the boundary check
+C_GRID_EXTENDED = [0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0]    # used throughout
+N_OUTER, N_INNER = 5, 3
+N_BOOT, N_BOOT_ROBUST = 1000, 500
+N_PERM, PERM_C = 200, 0.03
+
+CORR_CUTOFF, VIF_CUTOFF = 0.99, 5.0
+PRIMARY_BUDGET, SECONDARY_BUDGET = 5, 8
+
+METADATA_COLUMNS = {
+    "key", "Variant", "Significance", "Source", "Annotation", "Position", "position",
+    "esm1b", "am", "am_class", "am_pathogenic", "esm_pathogenic", "direction",
+    "discordant", "is_gnomad", "region", "am_ambiguous",
+}
+
+
+# --------------------------------------------------------------------------------------
+# Provenance
+# --------------------------------------------------------------------------------------
+def sha256(path: Path, chunk: int = 1 << 20) -> str:
+    """SHA-256 of a file, so a changed input is detectable rather than silent."""
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(chunk), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def environment_record(paths: dict[str, Path]) -> dict:
+    """Versions and input checksums, for the reproducibility cell."""
+    import scipy
+    import sklearn
+    return {
+        "python": sys.version.split()[0],
+        "platform": platform.platform(),
+        "numpy": np.__version__,
+        "pandas": pd.__version__,
+        "scipy": scipy.__version__,
+        "sklearn": sklearn.__version__,
+        "random_state": RANDOM_STATE,
+        "checksums": {name: sha256(p) for name, p in paths.items()},
+    }
+
+
+# --------------------------------------------------------------------------------------
+# Data loading and cohort construction
+# --------------------------------------------------------------------------------------
+def load_inputs(data_dir: Path | str = ".") -> dict[str, pd.DataFrame]:
+    """Read the three source files exactly as they are on disk."""
+    d = Path(data_dir)
+    am = pd.read_csv(d / "AlphaMissense-Search-P78363.tsv", sep="\t")
+    am.columns = [c.lstrip("# ").strip() for c in am.columns]   # header line begins with '#'
+    return {
+        "esm": pd.read_csv(d / "ESM1b-P78363.csv"),
+        "am": am,
+        "features": pd.read_csv(d / "ABCA4_mutations_annotated_with_features.csv"),
+    }
+
+
+def build_cohorts(raw: dict[str, pd.DataFrame]) -> dict:
+    """Merge, apply exclusions and thresholds, and derive every cohort used downstream.
+
+    Returns a dict whose keys are the cohort names used in the notebooks, plus a `counts`
+    entry recording the size at each filtering step (the cohort-flow diagram in the README).
+    """
+    esm = raw["esm"].rename(columns={"variant": "key", "score": "esm1b", "pos": "position"})
+    am = raw["am"].copy()
+    am["key"] = am["a.a.1"] + am["position"].astype(str) + am["a.a.2"]
+    am_slim = am.rename(columns={"pathogenicity score": "am"})[["key", "am"]]
+    feat = raw["features"].rename(columns={"Variant": "key", "Position": "position"})
+
+    df = (feat
+          .merge(esm[["key", "esm1b"]], on="key", how="left")
+          .merge(am_slim, on="key", how="left"))
+
+    counts = {"annotated": len(df)}
+    df = df[df[["esm1b", "am"]].notna().all(axis=1)].copy()
+    counts["dual_scored"] = len(df)
+    df = df[~df["Source"].isin(EXCLUDED_SOURCES)].copy()
+    counts["analysis_cohort"] = len(df)
+
+    df["am_pathogenic"] = df["am"] >= AM_PATHOGENIC
+    df["esm_pathogenic"] = df["esm1b"] <= ESM_PATHOGENIC
+    df["is_gnomad"] = df["Source"] == "gnomAD"
+
+    labelled = df[df["Significance"].isin(["Benign", "Pathogenic"])].copy()
+    labelled["y_true"] = labelled["Significance"] == "Pathogenic"
+
+    disc = df[df["am_pathogenic"] != df["esm_pathogenic"]].copy()
+    disc["direction"] = np.where(disc["am_pathogenic"], "AM_direction", "ESM_direction")
+    disc["am_ambiguous"] = disc["am"].between(AM_AMBIGUOUS_LOW, AM_PATHOGENIC, inclusive="left")
+    counts["discordant"] = len(disc)
+    counts["ambiguous_band"] = int(disc["am_ambiguous"].sum())
+
+    primary = disc[~disc["am_ambiguous"]].copy()          # ambiguous band excluded
+    counts["with_gnomad"] = len(primary)
+    selection = primary[~primary["is_gnomad"]].copy()     # the arm that fixes the feature set
+    counts["primary"] = len(selection)
+    counts["primary_am_direction"] = int((selection["direction"] == "AM_direction").sum())
+    counts["primary_esm_direction"] = int((selection["direction"] == "ESM_direction").sum())
+    counts["primary_positions"] = int(selection["position"].nunique())
+    counts["primary_am_positions"] = int(
+        selection.loc[selection["direction"] == "AM_direction", "position"].nunique())
+
+    return {"merged": df, "labelled": labelled, "discordant": disc,
+            "with_gnomad": primary, "selection": selection, "counts": counts}
+
+
+# --------------------------------------------------------------------------------------
+# Metrics
+# --------------------------------------------------------------------------------------
+def binary_metrics(y_true: pd.Series, y_pred: pd.Series) -> dict:
+    """Confusion counts plus MCC, precision, recall, F1 and specificity."""
+    tp = int((y_true & y_pred).sum())
+    fp = int((~y_true & y_pred).sum())
+    fn = int((y_true & ~y_pred).sum())
+    tn = int((~y_true & ~y_pred).sum())
+    prec = tp / (tp + fp) if tp + fp else float("nan")
+    rec = tp / (tp + fn) if tp + fn else float("nan")
+    spec = tn / (tn + fp) if tn + fp else float("nan")
+    f1 = 2 * prec * rec / (prec + rec) if prec + rec else float("nan")
+    denom = np.sqrt(float(tp + fp) * (tp + fn) * (tn + fp) * (tn + fn))
+    mcc = ((tp * tn) - (fp * fn)) / denom if denom else float("nan")
+    return {"TP": tp, "FP": fp, "TN": tn, "FN": fn, "MCC": mcc,
+            "precision": prec, "recall": rec, "F1": f1, "specificity": spec}
+
+
+def vif_series(frame: pd.DataFrame) -> pd.Series:
+    """VIF by definition, 1 / (1 - R^2) of each column regressed on the others.
+
+    The inverse-correlation-matrix shortcut is faster but returns large negative nonsense under
+    exact linear dependence rather than diverging. Such dependencies exist in this feature set
+    (Envision_deltaWeight = AA2_weight - AA1_weight) and are invisible to pairwise correlation
+    when no single pair exceeds the cutoff.
+    """
+    X = frame.to_numpy(dtype=float)
+    out = {}
+    for i, col in enumerate(frame.columns):
+        y = X[:, i]
+        design = np.column_stack([np.ones(len(X)), np.delete(X, i, axis=1)])
+        coef, *_ = np.linalg.lstsq(design, y, rcond=None)
+        ss_res = float(((y - design @ coef) ** 2).sum())
+        ss_tot = float(((y - y.mean()) ** 2).sum())
+        r2 = 1.0 if ss_tot == 0 else 1.0 - ss_res / ss_tot
+        out[col] = np.inf if r2 >= 1 - 1e-10 else 1.0 / (1.0 - r2)
+    return pd.Series(out)
+
+
+# --------------------------------------------------------------------------------------
+# Feature selection — outcome-blind, five stages (see analysis_plan.md §6)
+# --------------------------------------------------------------------------------------
+ARPEGGIO_TYPES = ["Covalent", "VDWClash", "VDW", "Proximal", "Hbond", "WeakHbond", "Ionic",
+                  "Aromatic", "Hydrophobic", "Carbonyl", "Polar", "WeakPolar", "PI-PI",
+                  "Carbon-PI", "Cation-PI", "Donor-PI", "MetalSulphur-PI", "Amide-Amide",
+                  "Amide-Ring"]
+PHARMACOPHORES = ["Hydro", "Pos", "Neg", "Acc", "Don", "Aro", "Sul", "Neutral"]
+
+GROUP_NAMES = {
+    1: "Stability / ddG", 2: "Evolutionary conservation", 3: "Regional constraint",
+    4: "Packing / burial",
+    # Renamed 2026-09-17 from "Physicochemical severity": the selected feature is a SIGNED
+    # difference, so it measures direction of chemical change, not magnitude.
+    5: "Physicochemical change (directional)",
+    6: "Interaction disruption", 7: "Disorder", 8: "DMS substitution propensity",
+}
+
+PREFERENCE = {
+    1: (["DDmut_score"], "sole member; the direct ddG estimate"),
+    2: (["Consurf_score", "Envision_delta_PSIC", "Envision_AA2_PSIC", "Envision_AA1_PSIC"],
+        "ConSurf is the purpose-built phylogenetic conservation score"),
+    3: (["MTR_score"], "sole member"),
+    4: (["HH:1.50", "HH:3.00", "PP:3.00", "HP_1_50"] + PHARMACOPHORES + ARPEGGIO_TYPES,
+        "hydrophobic-hydrophobic contact density is the most direct burial proxy"),
+    5: (["Envision_deltavolume", "Envision_deltaPI", "Envision_deltaWeight",
+         "Envision_AA2_pI", "Envision_AA2_weight"],
+        "delta terms measure the change; absolute terms describe only the mutant"),
+    6: (["d_Hbond", "d_Hydrophobic", "d_VDW", "d_Ionic"],
+        "hydrogen bonding is the best-characterised non-covalent interaction"),
+    7: (["IUPRED_score", "ANCHOR_score"], "IUPred scores disorder directly"),
+    8: (["Demask_matrix", "Demask_entropy", "Demask_log2f_var"],
+        "the substitution-matrix term is DeMaSk's core output"),
+}
+
+
+def assign_group(col: str) -> int | None:
+    """Map a feature column to its pre-declared mechanism group."""
+    if col == "DDmut_score":
+        return 1
+    if col == "Consurf_score" or "PSIC" in col:
+        return 2
+    if col == "MTR_score":
+        return 3
+    if col.startswith(("HH:", "PP:", "HP:", "HH_", "PP_", "HP_")):
+        return 4
+    if col in PHARMACOPHORES or col in ARPEGGIO_TYPES:
+        return 4
+    if col.startswith("Envision_"):
+        return 5
+    if col.startswith("d_"):
+        return 6
+    if col in ("IUPRED_score", "ANCHOR_score"):
+        return 7
+    if col.startswith("Demask_"):
+        return 8
+    return None
+
+
+def select_features(cohort: pd.DataFrame) -> dict:
+    """The five-stage outcome-blind selection. The response variable is never consulted."""
+    candidates = [c for c in cohort.columns
+                  if c not in METADATA_COLUMNS | {"Annotation", "Significance", "Source"}]
+    X_all = cohort[candidates].apply(pd.to_numeric, errors="coerce")
+    X_all = X_all.loc[:, X_all.notna().all() & (X_all.nunique() > 1)]
+    assert "esm1b" not in X_all.columns and "am" not in X_all.columns, \
+        "LEAKAGE: a predictor score reached the feature matrix"
+
+    corr = X_all.corr().abs()
+    upper = corr.where(np.triu(np.ones(corr.shape), k=1).astype(bool))
+    near_dupes = [c for c in upper.columns if (upper[c] >= CORR_CUTOFF).any()]
+    X = X_all.drop(columns=near_dupes)
+
+    dropped = []
+    while X.shape[1] > 1:
+        v = vif_series(X)
+        worst, val = v.idxmax(), v.max()
+        if not np.isfinite(val) or val > VIF_CUTOFF:
+            dropped.append((worst, val))
+            X = X.drop(columns=[worst])
+        else:
+            break
+
+    by_group: dict[int, list[str]] = {g: [] for g in GROUP_NAMES}
+    for c in X.columns:
+        g = assign_group(c)
+        if g:
+            by_group[g].append(c)
+
+    reps: dict[int, str] = {}
+    for g in GROUP_NAMES:
+        prefs, _ = PREFERENCE[g]
+        pick = next((p for p in prefs if p in by_group[g]), None)
+        if pick is None and by_group[g]:
+            pick = sorted(by_group[g])[0]
+        if pick:
+            reps[g] = pick
+
+    ordered = [reps[g] for g in sorted(reps)]
+    return {
+        "eligible": X_all.shape[1], "after_dedup": len(X_all.columns) - len(near_dupes),
+        "after_vif": X.shape[1], "vif_dropped": dropped, "by_group": by_group,
+        "representatives": reps,
+        "primary": ordered[:PRIMARY_BUDGET], "secondary": ordered[:SECONDARY_BUDGET],
+        "survivors": list(X.columns),
+    }
+
+
+# --------------------------------------------------------------------------------------
+# Modelling
+# --------------------------------------------------------------------------------------
+def build_xy(frame: pd.DataFrame, features: list[str]):
+    """Positive class = AM_direction, so a positive coefficient means the AM-direction."""
+    X = frame[features].apply(pd.to_numeric, errors="coerce")
+    y = (frame["direction"] == "AM_direction").astype(int)
+    return X, y, frame["position"]
+
+
+def make_pipeline(C: float | None = None) -> Pipeline:
+    """Scaler INSIDE the pipeline, so it refits within each fold rather than once on all data.
+
+    L2 expressed as l1_ratio=0: penalty="l2" is deprecated in scikit-learn 1.8 and removed in
+    1.10. Verified bit-identical (max difference 0.0 at C = 0.03, 0.1, 1.0).
+    """
+    kw = {} if C is None else {"C": C}
+    return Pipeline([
+        ("scale", StandardScaler()),
+        ("clf", LogisticRegression(l1_ratio=0, solver="lbfgs", class_weight="balanced",
+                                   max_iter=5000, random_state=RANDOM_STATE, **kw)),
+    ])
+
+
+def nested_cv(frame: pd.DataFrame, features: list[str], c_grid=None) -> dict:
+    """Outer loop estimates performance; inner loop chooses C on training data only."""
+    c_grid = c_grid or C_GRID_EXTENDED
+    X, y, groups = build_xy(frame, features)
+    outer = StratifiedGroupKFold(n_splits=N_OUTER, shuffle=True, random_state=RANDOM_STATE)
+    aucs, chosen = [], []
+    for tr, te in outer.split(X, y, groups):
+        inner = StratifiedGroupKFold(n_splits=N_INNER, shuffle=True, random_state=RANDOM_STATE)
+        search = GridSearchCV(make_pipeline(), {"clf__C": c_grid},
+                              scoring="roc_auc", cv=inner, refit=True)
+        search.fit(X.iloc[tr], y.iloc[tr], groups=groups.iloc[tr])
+        aucs.append(roc_auc_score(y.iloc[te], search.predict_proba(X.iloc[te])[:, 1]))
+        chosen.append(search.best_params_["clf__C"])
+    return {"aucs": aucs, "mean": float(np.mean(aucs)),
+            "sd": float(np.std(aucs, ddof=1)), "chosen_C": chosen}
+
+
+def fit_final(frame: pd.DataFrame, features: list[str], c_grid=None):
+    """One model on the whole cohort, for reporting point-estimate coefficients."""
+    c_grid = c_grid or C_GRID_EXTENDED
+    X, y, groups = build_xy(frame, features)
+    cv = StratifiedGroupKFold(n_splits=N_OUTER, shuffle=True, random_state=RANDOM_STATE)
+    search = GridSearchCV(make_pipeline(), {"clf__C": c_grid}, scoring="roc_auc", cv=cv, refit=True)
+    search.fit(X, y, groups=groups)
+    clf = search.best_estimator_.named_steps["clf"]
+    return (search.best_estimator_, search.best_params_["clf__C"],
+            pd.Series(clf.coef_[0], index=features))
+
+
+def bootstrap_coefficients(frame: pd.DataFrame, features: list[str],
+                           n_boot: int = N_BOOT, c_grid=None) -> pd.DataFrame:
+    """Resamples RESIDUE POSITIONS, not rows.
+
+    Rows at one position share their position-level feature values, so a row bootstrap would
+    treat duplicated information as independent and produce intervals that are too narrow.
+    C is re-selected inside each resample so the intervals include that uncertainty.
+    """
+    c_grid = c_grid or C_GRID_EXTENDED
+    X_full, y_full, g_full = build_xy(frame, features)
+    positions = g_full.unique()
+    idx_by_pos = {p: np.flatnonzero((g_full == p).to_numpy()) for p in positions}
+    rng = np.random.default_rng(RANDOM_STATE)
+
+    rows = []
+    for _ in range(n_boot):
+        drawn = rng.choice(positions, size=len(positions), replace=True)
+        idx = np.concatenate([idx_by_pos[p] for p in drawn])
+        yb = y_full.iloc[idx]
+        if yb.nunique() < 2:
+            continue
+        Xb = X_full.iloc[idx]
+        gb = pd.Series(np.concatenate([[p] * len(idx_by_pos[p]) for p in drawn]), index=Xb.index)
+        try:
+            inner = StratifiedGroupKFold(n_splits=N_INNER, shuffle=True, random_state=RANDOM_STATE)
+            search = GridSearchCV(make_pipeline(), {"clf__C": c_grid},
+                                  scoring="roc_auc", cv=inner, refit=True)
+            search.fit(Xb, yb, groups=gb)
+            rows.append(search.best_estimator_.named_steps["clf"].coef_[0])
+        except Exception:
+            continue
+
+    boot = pd.DataFrame(rows, columns=features)
+    summary = pd.DataFrame({
+        "mean": boot.mean(),
+        "CI_2.5%": boot.quantile(0.025),
+        "CI_97.5%": boot.quantile(0.975),
+        "P(beta>0)": (boot > 0).mean(),
+    })
+    summary["excludes_0"] = np.sign(summary["CI_2.5%"]) == np.sign(summary["CI_97.5%"])
+    summary["sign_stability"] = summary["P(beta>0)"].apply(lambda p: max(p, 1 - p))
+    summary.attrs["n_success"] = len(boot)
+    return summary
+
+
+def permutation_null(frame: pd.DataFrame, features: list[str],
+                     n_perm: int = N_PERM, C: float = PERM_C) -> dict:
+    """Shuffle the outcome AT POSITION LEVEL and refit, to test the procedure itself.
+
+    A null centred anywhere but 0.5 would mean the machinery manufactures signal.
+    """
+    X, y, g = build_xy(frame, features)
+
+    def cv_auc(y_vec: pd.Series) -> float:
+        scores = []
+        for tr, te in StratifiedGroupKFold(
+                n_splits=N_OUTER, shuffle=True, random_state=RANDOM_STATE).split(X, y_vec, g):
+            pipe = make_pipeline(C=C)
+            pipe.fit(X.iloc[tr], y_vec.iloc[tr])
+            scores.append(roc_auc_score(y_vec.iloc[te], pipe.predict_proba(X.iloc[te])[:, 1]))
+        return float(np.mean(scores))
+
+    observed = cv_auc(y)
+    pos_labels = frame.groupby("position")["direction"].first()
+    rng = np.random.default_rng(RANDOM_STATE)
+    null = []
+    for _ in range(n_perm):
+        shuffled = pd.Series(rng.permutation(pos_labels.values), index=pos_labels.index)
+        y_shuf = (frame["position"].map(shuffled) == "AM_direction").astype(int)
+        if y_shuf.nunique() < 2:
+            continue
+        null.append(cv_auc(y_shuf))
+
+    null = np.array(null)
+    n_exceed = int((null >= observed).sum())
+    return {"observed": observed, "null": null, "null_mean": float(null.mean()),
+            "null_sd": float(null.std(ddof=1)), "null_max": float(null.max()),
+            "n_exceed": n_exceed, "p_value": (n_exceed + 1) / (len(null) + 1),
+            "n_perm": len(null)}
+
+
+# --------------------------------------------------------------------------------------
+# Fingerprint — the acceptance test for Phase 2
+# --------------------------------------------------------------------------------------
+def results_fingerprint(data_dir: Path | str = ".", full: bool = True) -> dict:
+    """Compute the headline numbers that define whether the analysis reproduced.
+
+    Every notebook edition should emit an identical fingerprint. `test_equivalence.py`
+    compares them and exits non-zero on any mismatch.
+
+    Set `full=False` to skip the bootstrap and permutation (fast structural check only).
+    """
+    cohorts = build_cohorts(load_inputs(data_dir))
+    sel = select_features(cohorts["selection"])
+    fp: dict = {"counts": dict(cohorts["counts"]),
+                "features_primary": list(sel["primary"]),
+                "features_secondary": list(sel["secondary"]),
+                "n_eligible": sel["eligible"], "n_after_vif": sel["after_vif"]}
+
+    cv = nested_cv(cohorts["selection"], sel["primary"])
+    fp["primary_auc_mean"] = round(cv["mean"], 6)
+    fp["primary_auc_sd"] = round(cv["sd"], 6)
+
+    _, C, coefs = fit_final(cohorts["selection"], sel["primary"])
+    fp["final_C"] = C
+    fp["final_coefficients"] = {k: round(float(v), 6) for k, v in coefs.items()}
+
+    if full:
+        boot = bootstrap_coefficients(cohorts["selection"], sel["primary"])
+        fp["bootstrap_mean"] = {k: round(float(v), 6) for k, v in boot["mean"].items()}
+        fp["bootstrap_excludes_0"] = {k: bool(v) for k, v in boot["excludes_0"].items()}
+        perm = permutation_null(cohorts["selection"], sel["primary"])
+        fp["permutation_observed"] = round(perm["observed"], 6)
+        fp["permutation_null_mean"] = round(perm["null_mean"], 6)
+        fp["permutation_p"] = round(perm["p_value"], 6)
+    return fp
