@@ -229,6 +229,48 @@ directional chemistry finding. **Do not report as** "physicochemical severity lo
 **Permitted addition:** `|ΔpI|` may be fitted as an **explicitly post-hoc sensitivity**, labelled
 as such, and must never replace the primary specification or be presented as confirmatory.
 
+#### Post-hoc sensitivity result (run 2026-09-17, 500 position-level resamples)
+
+| Specification | β | 95% CI | Sign stability | Excludes 0 |
+|---|---|---|---|---|
+| **Signed `Envision_deltaPI`** (pre-registered, primary) | **+0.482** | [0.053, 1.070] | 1.000 | yes |
+| `abs_deltaPI` = \|ΔpI\| (post-hoc) | +0.249 | [0.017, 0.709] | 0.994 | yes |
+
+Correlation between the two: **r = 0.226**. The signed value is symmetric about zero (49.2%
+positive, range −6.52 to +6.52), so these are substantially different quantities, not
+transformations of one another.
+
+**Both are significant, and the signed version is roughly twice the size.**
+
+**Conclusion — the primary specification stands, and the finding is reportable as follows:**
+
+> Chemical **magnitude** carries signal (|ΔpI| is significant), but the **directional** component
+> carries roughly twice as much. Substitutions toward a higher isoelectric point favour the
+> AM-direction.
+
+Three reasons the pre-registered specification is retained:
+
+1. It is what the selection rule produced, correctly applied.
+2. **Switching would weaken the result** (0.482 → 0.249). Retaining the pre-registered version
+   therefore cannot be a case of choosing the flattering option — it costs effect size.
+3. The low correlation establishes that this is a substantive scientific distinction rather
+   than a cosmetic one.
+
+**Disclose alongside it:** substituting |ΔpI| perturbs other coefficients — `DDmut_score`
+weakens (−0.804 → −0.572) and `Consurf_score` crosses into significance
+([−0.568, 0.019] → [−0.702, −0.023]). The latter is another instance of the conservation effect
+appearing and disappearing with specification, consistent with the §9b robustness findings.
+
+#### Group 5 label
+
+The group name "physicochemical **severity**" is **inaccurate** for a signed feature and must not
+be used in the write-up. Report group 5 as **"physicochemical change (directional)"**.
+
+This is a correction to a *label*, not to a hypothesis or a measurement. The pre-registered
+*predicted sign* for group 5 was justified by severity, and since severity was not what was
+measured, that prediction is scored **`n/a`** rather than confirmed or contradicted — as the
+analysis code already does.
+
 ### Feature provenance — describe functionally, do not cite tools as the source
 
 **Decision:** until the pipeline author confirms it, do **not** cite mCSM, DDMut, Arpeggio, Envision,
