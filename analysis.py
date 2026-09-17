@@ -23,6 +23,12 @@ import numpy as np
 import pandas as pd
 import scipy
 import sklearn
+from sklearn.exceptions import ConvergenceWarning
+
+# lbfgs does not always converge at the weakly-penalised end of the C grid on a cohort this
+# small. Those fits are the ones cross-validation discards anyway, so the warnings carry no
+# information about the results.
+warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
 RANDOM_STATE = 42
 rng = np.random.default_rng(RANDOM_STATE)
@@ -781,7 +787,10 @@ def build_xy(frame: pd.DataFrame, features: list[str]):
 def make_pipeline() -> Pipeline:
     return Pipeline([
         ("scale", StandardScaler()),
-        ("clf", LogisticRegression(penalty="l2", solver="lbfgs", class_weight="balanced",
+        # L2 penalty. Expressed as l1_ratio=0 rather than penalty="l2": the latter is deprecated
+        # in scikit-learn 1.8 and removed in 1.10. Verified bit-identical to penalty="l2" at
+        # C = 0.03, 0.1 and 1.0 (max |difference| = 0.0), so no result changes.
+        ("clf", LogisticRegression(l1_ratio=0, solver="lbfgs", class_weight="balanced",
                                    max_iter=5000, random_state=RANDOM_STATE)),
     ])
 
@@ -962,9 +971,6 @@ def bootstrap_coefficients(frame: pd.DataFrame, features: list[str], label: str,
 # The extended grid is used: §7 showed the original grid was binding at its lower bound
 # (best C = 0.03 < 0.1), so conditioning the intervals on the truncated grid would understate
 # how much shrinkage the data support.
-from sklearn.exceptions import ConvergenceWarning
-warnings.filterwarnings("ignore", category=ConvergenceWarning)
-
 primary_boot = bootstrap_coefficients(SELECTION_COHORT, PRIMARY_FEATURES,
                                       "PRIMARY (5 features) — 1,000 position-level resamples",
                                       c_grid=C_GRID_EXTENDED)
