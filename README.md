@@ -1,0 +1,182 @@
+# Modelling the direction of AlphaMissense/ESM1b disagreement in ABCA4
+
+AlphaMissense and ESM1b are two computational predictors of whether a missense variant causes
+disease. On **ABCA4** — the gene behind Stargardt disease — they disagree about **28% of
+variants** at their published thresholds.
+
+This project asks **which biophysical properties predict the direction of that disagreement**:
+whether AlphaMissense calls a variant pathogenic and ESM1b does not, or the reverse.
+
+> **The response variable is the direction of disagreement, not pathogenicity.** This analysis
+> does not predict whether variants cause disease, and it cannot determine which predictor is
+> correct — there is no experimental ground truth for ABCA4.
+
+---
+
+## Headline result
+
+| | |
+|---|---|
+| Discordant variants (post-exclusion) | **958** of 3,405 (28.1%) |
+| Primary modelling cohort | **301** (without gnomAD, ambiguous band excluded) |
+| Cross-validated ROC-AUC | **0.833 ± 0.025** |
+| Permutation null | 0.498 ± 0.075, **p = 0.005** (0 of 200 shuffles reached the observed value) |
+
+**Confirmed** (predicted in advance, interval excludes zero): destabilising variants and buried
+positions favour the AlphaMissense direction.
+
+**Not confirmed**: both evolutionary predictions. Conservation shows small, specification-dependent
+evidence of running *opposite* to prediction — reported as exploratory.
+
+⚠️ **Read the limitations before citing anything.** The pre-registration cannot be independently
+verified (see below), and the structural result may be partly circular.
+
+---
+
+## The two notebooks
+
+This repository contains the **same analysis twice**, for different readers. Both produce
+identical numbers.
+
+| Notebook | For | Assumes |
+|---|---|---|
+| **`ABCA4_discordance_analysis.ipynb`** | readers with some quantitative background | basic familiarity with statistics |
+| **`ABCA4_discordance_analysis_BEGINNER.ipynb`** | readers with **no** background at all | nothing — no Python, statistics or biology |
+
+The beginner edition translates every code block into plain English, works the regression
+arithmetic by hand for one variant, and explains concepts with physical analogies. **No result,
+caveat or limitation is softened** — only the path to understanding them differs.
+
+Each `.ipynb` is generated from the corresponding `.py` file using
+[jupytext](https://jupytext.readthedocs.io/). **The `.py` files are the source of truth.**
+
+---
+
+## Running it
+
+```bash
+# 1. Environment  (Python 3.12 required)
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m ipykernel install --user --name abca4 --display-name "Python (abca4)"
+
+# 2. Run the analysis  (~45 minutes: 1,000-resample bootstraps and a permutation null)
+python analysis.py
+
+# 3. Or regenerate and execute the notebook
+jupytext --to notebook --set-kernel abca4 -o ABCA4_discordance_analysis.ipynb analysis.py
+jupyter nbconvert --to notebook --execute --inplace \
+    --ExecutePreprocessor.kernel_name=abca4 ABCA4_discordance_analysis.ipynb
+```
+
+**Run cells top to bottom.** Several depend on objects created earlier; executing out of order
+will fail or, worse, silently use stale values.
+
+`RANDOM_STATE = 42` is fixed throughout. With the pinned versions above, every number reproduces
+exactly. Each notebook prints its own environment record and SHA-256 checksums of all three input
+files at the top, so a mismatch is detectable rather than silent.
+
+---
+
+## What is in this repository
+
+```
+analysis.py                              <- source of truth, standard edition
+analysis_beginner.py                     <- source of truth, beginner edition
+ABCA4_discordance_analysis.ipynb         <- generated, with outputs
+ABCA4_discordance_analysis_BEGINNER.ipynb
+
+analysis_plan.md                         <- pre-registered plan, decisions, corrections
+literature/research_notes.md             <- literature review, topics 1-7, with verification status
+supervisor_report.html                   <- standalone summary
+
+ABCA4_mutations_annotated_with_features.csv   <- 3,915 variants x 137 biophysical features
+ESM1b-P78363.csv                              <- 45,460 ESM1b scores
+AlphaMissense-Search-P78363.tsv               <- 43,168 AlphaMissense scores
+
+figures/                                 <- generated plots
+scripts/                                 <- exploratory scripts predating analysis.py
+```
+
+**Read `analysis_plan.md` before the notebooks.** It records every methodological decision, why it
+was made, and — importantly — the ones that were corrected during the work.
+
+---
+
+## Cohort construction
+
+Every filtering step, with counts:
+
+```
+  3,915   variants with biophysical features
+     │
+     ├─  -4   no AlphaMissense score (position 1; AlphaMissense starts at position 2)
+     ▼
+  3,911   scored by both predictors
+     │
+     ├─ -455  COSMIC     (somatic cancer mutations - different biology)
+     ├─  -51  Cornelis   (re-classified under a different framework)
+     ▼
+  3,405   analysis cohort
+     │
+     ├─ apply published thresholds:  AlphaMissense >= 0.564  |  ESM1b <= -7.5
+     ▼
+    958   DISCORDANT  (2,447 concordant, discarded)
+     │         106 AM-direction  ·  852 ESM-direction
+     │
+     ├─ -311  AlphaMissense ambiguous band (0.34-0.564), which its authors
+     │        state is poorly calibrated
+     ▼
+    647   with gnomAD        106 AM-direction · 541 ESM-direction   (5.1:1)
+     │
+     ├─ -346  gnomAD-sourced variants
+     ▼
+    301   PRIMARY COHORT      64 AM-direction · 237 ESM-direction   (3.7:1)
+              at 262 distinct residue positions
+              52 of those positions carry an AM-direction variant  <- sets the feature budget
+              composition: 56.8% VUS, 41.5% pathogenic, 1.7% benign
+```
+
+The **52** is why the model uses only five features: at ten events per variable, 52 independent
+minority-class units supports five. Cross-validation and bootstrapping group by **residue
+position**, because most features are position-level and identical across substitutions at the
+same residue.
+
+---
+
+## Limitations
+
+Stated fully in Part 6 of either notebook. The two that most affect how the results should be
+read:
+
+**The pre-registration cannot be independently verified.** The plan was fixed before any model was
+fitted, but version control was initialised only after the analysis was complete, so no versioned
+state exists in which the plan predates the results. A reader requiring verifiable
+pre-registration should treat the confirmatory results as exploratory.
+
+**The headline result may be partly circular.** `DDmut_score` and `HH:1.50` are structure-derived;
+AlphaMissense conditions on structure. "Destabilisation drives the AlphaMissense direction" may
+partly restate the predictor's architecture rather than reveal a property of the variants.
+
+Also: small minority class (n=64), no experimental ground truth for ABCA4, benign labels ~97%
+gnomAD-derived, a single protein, and unconfirmed provenance for the feature-generation pipeline.
+
+---
+
+## Licensing and data provenance
+
+**The code** (`analysis.py`, `analysis_beginner.py`, `scripts/`) is available for reuse —
+see `LICENSE` once added.
+
+**The data files are a separate matter and are not covered by any code licence.** The variant
+feature table was curated by the project supervisor and derives from public databases with their
+own terms — notably **COSMIC**, which restricts redistribution. Anyone reusing this repository
+should check those terms independently rather than assuming the code licence extends to the data.
+
+---
+
+## Citing
+
+The analysis is unpublished. If you refer to it, cite this repository and note that the
+confirmatory framing carries the pre-registration caveat above.

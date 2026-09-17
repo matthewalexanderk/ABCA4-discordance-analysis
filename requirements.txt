@@ -1,0 +1,37 @@
+# ABCA4 discordance analysis — pinned dependencies
+#
+# Python 3.12.11 (developed on macOS 26.5.2, arm64)
+# Create the environment with:
+#
+#     python3.12 -m venv .venv
+#     source .venv/bin/activate          # Windows: .venv\Scripts\activate
+#     pip install -r requirements.txt
+#     python -m ipykernel install --user --name abca4 --display-name "Python (abca4)"
+#
+# Versions are pinned exactly. The analysis fixes RANDOM_STATE = 42 throughout, so a
+# matching environment reproduces every number in the notebooks bit for bit. A different
+# scikit-learn version may still run but is not guaranteed to reproduce them.
+
+# --- core analysis ---
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+statsmodels==0.15.0
+
+# --- figures ---
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# --- secondary analysis (section 5.2.3 only) ---
+shap==0.52.0
+
+# --- notebook tooling ---
+# jupytext generates the .ipynb files from the .py sources; ipykernel registers the kernel.
+jupytext==1.19.5
+ipykernel==7.3.0
+
+# Note on scikit-learn: the analysis specifies the L2 penalty as l1_ratio=0 rather than
+# penalty="l2". The latter is deprecated in scikit-learn 1.8 and removed in 1.10. The two are
+# numerically identical (verified to 0.0 difference at C = 0.03, 0.1 and 1.0), but code written
+# the old way will fail on scikit-learn >= 1.10.
