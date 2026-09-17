@@ -675,15 +675,31 @@
 #
 # **Sign:** positive means the replacement is more basic (more positively charged).
 #
-# > ⚠️ **Worth noticing — a real specification problem, disclosed rather than fixed.**
+# > ⚠️ **Worth noticing — a specification problem, and how it was resolved**
 # >
-# > We grouped this feature under "physicochemical severity". But it is a **signed** value:
-# > it records the *direction* of the chemical change, not how *big* it is. A severity measure
-# > would use the absolute value.
+# > We originally grouped this feature under "physicochemical **severity**". But it is a
+# > **signed** value: it records the *direction* of the chemical change, not how *big* it is.
+# > Swapping a neutral amino acid for a basic one gives about +4.2; swapping it for an acidic
+# > one gives about −2.8. Both are large chemical changes, yet they sit on opposite sides of
+# > zero. A severity measure would use the **absolute** value.
 # >
-# > We discovered this only after seeing the result. Changing the feature at that point would
-# > be scientifically improper (Part 2.12 explains why), so instead we **corrected the claim**:
-# > this feature tells us about direction of charge change, not severity. Part 6 revisits it.
+# > We noticed only after seeing the coefficient. Changing the measurement at that point would
+# > be improper (Part 2.12 explains why), so we did two other things:
+# >
+# > 1. **Corrected the label.** Group 5 is now "physicochemical change (directional)".
+# > 2. **Ran the absolute version as an explicitly post-hoc sensitivity**, reporting both.
+# >
+# > | Version | β | 95% CI |
+# > |---|---|---|
+# > | **Signed (pre-registered, primary)** | **+0.48** | [0.05, 1.07] |
+# > | Absolute (post-hoc) | +0.25 | [0.02, 0.71] |
+# >
+# > **Both matter, but direction carries roughly twice the signal** — and the two correlate
+# > only 0.226, so they are genuinely different measurements rather than versions of one.
+# >
+# > Note that switching would have **weakened** the result. Keeping the pre-registered version
+# > costs us effect size, which is what makes the choice credible rather than convenient.
+# > Section 5.2.4 runs the comparison.
 #
 # ---
 #
@@ -2248,7 +2264,12 @@ def assign_group(col: str) -> int | None:
 
 GROUP_NAMES = {
     1: "Stability / ddG", 2: "Evolutionary conservation", 3: "Regional constraint",
-    4: "Packing / burial", 5: "Physicochemical severity", 6: "Interaction disruption",
+    4: "Packing / burial",
+    # Renamed 2026-09-17 from "Physicochemical severity". The selected feature is a SIGNED
+    # difference, so it measures the direction of a chemical change, not its magnitude. This
+    # corrects a label, not a hypothesis or a measurement — see analysis_plan.md.
+    5: "Physicochemical change (directional)",
+    6: "Interaction disruption",
     7: "Disorder", 8: "DMS substitution propensity",
 }
 
@@ -3093,6 +3114,86 @@ Ablation, forest plots and SHAP are secondary. None of them alters the section 7
 """)
 
 # %% [markdown]
+# ### 5.2.4 Post-hoc sensitivity: signed versus absolute ΔpI
+#
+# **This analysis is explicitly post-hoc.** It was prompted by noticing, *after* seeing the
+# coefficient, that `Envision_deltaPI` is a signed value and therefore measures the direction
+# of a chemical change rather than its magnitude — while the group it belonged to was named
+# "physicochemical severity".
+#
+# Part 2.12 explains why we did not simply substitute the absolute value: the trigger to look
+# was the result itself. Instead the primary specification is left alone, the group label is
+# corrected, and both versions are reported here.
+#
+# **The question:** does the effect come from *how large* the chemical change is, or from
+# *which way* it goes?
+#
+# **What to look for:**
+#
+# - If only the **signed** version is significant → direction is what matters
+# - If only the **absolute** version is → magnitude is what matters
+# - If **both** are → they carry different information, and their relative sizes say how much
+#
+# The correlation between the two is printed as well. If it were near 1, the comparison would
+# be meaningless — they would be the same measurement.
+
+# %%
+SENS = SELECTION_COHORT.copy()
+SENS["abs_deltaPI"] = SENS["Envision_deltaPI"].abs()
+
+BASE_FOUR = ["DDmut_score", "Consurf_score", "MTR_score", "HH:1.50"]
+signed_boot = bootstrap_coefficients(SENS, BASE_FOUR + ["Envision_deltaPI"],
+                                     "PRIMARY as fitted — signed deltaPI (pre-registered)",
+                                     n_boot=N_BOOT_ROBUST, c_grid=C_GRID_EXTENDED)
+abs_boot = bootstrap_coefficients(SENS, BASE_FOUR + ["abs_deltaPI"],
+                                  "POST-HOC — |deltaPI| substituted",
+                                  n_boot=N_BOOT_ROBUST, c_grid=C_GRID_EXTENDED)
+
+# %%
+r = SENS["Envision_deltaPI"].corr(SENS["abs_deltaPI"])
+sgn, ab = signed_boot.loc["Envision_deltaPI"], abs_boot.loc["abs_deltaPI"]
+
+print("Head to head — the group 5 feature under both encodings\n")
+print(pd.DataFrame({
+    "encoding": ["signed Envision_deltaPI (primary)", "|deltaPI| (post-hoc)"],
+    "beta": [round(sgn["mean"], 3), round(ab["mean"], 3)],
+    "95% CI": [f"[{sgn['CI_2.5%']:.3f}, {sgn['CI_97.5%']:.3f}]",
+               f"[{ab['CI_2.5%']:.3f}, {ab['CI_97.5%']:.3f}]"],
+    "sign_stab": [round(sgn["sign_stability"], 3), round(ab["sign_stability"], 3)],
+    "excludes_0": [sgn["excludes_0"], ab["excludes_0"]],
+}).to_string(index=False))
+
+print(f"""
+  correlation(signed, absolute) : {r:.3f}
+  signed deltaPI                : {(SENS['Envision_deltaPI'] > 0).mean():.1%} positive,
+                                  range {SENS['Envision_deltaPI'].min():.2f} to {SENS['Envision_deltaPI'].max():.2f}
+
+Interpretation
+--------------
+Both encodings are significant, so BOTH magnitude and direction of the chemical change
+carry signal. The signed version is the larger effect, and the low correlation shows the
+two are substantially different quantities rather than transformations of one another.
+
+The pre-registered specification is retained. Note that switching would have WEAKENED the
+result, so keeping it costs effect size rather than gaining it - which is what makes the
+choice credible rather than convenient.
+
+Report as: substitutions toward a higher isoelectric point favour the AM-direction, with
+the directional component carrying more signal than the magnitude component.
+""")
+
+print("Side-effect to disclose - substituting |deltaPI| perturbs the other coefficients:\n")
+cmp_other = pd.DataFrame({
+    "beta (signed)": signed_boot.loc[BASE_FOUR, "mean"],
+    "beta (absolute)": abs_boot.loc[BASE_FOUR, "mean"],
+    "sig (signed)": signed_boot.loc[BASE_FOUR, "excludes_0"],
+    "sig (absolute)": abs_boot.loc[BASE_FOUR, "excludes_0"],
+}).round(3)
+print(cmp_other.to_string())
+print("\n  Consurf_score changing significance here is another instance of the conservation")
+print("  effect moving with specification - consistent with section 5.1.")
+
+# %% [markdown]
 # ### 📝 Learning checkpoints — Parts 3 to 5
 #
 # 1. **We discarded roughly 72% of our variants — the ones both tools agreed on. Why is that
@@ -3245,11 +3346,14 @@ Ablation, forest plots and SHAP are secondary. None of them alters the section 7
 # in other genes is unknown, and ABCA4 is unusual: very long, highly structured, and with an
 # unusually well-characterised disease association.
 #
-# **5. `Envision_deltaPI` is mis-specified.** It is our second-largest effect, but it measures
-# the *direction* of a charge change, not its *severity* — despite sitting in a group named
-# "physicochemical severity". We found this after seeing the coefficient, so correcting the
-# measurement would have been improper (Part 2.12). We corrected the claim instead. **The
-# result is real; the label on it was wrong.**
+# **5. `Envision_deltaPI` was originally mis-labelled** — now resolved, but worth understanding.
+# It is our second-largest effect and measures the *direction* of a charge change, not its
+# *severity*, despite sitting in a group we had named "physicochemical severity". We found this
+# after seeing the coefficient, so correcting the measurement would have been improper
+# (Part 2.12). Instead we corrected the label and ran the absolute version as a declared
+# post-hoc sensitivity (5.2.4). Both are significant; direction carries roughly twice the
+# signal. **The remaining limitation is that the group's pre-registered predicted sign was
+# justified by "severity", so it cannot be scored as confirmed — the analysis marks it `n/a`.**
 #
 # **6. Feature provenance is unconfirmed.** The tools that generated the 137 biophysical
 # columns are inferred from column names, not documented. This doesn't affect the analysis,
