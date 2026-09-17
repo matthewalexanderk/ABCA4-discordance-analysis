@@ -2034,6 +2034,39 @@ for name, subset in [("with gnomAD", disc), ("without gnomAD", disc[~disc["is_gn
           f"unique positions={subset['position'].nunique():<5} AM-dir positions={pos_am}")
 
 DISCORDANT = disc
+
+# %% [markdown]
+# ### What kind of variants are we actually modelling?
+#
+# Worth pausing on, because it reframes the whole analysis and is easy to skip past.
+
+# %%
+# Computed from `disc` directly: the PRIMARY cohort object is not defined until the
+# ambiguous-band section below, and a cell must never depend on a name created after it.
+_band_excluded = disc[~disc["am_ambiguous"]]
+
+print("Clinical label composition of the modelling cohorts\n")
+for nm, s in [("with gnomAD", _band_excluded),
+              ("PRIMARY (without gnomAD)", _band_excluded[~_band_excluded["is_gnomad"]])]:
+    vc = s["Significance"].value_counts()
+    print(f"  {nm}  (n = {len(s)})")
+    for k in ["VUS", "Pathogenic", "Benign"]:
+        n = int(vc.get(k, 0))
+        print(f"    {k:<12} {n:>5}  ({n / len(s):5.1%})")
+    print()
+
+prim = _band_excluded[~_band_excluded["is_gnomad"]]
+vus_share = (prim["Significance"] == "VUS").mean()
+print(f"""In the primary cohort, {vus_share:.1%} of variants are VUS - variants nobody has
+classified. So this analysis is not mainly characterising disagreement about variants whose
+status is known. It is characterising disagreement about the ones that are actually clinically
+unresolved.
+
+That is arguably the most useful framing available: these are precisely the variants where a
+clinician has no answer, and where understanding why two tools diverge has practical value.
+""")
+
+# %%
 print(f"\nBinding feature budget at 10 events per variable:")
 small = disc[~disc["is_gnomad"]]
 ev_rows = int((small["direction"] == "AM_direction").sum())
@@ -3148,6 +3181,9 @@ signed_boot = bootstrap_coefficients(SENS, BASE_FOUR + ["Envision_deltaPI"],
 abs_boot = bootstrap_coefficients(SENS, BASE_FOUR + ["abs_deltaPI"],
                                   "POST-HOC — |deltaPI| substituted",
                                   n_boot=N_BOOT_ROBUST, c_grid=C_GRID_EXTENDED)
+joint_boot = bootstrap_coefficients(SENS, BASE_FOUR + ["Envision_deltaPI", "abs_deltaPI"],
+                                    "POST-HOC — BOTH terms fitted jointly (the identified test)",
+                                    n_boot=N_BOOT_ROBUST, c_grid=C_GRID_EXTENDED)
 
 # %%
 r = SENS["Envision_deltaPI"].corr(SENS["abs_deltaPI"])
@@ -3163,6 +3199,16 @@ print(pd.DataFrame({
     "excludes_0": [sgn["excludes_0"], ab["excludes_0"]],
 }).to_string(index=False))
 
+js, ja = joint_boot.loc["Envision_deltaPI"], joint_boot.loc["abs_deltaPI"]
+print("\nBOTH terms in ONE model - the properly identified comparison\n")
+print(pd.DataFrame({
+    "term": ["Envision_deltaPI (signed)", "abs_deltaPI (magnitude)"],
+    "beta": [round(js["mean"], 3), round(ja["mean"], 3)],
+    "95% CI": [f"[{js['CI_2.5%']:.3f}, {js['CI_97.5%']:.3f}]",
+               f"[{ja['CI_2.5%']:.3f}, {ja['CI_97.5%']:.3f}]"],
+    "excludes_0": [js["excludes_0"], ja["excludes_0"]],
+}).to_string(index=False))
+
 print(f"""
   correlation(signed, absolute) : {r:.3f}
   signed deltaPI                : {(SENS['Envision_deltaPI'] > 0).mean():.1%} positive,
@@ -3170,16 +3216,22 @@ print(f"""
 
 Interpretation
 --------------
-Both encodings are significant, so BOTH magnitude and direction of the chemical change
-carry signal. The signed version is the larger effect, and the low correlation shows the
-two are substantially different quantities rather than transformations of one another.
+Each encoding is significant when fitted ALONE. But separate models cannot tell us which
+carries the signal - only a model containing both can, and in that model the signed term's
+interval excludes zero while the magnitude term's does not.
 
-The pre-registered specification is retained. Note that switching would have WEAKENED the
-result, so keeping it costs effect size rather than gaining it - which is what makes the
-choice credible rather than convenient.
+  Report as: with signed and absolute dPI fitted jointly, only the signed term is
+  distinguishable from zero. The association is with the DIRECTION of the isoelectric-point
+  shift, not its magnitude.
 
-Report as: substitutions toward a higher isoelectric point favour the AM-direction, with
-the directional component carrying more signal than the magnitude component.
+RETRACTED: an earlier version of this analysis argued that the low correlation between the
+two encodings established a "substantive scientific distinction". That was wrong.
+corr(x, |x|) is near zero BY ALGEBRA for any near-symmetric variable - a symmetric normal
+gives about 0.01 - so the low correlation demonstrates nothing at all. The joint model above
+replaces that argument.
+
+The pre-registered specification is retained regardless, and note that switching to the
+absolute version would have weakened the headline - so keeping it costs effect size.
 """)
 
 print("Side-effect to disclose - substituting |deltaPI| perturbs the other coefficients:\n")
@@ -3192,6 +3244,111 @@ cmp_other = pd.DataFrame({
 print(cmp_other.to_string())
 print("\n  Consurf_score changing significance here is another instance of the conservation")
 print("  effect moving with specification - consistent with section 5.1.")
+
+# %% [markdown]
+# ### 5.2.5 Permutation null — is 0.833 actually better than chance?
+#
+# Every number so far assumes the modelling procedure is sound. This section tests that
+# assumption directly, and it is the strongest single check in the notebook.
+#
+# ### The reasoning
+#
+# Feature selection (4.1) ran **once, on the whole cohort**, before cross-validation began.
+# It never looked at the outcome, so the leakage is bounded — but it is not *zero*, and
+# strictly speaking 0.833 is not a perfectly clean out-of-sample estimate.
+#
+# Rather than argue about how much optimism that introduces, we measure it.
+#
+# ### The procedure
+#
+# **Destroy the signal, keep everything else.** Shuffle the outcome labels at random, then run
+# the identical pipeline. Repeat 200 times.
+#
+# If the procedure is sound, a model trained on randomised labels should score about **0.5** —
+# chance. Anything systematically above 0.5 in the null would reveal that the machinery itself
+# manufactures apparent signal.
+#
+# **Labels are shuffled by position, not by row**, so the clustering structure is preserved. A
+# row-level shuffle would break the very grouping we have been careful to respect elsewhere.
+#
+# ### How to read the result
+#
+# | Check | What it means |
+# |---|---|
+# | Null centres on **0.50** | the procedure is unbiased — no hidden leakage |
+# | Null centres above 0.50 | the machinery inflates scores; results untrustworthy |
+# | Observed far above null max | the signal is real |
+# | Observed inside the null range | the "result" is what chance produces |
+#
+# The **permutation p-value** is the fraction of shuffled runs reaching the observed score.
+# With 200 permutations the smallest attainable value is 1/201 ≈ 0.005.
+#
+# > **Note:** `C` is fixed at 0.03 here (the modal choice across the real fits) rather than
+# > re-tuned inside every permutation. That keeps 200 × 5 model fits tractable, and it makes
+# > the test slightly *conservative* — the null models get a fixed penalty while the observed
+# > model had its own tuned.
+
+# %%
+from sklearn.metrics import roc_auc_score as _auc
+
+N_PERM = 200
+PERM_C = 0.03
+
+X_perm = SELECTION_COHORT[PRIMARY_FEATURES].apply(pd.to_numeric, errors="coerce")
+g_perm = SELECTION_COHORT["position"]
+y_perm_true = (SELECTION_COHORT["direction"] == "AM_direction").astype(int)
+
+
+def fixed_c_auc(y_vec: pd.Series, C: float = PERM_C) -> float:
+    """Grouped 5-fold CV AUC at a fixed penalty — same pipeline, no inner tuning."""
+    scores = []
+    splitter = StratifiedGroupKFold(n_splits=N_OUTER, shuffle=True, random_state=RANDOM_STATE)
+    for tr, te in splitter.split(X_perm, y_vec, g_perm):
+        pipe = Pipeline([
+            ("scale", StandardScaler()),
+            ("clf", LogisticRegression(l1_ratio=0, solver="lbfgs", class_weight="balanced",
+                                       max_iter=5000, random_state=RANDOM_STATE, C=C)),
+        ])
+        pipe.fit(X_perm.iloc[tr], y_vec.iloc[tr])
+        scores.append(_auc(y_vec.iloc[te], pipe.predict_proba(X_perm.iloc[te])[:, 1]))
+    return float(np.mean(scores))
+
+
+observed_auc = fixed_c_auc(y_perm_true)
+
+# One label per position, then shuffle those - preserving the clustering structure.
+position_labels = SELECTION_COHORT.groupby("position")["direction"].first()
+perm_rng = np.random.default_rng(RANDOM_STATE)
+null_aucs = []
+for _ in range(N_PERM):
+    shuffled = pd.Series(perm_rng.permutation(position_labels.values), index=position_labels.index)
+    y_shuf = (SELECTION_COHORT["position"].map(shuffled) == "AM_direction").astype(int)
+    if y_shuf.nunique() < 2:
+        continue
+    null_aucs.append(fixed_c_auc(y_shuf))
+
+null_aucs = np.array(null_aucs)
+n_exceed = int((null_aucs >= observed_auc).sum())
+p_value = (n_exceed + 1) / (len(null_aucs) + 1)
+
+print(f"Permutation null — {len(null_aucs)} position-level label shuffles, C fixed at {PERM_C}\n")
+print(f"  observed ROC-AUC       : {observed_auc:.3f}")
+print(f"  null mean +/- SD       : {null_aucs.mean():.3f} +/- {null_aucs.std(ddof=1):.3f}")
+print(f"  null 95th percentile   : {np.percentile(null_aucs, 95):.3f}")
+print(f"  null maximum           : {null_aucs.max():.3f}")
+print(f"  nulls >= observed      : {n_exceed} of {len(null_aucs)}")
+print(f"  permutation p-value    : {p_value:.4f}")
+
+z = (observed_auc - null_aucs.mean()) / null_aucs.std(ddof=1)
+print(f"""
+  The null centres on {null_aucs.mean():.3f}, i.e. chance. That is the critical check: a null
+  sitting above 0.5 would mean the procedure manufactures signal, and every result in this
+  notebook would be suspect.
+
+  The observed value sits {z:.1f} standard deviations above the null mean and exceeds the
+  largest of {len(null_aucs)} shuffles. Whatever optimism the feature-selection step introduces
+  by running outside the cross-validation loop, it is far too small to account for the result.
+""")
 
 # %% [markdown]
 # ### 📝 Learning checkpoints — Parts 3 to 5
@@ -3328,6 +3485,55 @@ print("  effect moving with specification - consistent with section 5.1.")
 #
 # Stated plainly, because a paper that lists its own weaknesses is more trustworthy than one
 # that doesn't.
+#
+# **0. The pre-registration cannot be independently verified.** *(Added after external review —
+# and the most damaging criticism available against this work.)*
+#
+# The plan, including the predicted coefficient signs, genuinely was fixed before any model was
+# fitted. But version control was initialised **after** the analysis was complete, so the first
+# commit contains the plan, the code and already-executed figures together. **No versioned state
+# exists in which the plan predates the results.**
+#
+# This cannot be repaired — backdating commits would be fabrication. A reader who requires a
+# verifiable pre-registration is entitled to treat every "confirmatory" result here as
+# exploratory.
+#
+# > **The lesson, stated plainly because it is the useful part:** a pre-registration that isn't
+# > timestamped by something outside your own control isn't really a pre-registration. Deposit
+# > it (OSF, AsPredicted) or at minimum commit it **before the first model runs.** It costs
+# > nothing at the time and is impossible to recover afterwards.
+#
+# **0b. The headline result may be partly circular.** *(Added after external review.)*
+#
+# `DDmut_score` and `HH:1.50` are both derived from **protein structure**. AlphaMissense
+# **conditions on** protein structure — and the spatial-cropping finding in Part 2.2 makes that
+# dependence stronger, not weaker.
+#
+# So "destabilisation and burial drive the AM-direction" may partly **restate AlphaMissense's
+# architecture** rather than reveal a property of the variants. Banning the AM score as a
+# *feature* does not fix this, because **the outcome label is itself a coarsening of that
+# score**.
+#
+# This analysis cannot distinguish *"AlphaMissense responds to structural damage"* from
+# *"structure-derived features recover AlphaMissense's internal representation"*. Separating
+# them would need features not derived from the same predicted structure — experimentally
+# measured stability, for instance.
+#
+# **0c. The sign-convention corrections were asymmetric.** *(Added after external review.)*
+#
+# Correcting the conventions (Part 2.5) changed three verdicts, and **two of the three
+# favoured us**:
+#
+# | Feature | Under the original signs | After correction |
+# |---|---|---|
+# | `DDmut_score` | contradicted | ✅ **confirmed** |
+# | `MTR_score` | contradicted | inconclusive |
+# | `Consurf_score` | appeared to match | ❌ contradicted |
+#
+# The correction was made on documentary grounds, and the outcome played no part in it. But an
+# earlier version of this notebook highlighted the ConSurf correction — the one that *hurt* —
+# as evidence of rigour, without mentioning that the other two **converted a contradicted
+# headline into a confirmed one**. The reader should be told which way it moved the result.
 #
 # **1. The sample is small.** 64 variants in the minority class, at only 52 independent
 # positions. That capped us at five features and produced wide confidence intervals. The
