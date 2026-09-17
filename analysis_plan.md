@@ -1,8 +1,177 @@
 # Analysis plan — direction of AlphaMissense/ESM1b disagreement in ABCA4
 
-**Status: agreed before fitting.** The feature-selection rule in §6 is pre-specified and
-outcome-blind. Recording it here before any model is fitted is what makes the Axis 4 coefficient
-predictions in `literature/research_notes.md` confirmatory rather than post-hoc.
+**Status: agreed before fitting — but see post-review correction 1 below.** The feature-selection
+rule in §6 is pre-specified and outcome-blind. Recording it here before any model was fitted is what
+is intended to make the Axis 4 coefficient predictions confirmatory rather than post-hoc.
+
+> ⚠️ **This claim cannot be independently verified.** Version control was initialised only after the
+> analysis was complete, so no versioned state exists in which this plan predates the results. See
+> correction 1. Readers requiring a verifiable pre-registration should treat the confirmatory
+> results as exploratory.
+
+## ⚠️ Post-review corrections (2026-09-18)
+
+An adversarial external review of this plan and the research notes produced seven findings
+that required action. All are recorded here, including the one that cannot be fixed.
+
+---
+
+### 1. The pre-registration has no independent audit trail — UNFIXABLE
+
+**The problem.** Version control was initialised *after* the analysis was complete. Commit
+`c70e38f` adds this plan, `analysis.py`, `research_notes.md` **and already-executed figures**
+in a single commit. There is therefore **no versioned state in which the plan exists before
+the results did.**
+
+The statement *"agreed before fitting"* is true, but **cannot be independently verified by
+anyone outside the project.**
+
+**This cannot be repaired.** Backdating commits would be fabrication. The honest position:
+
+> The analysis plan, including the predicted coefficient signs, was fixed before any model was
+> fitted. However, it was not placed under version control or deposited until after the
+> analysis was complete, so this cannot be independently verified. Readers who require a
+> verifiable pre-registration should treat the confirmatory results as exploratory.
+
+**For any future work:** deposit the plan (OSF, AsPredicted) or at minimum commit it, **before
+the first model runs.** This is a process failure, not a results failure, but it is the single
+most damaging criticism available against the work.
+
+---
+
+### 2. The headline result may be partly circular — NEW LIMITATION
+
+**The problem.** `DDmut_score` and `HH:1.50` are both derived from **protein structure**.
+AlphaMissense **conditions on protein structure** — and its spatial cropping (see §4 of the
+research notes) makes that dependence stronger, not weaker.
+
+So the finding *"destabilisation and burial drive the AM-direction"* may partly **restate
+AlphaMissense's architecture** rather than reveal a property of the variants.
+
+Excluding the AM and ESM1b scores as *features* does **not** address this, because the
+**outcome label is itself a coarsening of the AM score**. The 0.109 AUC that `DDmut_score`
+contributes is consistent with recovering AlphaMissense's structural channel.
+
+**Required statement in the discussion:**
+
+> Because AlphaMissense conditions on predicted structure, and both `DDmut_score` and
+> `HH:1.50` are structure-derived, the association between structural features and the
+> AM-direction is partly expected from the predictor's architecture. This analysis cannot
+> separate "AlphaMissense responds to structural damage" from "structure-derived features
+> recover AlphaMissense's internal representation". The finding is consistent with the
+> mechanism but does not independently establish it.
+
+A design that could separate them would need features **not** derived from the same predicted
+structure — for example experimentally determined stability measurements.
+
+---
+
+### 3. The sign-convention corrections were asymmetric — DISCLOSE
+
+Correcting the conventions changed three verdicts, and **two of the three favoured us**:
+
+| Feature | Under the original (wrong) signs | After correction |
+|---|---|---|
+| `DDmut_score` | **contradicted** | ✅ **confirmed** |
+| `MTR_score` | **contradicted** | inconclusive |
+| `Consurf_score` | appeared to match | ❌ **contradicted** |
+
+The earlier write-up highlighted the ConSurf correction — the one that *hurt* — as evidence of
+rigour, without noting that the other two **converted a contradicted headline into a confirmed
+one**. That asymmetry must be stated. The correction was justified on documentary grounds and
+the analysis was blind to the outcome when it was made, but the reader should be told which
+way it moved the result.
+
+---
+
+### 4. The |ΔpI| comparison was not identified — CORRECTED
+
+**Two errors retracted:**
+
+**(a)** The claim that *"the low correlation (r = 0.226) establishes a substantive scientific
+distinction"* is **wrong**. For a near-symmetric variable, corr(x, |x|) ≈ 0 **by algebra** — a
+symmetric normal gives 0.013. The low correlation demonstrates nothing and the argument is
+withdrawn.
+
+**(b)** *"The directional component carries roughly twice the signal"* was inferred from two
+**separate** models, which does not identify the comparison.
+
+**Corrected analysis — both terms fitted jointly (500 resamples):**
+
+| Feature | β | 95% CI | Excludes 0 |
+|---|---|---|---|
+| **`Envision_deltaPI`** (signed) | **+0.380** | **[0.048, 1.013]** | ✅ **yes** |
+| `abs_deltaPI` (magnitude) | +0.143 | [−0.093, 0.463] | ❌ no |
+
+**This is a cleaner result than the original claim.** With both in one model, the signed term
+survives and the magnitude term does not. Report as:
+
+> With signed and absolute ΔpI fitted jointly, only the signed term's interval excludes zero.
+> The association is with the **direction** of the isoelectric-point shift, not its magnitude.
+
+*(Note: `Consurf_score` also crosses into significance in this specification — another
+instance of the pattern in §9b.)*
+
+---
+
+### 5. Cohort composition was never reported — ADD
+
+The primary modelling cohort (n = 301) is:
+
+| Label | n | % |
+|---|---|---|
+| **VUS** | **171** | **56.8%** |
+| Pathogenic | 125 | 41.5% |
+| Benign | 5 | 1.7% |
+
+**The analysis is predominantly modelling disagreement among variants nobody has classified.**
+That is arguably the most clinically interesting framing available and it appeared nowhere in
+the previous write-up. State it.
+
+*(The external review claimed ~94% pathogenic. That figure is wrong — it conflates the §3.5
+ground-truth set with the discordant modelling cohort.)*
+
+---
+
+### 6. Stale and mis-cohorted numbers — FIXED
+
+| Location | Was | Now |
+|---|---|---|
+| Feature budget, two places | "6–8 features" | **5 primary / 8 secondary** |
+| `DDmut_score` range | "0.53–0.83" | **0.572–0.827** |
+| Annotated variant count | 3,916 | **3,915** raw, **3,911** with both scores |
+| Ambiguous-band figures | "358 of 975" | **358/975 pre-exclusion; 311/852 post-exclusion** — state which |
+| CV description | "Stratified 5-fold" | **StratifiedGroupKFold, grouped by residue position** |
+| Bootstrap count | "1,000" | **1,000 primary; 500 for robustness runs** |
+| AM-side vs ESM-side | "three AM-side vs two ESM-side" | **2 vs 2, plus one unpredicted (group 5 scored n/a)** |
+
+---
+
+### 7. Permutation null — ADDED
+
+The external review noted correctly that feature selection ran **once, outside** the
+cross-validation loop, so 0.833 is not a fully clean out-of-sample estimate, and that no null
+was reported.
+
+**Permutation test (200 position-level label shuffles, C fixed at 0.03):**
+
+| | |
+|---|---|
+| Observed ROC-AUC | **0.839** |
+| Null mean ± SD | **0.498 ± 0.075** |
+| Null 95th percentile | 0.613 |
+| Null maximum | 0.676 |
+| **Permutation p-value** | **0.005** (0 of 200 nulls reached the observed value) |
+
+Labels were shuffled **at the position level**, preserving the clustering structure. The null
+centres on 0.50, which validates the procedure — a null centred elsewhere would indicate a
+leak.
+
+**The observed value exceeds every one of 200 nulls**, and sits 4.5 standard deviations above
+the null mean. Whatever residual optimism the selection step introduces, **it is far too small
+to account for the result.**
+
+---
 
 ## Aim
 
@@ -126,7 +295,8 @@ elimination at 5.0**.
 > **Which cohort defines the feature set.** Stage 2 is computed on the **without-gnomAD discordant
 > set** — the binding constraint, consistent with sizing the feature set to the smaller arm. VIF is
 > data-dependent, and the with-gnomAD set adds ~500 further variants that can shift correlations, so
-> the cohort must be named rather than left implied. The resulting 6–8 feature list is then applied
+> the cohort must be named rather than left implied. The resulting feature list (5 primary, 8
+> secondary) is then applied
 > **unchanged** to the with-gnomAD arm; selection is **not** re-run there.
 
 **Stage 2b — Verification, not re-selection.** After the feature set is fixed, recompute VIF for
@@ -323,7 +493,7 @@ Standardise features to zero mean / unit variance. L2-regularised logistic regre
 (fixed vs cross-validated) — with standardised features, coefficient magnitudes depend on it.
 
 ### 8. Cross-validation and bootstrap
-Stratified 5-fold CV, ROC-AUC reported as mean ± SD. Then refit on **1,000 bootstrap resamples**;
+**StratifiedGroupKFold** (5-fold, grouped by residue position), ROC-AUC reported as mean ± SD. Then refit on **1,000 bootstrap resamples** for the primary models and **500** for robustness runs;
 report each coefficient's mean and 95% CI.
 
 Standardisation must happen **inside** each CV fold and each bootstrap resample, via a pipeline —
@@ -334,7 +504,7 @@ fitting the scaler on the full data before splitting leaks information across fo
 Repeat **sections 5–8 only** in both arms. Sections 3–4 are *not* repeated: excluding gnomAD leaves
 only ~46 benign variants, on which specificity is not interpretable.
 
-**The feature set is fixed by §6 sized to the smaller arm (~6–8) and used unchanged in both arms.**
+**The feature set is fixed by §6 sized to the smaller arm (5 primary, 8 secondary) and used unchanged in both arms.**
 A coefficient is defined conditional on the other features in the model, so a differently specified
 model produces a different estimand — with features this correlated, dropping a correlated partner
 can flip a sign with identical data. Holding the specification constant means any difference between
@@ -415,7 +585,7 @@ across four of five encodings spanning two independent conservation measures.
 
 Two limits remain, and both must be stated:
 
-1. **It is small.** |β| 0.17–0.29 against `DDmut_score` at 0.53–0.83 — a real but minor effect
+1. **It is small.** |β| 0.17–0.29 against `DDmut_score` at 0.572–0.827 — a real but minor effect
    beside the structural signal.
 2. **It does not reach significance in the primary arm.** Significant with gnomAD and in reduced
    models; inconclusive in the 5-feature without-gnomAD primary. By the pre-registered rule the
@@ -467,7 +637,9 @@ goalpost-moving.
 **3. The mechanism priority ordering is NOT revised.**
 At five features the primary model retains groups 1–5 and drops 6–8. This means **group 8 (DeMaSk,
 DMS substitution propensity) — a pre-registered ESM-side prediction — is not tested in the primary
-model**, which therefore tests Axis 4 **asymmetrically**: three AM-side features against two ESM-side.
+model**, which therefore tests Axis 4 **asymmetrically**. Counting correctly: **two AM-side features
+(`DDmut_score`, `HH:1.50`), two ESM-side (`Consurf_score`, `MTR_score`), and one carrying no valid
+prediction** — group 5, whose predicted sign was justified by "severity" and is therefore scored `n/a`.
 
 Re-ordering to fix this after seeing the budget would be post-hoc. The ordering stands, and the
 consequence is disclosed rather than corrected.

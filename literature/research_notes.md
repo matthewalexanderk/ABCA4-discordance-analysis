@@ -154,7 +154,7 @@ Proposed **"lateral access and extrusion"** cycle:
   VUS-burdened genes in ophthalmic genetics.
 - Gene therapy and small-molecule trials now require genotype-based patient stratification, so
   missense misclassification has direct clinical consequence.
-- In this project's own dataset: **812 / 3,916 (21%)** annotated variants are VUS.
+- In this project's own dataset: **812 / 3,915 (21%)** annotated variants are VUS.
 
 ### Key sources
 
@@ -601,7 +601,8 @@ pathogenicity. Thresholds chosen for **90% expected precision in both classes**,
 > for scores between 0.2 and 0.8 are likely less accurate."*
 >
 > **The entire ambiguous band (0.34–0.564) sits inside the range AlphaMissense's own authors say is
-> poorly calibrated.** Since 358 of the 975 ESM-direction variants in this project fall in that band,
+> poorly calibrated.** Since 358 of the 975 ESM-direction variants fall in that band (pre-exclusion
+> cohort; **311 of 852** after the COSMIC/Cornelis exclusions),
 > more than a third of that class rests on scores the model's creators flag as unreliable.
 >
 > This materially strengthens the case for **excluding the ambiguous band from the primary analysis**
