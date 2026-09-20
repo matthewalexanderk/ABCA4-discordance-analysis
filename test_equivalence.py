@@ -37,9 +37,26 @@ warnings.filterwarnings("ignore")
 
 REFERENCE = Path("reference_fingerprint.json")
 
-# Floating-point fields are compared to this absolute tolerance. Everything else must match
+# Floating-point fields are compared to an absolute tolerance. Everything else must match
 # exactly. The tolerance exists for cross-platform arithmetic, not to excuse real drift.
 TOLERANCE = 1e-6
+
+# One family of fields needs more room. A bootstrap mean aggregates 1,000 independently
+# refitted models; lbfgs converges fractionally differently under a different BLAS and those
+# differences accumulate, whereas a deterministic field does not drift at all. Measured
+# between macOS/Accelerate and Linux/OpenBLAS (CI run 35523105269), the largest discrepancy
+# was 1.2e-5 against coefficients of order 0.2-0.8 — about one part in 1e5, with every
+# confidence-interval verdict in bootstrap_excludes_0 unchanged. 1e-4 absorbs that with
+# headroom while still catching anything that would move a third decimal place.
+#
+# Keyed by the top-level fingerprint field. Raising TOLERANCE globally instead would weaken
+# the check on the deterministic fields, which currently match exactly on both platforms.
+FIELD_TOLERANCE = {"bootstrap_mean": 1e-4}
+
+
+def tolerance_for(key: str) -> float:
+    """Absolute tolerance for a flattened field name, e.g. bootstrap_mean.DDmut_score."""
+    return FIELD_TOLERANCE.get(key.split(".", 1)[0], TOLERANCE)
 
 
 def provenance(full: bool) -> dict:
@@ -106,8 +123,10 @@ def compare(expected: dict, actual: dict) -> list[str]:
             continue
         e, a = exp[key], act[key]
         if isinstance(e, float) and isinstance(a, (int, float)):
-            if abs(e - a) > TOLERANCE:
-                problems.append(f"DIFFERS   {key}: expected {e!r}, got {a!r}  (delta {a - e:+.3g})")
+            tol = tolerance_for(key)
+            if abs(e - a) > tol:
+                problems.append(f"DIFFERS   {key}: expected {e!r}, got {a!r}  "
+                                f"(delta {a - e:+.3g}, tolerance {tol:g})")
         elif e != a:
             problems.append(f"DIFFERS   {key}: expected {e!r}, got {a!r}")
     return problems

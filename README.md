@@ -74,10 +74,28 @@ jupyter nbconvert --to notebook --execute --inplace \
 will fail or, worse, silently use stale values.
 
 `RANDOM_STATE = 42` is fixed throughout. On the recorded platform the numbers reproduce bit for
-bit; `test_equivalence.py` allows an absolute tolerance of `1e-6` so the same check can run on a
-different BLAS, where floating-point summation order differs. That tolerance is roughly one part
-in a million of the reported values — far below anything that would change an interpretation, and
-it exists for cross-platform arithmetic rather than to absorb real drift. Each notebook prints its own environment record and SHA-256 checksums of all three input
+bit, and cross-platform reproduction has been **measured rather than assumed**: continuous
+integration runs the same check on Linux with OpenBLAS, against a reference recorded on macOS
+with Accelerate.
+
+The result of that comparison:
+
+| | |
+|---|---|
+| Cohort counts, selected features, `final_C`, final coefficients | identical |
+| Cross-validated ROC-AUC, mean and SD | identical |
+| Permutation null — observed, null mean, p-value | identical |
+| `bootstrap_excludes_0` — every confidence-interval verdict | identical |
+| `bootstrap_mean` — five coefficients | agree to `1.2e-5` |
+
+Only the bootstrap means move, and only in the fifth decimal place. They are the one quantity
+that aggregates 1,000 independently refitted models, so `lbfgs` converging fractionally
+differently under another BLAS accumulates there; nothing deterministic drifts at all. Against
+coefficients of order 0.2–0.8 that is about one part in 10⁵, and **no interpretation changes**.
+
+`test_equivalence.py` therefore compares to `1e-6` everywhere, with `1e-4` for `bootstrap_mean`
+alone — roughly eight times the observed drift, still tight enough to catch anything that would
+move a third decimal place. Each notebook prints its own environment record and SHA-256 checksums of all three input
 files at the top, so a mismatch is detectable rather than silent.
 
 ---
