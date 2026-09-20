@@ -3923,6 +3923,80 @@ print(f"""
 """)
 
 # %% [markdown]
+# ## 5.9 Is the result about the variants, or about AlphaMissense?
+#
+# This is the most serious objection to the headline finding, and until now the notebook could
+# only state it. Here we measure it.
+#
+# **The worry.** The outcome is *which predictor called the variant pathogenic*. AlphaMissense
+# is half of that outcome. Our two confirmed features — stability and burial — are both derived
+# from protein structure, and AlphaMissense **conditions on** predicted structure. So
+# "destabilisation favours the AM-direction" might just be describing how AlphaMissense was
+# built, not anything about the variants.
+#
+# **The idea behind the test.** Think about what it takes for a feature to predict the
+# *direction* of a disagreement. It has to pull the two predictors **apart**. A feature that
+# makes both tools say "pathogenic" equally strongly tells you nothing about which one wins an
+# argument — however well it predicts pathogenicity on its own.
+#
+# So for each feature we ask how much of each tool's score it explains, and take the difference:
+#
+# ```
+#     asymmetry  =  R2(AlphaMissense ~ feature)  -  R2(ESM1b ~ feature)
+# ```
+#
+# `R2` is the share of variation in a score that a feature accounts for, from 0 to 1. A large
+# positive asymmetry means the feature tracks AlphaMissense far more closely than ESM1b — which
+# is exactly the pattern the circularity worry predicts.
+#
+# Two design choices matter. Both scores are turned the same way up, so higher always means
+# "more likely pathogenic" (ESM1b's scale runs the other way, so it gets negated). And this runs
+# on **all** dual-scored variants, not just the discordant ones — otherwise we would be asking
+# the question only of the variants selected by the answer.
+
+# %%
+circ = core.circularity_asymmetry(df, PRIMARY_FEATURES)
+print(f"{circ.attrs['n_variants']:,} dual-scored variants at "
+      f"{circ.attrs['n_positions']:,} positions, {N_BOOT:,} position-level resamples\n")
+_v = {"DDmut_score": "CONFIRMED", "HH:1.50": "CONFIRMED",
+      "Consurf_score": "not confirmed", "MTR_score": "not confirmed",
+      "Envision_deltaPI": "no prediction"}
+_show = circ.copy()
+_show["main_model"] = [_v.get(i, "") for i in _show.index]
+print(_show.round(4).to_string())
+
+# %% [markdown]
+# **Read the last two columns together.** Every feature the model confirmed has an asymmetry
+# interval that excludes zero. Every feature it failed to confirm has one that spans zero. The
+# correspondence is exact, with no exceptions — which means our results are almost entirely
+# explained by *which features separate the two tools*.
+#
+# **The bad news.** The structural pair explains AlphaMissense's own scores about 0.094
+# [0.063, 0.125] better than ESM1b's. The confirmed result sits precisely where the
+# architectural difference between the two tools lives. Two stories fit this equally well:
+#
+# * *architectural* — structural features trace AlphaMissense's inputs, so we are partly
+#   reading its design back out;
+# * *biological* — structure really does drive pathogenicity, AlphaMissense picks that up, and
+#   ESM1b, which never sees a structure, has a genuine blind spot.
+#
+# Nothing here separates them, and no experimental ground truth for ABCA4 exists to settle it.
+# What has changed is that the worry now has a size and an interval instead of being a hedge.
+#
+# **The good news, and it is substantial.** Look at `Consurf_score`. Conservation explains
+# **34% of both tools' scores** — the strongest single relationship in the whole table — and its
+# asymmetry is 0.003, indistinguishable from zero. It is a powerful pathogenicity signal that
+# contributes *nothing* to direction.
+#
+# That is the check this analysis most needed to pass. If the model were quietly predicting
+# pathogenicity while claiming to predict disagreement, conservation would dominate it. It does
+# not. The response variable is behaving the way Part 1.6 said it would.
+#
+# `MTR_score` gives a second piece of reassurance: it was proposed as a back door through which
+# population-frequency signal — which AlphaMissense was fine-tuned on — might re-enter. It
+# explains 0.2% of AlphaMissense and 0.0% of ESM1b. That door is shut.
+
+# %% [markdown]
 # ### 📝 Learning checkpoints — Parts 3 to 5
 #
 # 1. **We discarded roughly 72% of our variants — the ones both tools agreed on. Why is that
@@ -4075,21 +4149,26 @@ print(f"""
 # > it (OSF, AsPredicted) or at minimum commit it **before the first model runs.** It costs
 # > nothing at the time and is impossible to recover afterwards.
 #
-# **0b. The headline result may be partly circular.** *(Added after external review.)*
+# **0b. The headline result is partly circular, and 5.9 measures how much.**
+# *(Added after external review; quantified afterwards.)*
 #
 # `DDmut_score` and `HH:1.50` are both derived from **protein structure**. AlphaMissense
 # **conditions on** protein structure — and the spatial-cropping finding in Part 2.2 makes that
 # dependence stronger, not weaker.
 #
-# So "destabilisation and burial drive the AM-direction" may partly **restate AlphaMissense's
-# architecture** rather than reveal a property of the variants. Banning the AM score as a
-# *feature* does not fix this, because **the outcome label is itself a coarsening of that
-# score**.
+# Section 5.9 puts a number on it. Both confirmed features explain AlphaMissense's own scores
+# significantly better than ESM1b's; the structural pair by 0.094 [0.063, 0.125] in R2. The
+# confirmed result sits exactly where the architectural difference between the tools lives.
 #
-# This analysis cannot distinguish *"AlphaMissense responds to structural damage"* from
+# This analysis still cannot distinguish *"AlphaMissense responds to structural damage"* from
 # *"structure-derived features recover AlphaMissense's internal representation"*. Separating
 # them would need features not derived from the same predicted structure — experimentally
 # measured stability, for instance.
+#
+# Two findings limit the damage, and both come from the same diagnostic. Conservation explains
+# 34% of **both** tools' variance while contributing nothing directional, so the model is not
+# measuring pathogenicity in disguise. And `MTR_score` carries no detectable population signal
+# from either tool, closing the second route review proposed.
 #
 # **0c. The sign-convention corrections were asymmetric.** *(Added after external review.)*
 #
@@ -4336,6 +4415,8 @@ _fingerprint = {
     "permutation_observed": round(float(observed_auc), 6),
     "permutation_null_mean": round(float(null_aucs.mean()), 6),
     "permutation_p": round(float(p_value), 6),
+    "circularity_asymmetry": {k: round(float(v), 6) for k, v in circ["asymmetry"].items()},
+    "circularity_excludes_0": {k: bool(v) for k, v in circ["excludes_0"].items()},
 }
 print("FINGERPRINT_JSON:")
 print(_json.dumps(_fingerprint, indent=2, sort_keys=True))

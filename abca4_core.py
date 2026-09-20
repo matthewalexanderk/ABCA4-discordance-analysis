@@ -442,11 +442,85 @@ def permutation_null(frame: pd.DataFrame, features: list[str],
 # --------------------------------------------------------------------------------------
 # Fingerprint — the acceptance test for Phase 2
 # --------------------------------------------------------------------------------------
+# --------------------------------------------------------------------------------------
+# Circularity diagnostic
+# --------------------------------------------------------------------------------------
+CIRC_GROUPS = {
+    "DDmut_score": ["DDmut_score"],
+    "HH:1.50": ["HH:1.50"],
+    "Consurf_score": ["Consurf_score"],
+    "MTR_score": ["MTR_score"],
+    "Envision_deltaPI": ["Envision_deltaPI"],
+    "structural_pair": ["DDmut_score", "HH:1.50"],
+    "evolutionary_pair": ["Consurf_score", "MTR_score"],
+    "all_five": None,           # filled with the primary feature set at call time
+}
+
+
+def circularity_asymmetry(frame: pd.DataFrame, features: list[str],
+                          n_boot: int = N_BOOT) -> pd.DataFrame:
+    """How much better does a feature explain AlphaMissense's scores than ESM1b's?
+
+    The outcome modelled elsewhere is the DIRECTION of disagreement, which can only be driven
+    by features that move the two predictors differently. A feature explaining both equally
+    well contributes nothing directional however strongly it correlates with either. So the
+    quantity of interest is not R^2 against AlphaMissense but the asymmetry between the two:
+
+        asymmetry = R2(AlphaMissense score ~ X) - R2(ESM1b score ~ X)
+
+    Both scores are oriented so that higher means more pathogenic, which for ESM1b's
+    log-likelihood ratio means negating it.
+
+    Computed on every dual-scored variant with complete features, not only the discordant
+    ones, so the answer is not conditioned on the outcome being modelled. Resamples residue
+    positions, as the main bootstrap does.
+    """
+    from sklearn.linear_model import LinearRegression
+
+    df = frame
+    num = df[features].apply(pd.to_numeric, errors="coerce")
+    keep = num.notna().all(axis=1) & df["am"].notna() & df["esm1b"].notna()
+    df, num = df[keep].reset_index(drop=True), num[keep].reset_index(drop=True)
+
+    groups = {k: (features if v is None else v) for k, v in CIRC_GROUPS.items()}
+
+    def asym(idx: np.ndarray, cols: list[str]) -> float:
+        d, n = df.iloc[idx], num.iloc[idx]
+        z = lambda v: (v - v.mean()) / v.std(ddof=0)          # noqa: E731
+        X = StandardScaler().fit_transform(n[cols])
+        am, esm = z(d["am"]), z(-d["esm1b"])
+        return (LinearRegression().fit(X, am).score(X, am)
+                - LinearRegression().fit(X, esm).score(X, esm))
+
+    positions = df["position"].unique()
+    idx_by_pos = {p: np.flatnonzero(df["position"].values == p) for p in positions}
+    rng = np.random.default_rng(RANDOM_STATE)
+
+    point = {k: asym(np.arange(len(df)), c) for k, c in groups.items()}
+    draws: dict[str, list[float]] = {k: [] for k in groups}
+    for _ in range(n_boot):
+        drawn = rng.choice(positions, size=len(positions), replace=True)
+        idx = np.concatenate([idx_by_pos[p] for p in drawn])
+        for k, cols in groups.items():
+            draws[k].append(asym(idx, cols))
+
+    out = pd.DataFrame({
+        "asymmetry": pd.Series(point),
+        "CI_2.5%": {k: float(np.percentile(v, 2.5)) for k, v in draws.items()},
+        "CI_97.5%": {k: float(np.percentile(v, 97.5)) for k, v in draws.items()},
+    })
+    out["excludes_0"] = np.sign(out["CI_2.5%"]) == np.sign(out["CI_97.5%"])
+    out.attrs["n_variants"] = len(df)
+    out.attrs["n_positions"] = len(positions)
+    return out
+
+
 # Fingerprint fields that exist only in a full run. The gate needs these by name: without
 # them it can only compare the intersection of reference and result, which lets a DROPPED
 # output pass unnoticed — the exact failure the gate exists to catch.
 FULL_ONLY_FIELDS = ("bootstrap_mean", "bootstrap_excludes_0",
-                    "permutation_observed", "permutation_null_mean", "permutation_p")
+                    "permutation_observed", "permutation_null_mean", "permutation_p",
+                    "circularity_asymmetry", "circularity_excludes_0")
 
 
 def results_fingerprint(data_dir: Path | str = ".", full: bool = True) -> dict:
@@ -480,6 +554,9 @@ def results_fingerprint(data_dir: Path | str = ".", full: bool = True) -> dict:
         fp["permutation_observed"] = round(perm["observed"], 6)
         fp["permutation_null_mean"] = round(perm["null_mean"], 6)
         fp["permutation_p"] = round(perm["p_value"], 6)
+        circ = circularity_asymmetry(cohorts["merged"], sel["primary"])
+        fp["circularity_asymmetry"] = {k: round(float(v), 6) for k, v in circ["asymmetry"].items()}
+        fp["circularity_excludes_0"] = {k: bool(v) for k, v in circ["excludes_0"].items()}
 
     # Keep FULL_ONLY_FIELDS honest: if a field is added or renamed above without updating the
     # tuple, the gate would quietly stop checking it.

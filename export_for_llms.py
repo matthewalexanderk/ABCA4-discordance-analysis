@@ -17,8 +17,13 @@ Why via markdown rather than `nbconvert --to pdf`:
     blocks, and pipe tables. Pandoc turns those into real Word headings and tables, which
     extract cleanly in turn.
 
+PDF goes via HTML and a headless Chrome rather than LaTeX. The teaching editions are full of
+emoji and box-drawing characters used as diagrams; pdflatex cannot set them at all and xelatex
+needs font wrangling for colour emoji. A browser already has the system fonts and renders them
+without argument, and CSS gives better control over page breaks than a LaTeX template would.
+
 Usage:
-    python export_for_llms.py                # all notebooks, both formats
+    python export_for_llms.py                # all notebooks, all formats
     python export_for_llms.py --md-only      # skip the docx step
     python export_for_llms.py --keep-image-links  # leave image links as-is
 """
@@ -98,10 +103,56 @@ def substitute_figures(md_path: Path, descriptions: dict) -> tuple[int, int]:
     return described, generic
 
 
+
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+# Print styling. Sized for reading rather than for a journal: generous margins, a serif body
+# for prose and a mono face for the code blocks, and page-break rules that stop a heading
+# stranding at the foot of a page or a code block splitting across one.
+PRINT_CSS = """
+@page { size: A4; margin: 18mm 16mm; }
+body { font-family: -apple-system, "Helvetica Neue", sans-serif; font-size: 10.5pt;
+       line-height: 1.45; color: #1a1a1a; max-width: none; }
+h1 { font-size: 20pt; border-bottom: 2px solid #333; padding-bottom: 4pt; }
+h2 { font-size: 15pt; margin-top: 18pt; border-bottom: 1px solid #bbb; padding-bottom: 2pt; }
+h3 { font-size: 12.5pt; margin-top: 14pt; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+pre { background: #f6f6f6; border: 1px solid #e0e0e0; border-radius: 3px;
+      padding: 7pt 9pt; font-size: 8.5pt; line-height: 1.35; white-space: pre-wrap;
+      word-wrap: break-word; break-inside: avoid; page-break-inside: avoid; }
+code { font-family: "SF Mono", Menlo, monospace; font-size: 0.9em; }
+pre code { font-size: inherit; }
+table { border-collapse: collapse; font-size: 9pt; margin: 8pt 0;
+        break-inside: avoid; page-break-inside: avoid; }
+th, td { border: 1px solid #ccc; padding: 3pt 6pt; text-align: left; }
+th { background: #f0f0f0; }
+blockquote { border-left: 3px solid #bbb; margin-left: 0; padding-left: 10pt; color: #444;
+             break-inside: avoid; }
+img { max-width: 100%; }
+"""
+
+
+def md_to_pdf(md: Path, css_file: Path) -> Path | None:
+    """markdown -> standalone HTML (pandoc) -> PDF (headless Chrome)."""
+    html, pdf = md.with_suffix(".html"), md.with_suffix(".pdf")
+    if not run(["pandoc", str(md), "-o", str(html), "--standalone",
+                "--from", "markdown+pipe_tables+backtick_code_blocks",
+                "--css", css_file.name, "--embed-resources",
+                "--toc", "--toc-depth=3",
+                f"--metadata=title:{md.stem.replace('_', ' ')}"]):
+        return None
+    ok = run([CHROME, "--headless", "--disable-gpu", "--no-pdf-header-footer",
+              "--virtual-time-budget=20000",
+              f"--print-to-pdf={pdf}", html.resolve().as_uri()])
+    html.unlink(missing_ok=True)
+    return pdf if ok and pdf.exists() else None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--md-only", action="store_true", help="skip the docx conversion")
+    ap.add_argument("--md-only", action="store_true", help="skip the docx and pdf conversions")
+    ap.add_argument("--no-pdf", action="store_true", help="skip the pdf conversion only")
     ap.add_argument("--keep-image-links", action="store_true",
                     help="leave image links intact instead of substituting descriptions")
     args = ap.parse_args()
@@ -162,11 +213,27 @@ def main() -> int:
                 print(f"  {docx.name:<32} {docx.stat().st_size / 1024:>7.0f} KB")
                 made_docx.append(docx)
 
-    print(f"\nDone. {len(made_md)} markdown, {len(made_docx)} docx, in {OUT}/")
+    made_pdf = []
+    if not args.md_only and not args.no_pdf:
+        if not Path(CHROME).exists():
+            print(f"\nChrome not found at {CHROME} — skipping PDF.")
+        else:
+            print("\nMarkdown -> pdf (via HTML and headless Chrome)\n")
+            css_file = OUT / "print.css"
+            css_file.write_text(PRINT_CSS)
+            for md in made_md:
+                pdf = md_to_pdf(md, css_file)
+                if pdf:
+                    print(f"  {pdf.name:<32} {pdf.stat().st_size / 1024:>7.0f} KB")
+                    made_pdf.append(pdf)
+            css_file.unlink(missing_ok=True)
+
+    print(f"\nDone. {len(made_md)} markdown, {len(made_docx)} docx, "
+          f"{len(made_pdf)} pdf, in {OUT}/")
     print("""
   NotebookLM : upload the .md files as separate sources, so citations identify
                which document a claim came from.
-  LeapSpace  : upload the .docx files.
+  LeapSpace  : upload the .docx or .pdf files.
 """)
     return 0
 

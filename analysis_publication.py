@@ -435,12 +435,66 @@ print("""
 """)
 
 # %% [markdown]
+# ### 6.5 Circularity: is the confirmed result a property of the variants or of AlphaMissense?
+#
+# The outcome is partly defined by AlphaMissense, and both confirmed features are
+# structure-derived while AlphaMissense conditions on predicted structure. The confirmed result
+# may therefore restate the predictor's architecture.
+#
+# The direction of disagreement can only be driven by features that move the two predictors
+# **differently**. A feature explaining both equally contributes nothing directional, however
+# strongly it correlates with either. So the diagnostic quantity is the asymmetry
+#
+# $$\text{asymmetry} = R^2(\text{AlphaMissense} \sim X) - R^2(\text{ESM1b} \sim X)$$
+#
+# with both scores oriented so higher means more pathogenic. Computed on every dual-scored
+# variant with complete features — not only the discordant ones — so it is not conditioned on
+# the outcome being modelled. Positions are resampled as elsewhere.
+
+# %%
+circ = core.circularity_asymmetry(cohorts["merged"], sel["primary"])
+print(f"{circ.attrs['n_variants']:,} dual-scored variants at "
+      f"{circ.attrs['n_positions']:,} positions, {core.N_BOOT:,} position-level resamples\n")
+VERDICT = {"DDmut_score": "CONFIRMED", "HH:1.50": "CONFIRMED",
+           "Consurf_score": "not confirmed", "MTR_score": "not confirmed",
+           "Envision_deltaPI": "no prediction"}
+show = circ.copy()
+show["main_model"] = [VERDICT.get(i, "") for i in show.index]
+print(show.round(4).to_string())
+print("""
+  Every feature the model confirmed has asymmetry excluding zero; every feature it failed to
+  confirm has asymmetry spanning zero. The correspondence is exact.
+
+  The structural pair explains AlphaMissense's own scores 0.094 [0.063, 0.125] better than
+  ESM1b's. AlphaMissense conditions on predicted structure and ESM1b is sequence-only, so the
+  confirmed result sits exactly where that architectural difference lives. This does not
+  distinguish the two readings below, and no ABCA4 ground truth exists to arbitrate:
+
+    architectural - structural features track AlphaMissense's inputs, so the finding restates
+                    its design;
+    biological    - structure genuinely drives pathogenicity, AlphaMissense captures it, and
+                    ESM1b has a sequence-only blind spot the finding identifies.
+
+  Two results cut the other way. Consurf_score explains 34% of BOTH tools' variance - the
+  largest single R^2 here - and contributes nothing directional. A model quietly measuring
+  pathogenicity rather than disagreement would be dominated by it. And MTR_score, proposed as
+  a route by which population signal could re-enter, explains 0.2% of AlphaMissense and 0.0%
+  of ESM1b: that path is empirically absent.
+""")
+
+# %% [markdown]
 # ## 7. Limitations
 #
 # 1. **The pre-registration is not independently verifiable** (see the summary). This is the most
 #    damaging criticism available against the work and cannot be repaired retroactively.
-# 2. **Possible circularity**: structure-derived features may recover AlphaMissense's internal
-#    representation rather than reveal a property of the variants.
+# 2. **Circularity, quantified in §6.5.** Both confirmed features explain AlphaMissense's own
+#    scores significantly better than ESM1b's — the structural pair by 0.094 [0.063, 0.125] in
+#    R². AlphaMissense conditions on predicted structure; ESM1b does not. Whether this reflects
+#    the predictor's architecture or a genuine sequence-only blind spot cannot be separated
+#    without experimental ground truth. Two checks limit the damage: conservation explains 34%
+#    of both tools' variance while contributing nothing directional, so the model is not
+#    measuring pathogenicity in disguise; and `MTR_score` carries no detectable population
+#    signal from either tool.
 # 3. **Small minority class** — 64 variants at 52 positions. Directions are reliable; magnitudes
 #    are not. `DDmut_score`'s interval spans −1.73 to −0.14.
 # 4. **No experimental ground truth** for ABCA4; the tools' disagreements cannot be adjudicated.
@@ -477,6 +531,8 @@ fingerprint = {
     "permutation_observed": round(perm["observed"], 6),
     "permutation_null_mean": round(perm["null_mean"], 6),
     "permutation_p": round(perm["p_value"], 6),
+    "circularity_asymmetry": {k: round(float(v), 6) for k, v in circ["asymmetry"].items()},
+    "circularity_excludes_0": {k: bool(v) for k, v in circ["excludes_0"].items()},
 }
 print("FINGERPRINT_JSON:")
 print(json.dumps(fingerprint, indent=2, sort_keys=True))
