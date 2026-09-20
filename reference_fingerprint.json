@@ -1,4 +1,17 @@
 {
+  "_provenance": {
+    "blas": "accelerate",
+    "git_commit": "3c532d056d5d848edda4273806d771afdafa993f",
+    "git_dirty": true,
+    "mode": "full",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.12.11",
+    "recorded_utc": "2026-09-20T15:11:34Z",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1"
+  },
   "bootstrap_excludes_0": {
     "Consurf_score": false,
     "DDmut_score": true,

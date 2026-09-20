@@ -73,8 +73,11 @@ jupyter nbconvert --to notebook --execute --inplace \
 **Run cells top to bottom.** Several depend on objects created earlier; executing out of order
 will fail or, worse, silently use stale values.
 
-`RANDOM_STATE = 42` is fixed throughout. With the pinned versions above, every number reproduces
-exactly. Each notebook prints its own environment record and SHA-256 checksums of all three input
+`RANDOM_STATE = 42` is fixed throughout. On the recorded platform the numbers reproduce bit for
+bit; `test_equivalence.py` allows an absolute tolerance of `1e-6` so the same check can run on a
+different BLAS, where floating-point summation order differs. That tolerance is roughly one part
+in a million of the reported values — far below anything that would change an interpretation, and
+it exists for cross-platform arithmetic rather than to absorb real drift. Each notebook prints its own environment record and SHA-256 checksums of all three input
 files at the top, so a mismatch is detectable rather than silent.
 
 ---
@@ -166,8 +169,11 @@ gnomAD-derived, a single protein, and unconfirmed provenance for the feature-gen
 
 ## Licensing and data provenance
 
-**The code** (`analysis.py`, `analysis_beginner.py`, `scripts/`) is available for reuse —
-see `LICENSE` once added.
+**There is no `LICENSE` file, so default copyright applies and no reuse rights are granted.**
+This is deliberate rather than an oversight: the code is straightforward to license, but the data
+below is not, and shipping a permissive code licence next to redistribution-restricted data
+invites the assumption that the licence covers both. The licence will be added once the data
+terms are settled.
 
 **The data files are a separate matter and are not covered by any code licence.** The variant
 feature table was curated by the project supervisor and derives from public databases with their

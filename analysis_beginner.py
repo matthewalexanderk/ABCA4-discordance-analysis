@@ -1714,33 +1714,37 @@ from sklearn.exceptions import ConvergenceWarning
 # information about the results.
 warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
-RANDOM_STATE = 42
+# --- Constants and analytical functions come from the shared core -----------------------
+# abca4_core.py holds the single implementation used by every edition of this notebook.
+# test_equivalence.py verifies that all editions produce identical headline numbers.
+import abca4_core as core
+from abca4_core import (
+    RANDOM_STATE, AM_PATHOGENIC, AM_AMBIGUOUS_LOW, ESM_PATHOGENIC,
+    EXCLUDED_SOURCES, METADATA_COLUMNS,
+    C_GRID, C_GRID_EXTENDED, N_OUTER, N_INNER, N_BOOT, N_BOOT_ROBUST,
+    N_PERM, PERM_C, CORR_CUTOFF, VIF_CUTOFF,
+    PRIMARY_BUDGET, SECONDARY_BUDGET,
+    ARPEGGIO_TYPES, PHARMACOPHORES, GROUP_NAMES, PREFERENCE,
+)
+
 rng = np.random.default_rng(RANDOM_STATE)
 
 # Published classification thresholds
-AM_PATHOGENIC = 0.564      # Cheng et al. 2023, Science — 90% precision on ClinVar
-AM_AMBIGUOUS_LOW = 0.34    # below this AlphaMissense calls "likely benign"
-ESM_PATHOGENIC = -7.5      # Brandes et al. 2023, Nat Genet — TPR 81% / TNR 82%
 
 DATA = Path.cwd()
 ESM_FILE = DATA / "ESM1b-P78363.csv"
 AM_FILE = DATA / "AlphaMissense-Search-P78363.tsv"
 FEATURE_FILE = DATA / "ABCA4_mutations_annotated_with_features.csv"
 
-DERIVED = DATA / "derived"
+# derived/ was dropped: nothing in this notebook writes intermediate CSV, so the directory
+# was created empty on every run and the .gitignore entry described a step that never ran.
 FIGURES = DATA / "figures"
-DERIVED.mkdir(exist_ok=True)
 FIGURES.mkdir(exist_ok=True)
 
 pd.set_option("display.width", 200)
 pd.set_option("display.max_columns", 60)
 
 # Columns that describe the variant rather than its biophysics — never model features.
-METADATA_COLUMNS = {
-    "key", "Variant", "Significance", "Source", "Annotation", "Position", "position",
-    "esm1b", "am", "am_class", "am_pathogenic", "esm_pathogenic", "direction",
-    "discordant", "is_gnomad", "region",
-}
 
 print(f"Working directory : {DATA}")
 for f in (ESM_FILE, AM_FILE, FEATURE_FILE):
@@ -1880,11 +1884,8 @@ Two things to carry into section 2:
 
 # %%
 def sha256(path: Path, chunk: int = 1 << 20) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for block in iter(lambda: fh.read(chunk), b""):
-            h.update(block)
-    return h.hexdigest()
+    """Delegates to abca4_core.sha256 (single source of truth)."""
+    return core.sha256(path, chunk)
 
 
 print(f"Run timestamp (UTC) : {datetime.now(timezone.utc).isoformat(timespec='seconds')}")
@@ -2137,7 +2138,6 @@ Carry into section 3:
 # The cell below prints the tables **before and after** so you can watch this happen.
 
 # %%
-EXCLUDED_SOURCES = ["COSMIC", "Cornelis et al., 2022"]
 
 # --- rename columns so all three tables share the same name for "which variant is this" ---
 esm = esm_raw.rename(columns={"variant": "key", "score": "esm1b", "pos": "position"})
@@ -2285,18 +2285,8 @@ print(f"\n  gnomAD share of the benign class  : {benign_src.get('gnomAD', 0) / b
 
 # %%
 def binary_metrics(y_true: pd.Series, y_pred: pd.Series) -> dict:
-    tp = int((y_true & y_pred).sum())
-    fp = int((~y_true & y_pred).sum())
-    fn = int((y_true & ~y_pred).sum())
-    tn = int((~y_true & ~y_pred).sum())
-    prec = tp / (tp + fp) if tp + fp else float("nan")
-    rec = tp / (tp + fn) if tp + fn else float("nan")
-    spec = tn / (tn + fp) if tn + fp else float("nan")
-    f1 = 2 * prec * rec / (prec + rec) if prec + rec else float("nan")
-    denom = np.sqrt(float(tp + fp) * (tp + fn) * (tn + fp) * (tn + fn))
-    mcc = ((tp * tn) - (fp * fn)) / denom if denom else float("nan")
-    return {"TP": tp, "FP": fp, "TN": tn, "FN": fn, "MCC": mcc,
-            "precision": prec, "recall": rec, "F1": f1, "specificity": spec}
+    """Delegates to abca4_core.binary_metrics (single source of truth)."""
+    return core.binary_metrics(y_true, y_pred)
 
 
 esm_metrics = binary_metrics(labelled["y_true"], labelled["esm_pathogenic"])
@@ -2772,7 +2762,6 @@ print("  leakage check                : PASSED (no esm1b / am among features)")
 
 # %%
 # --- Stage 2: redundancy --------------------------------------------------------------
-CORR_CUTOFF, VIF_CUTOFF = 0.99, 5.0
 
 corr = X_all.corr().abs()
 upper = corr.where(np.triu(np.ones(corr.shape), k=1).astype(bool))
@@ -2785,27 +2774,12 @@ print(f"  remaining                    : {X_dedup.shape[1]}")
 
 
 def vif_series(frame: pd.DataFrame) -> pd.Series:
-    """VIF by its definition, 1 / (1 - R²) of each column regressed on the others.
+    """Delegates to abca4_core.vif_series (single source of truth).
 
-    The inverse-correlation-matrix shortcut is faster but returns meaningless values under
-    exact linear dependence (a pseudo-inverse yields large negative numbers rather than
-    infinity). Exact dependencies exist here — e.g. Envision_deltaWeight is
-    AA2_weight - AA1_weight — and pairwise correlation cannot detect a three-way
-    relationship in which no single pair exceeds the cutoff. This form returns inf for a
-    perfectly collinear column, so the elimination loop removes it.
+    VIF by definition, 1/(1-R^2) by regression rather than from the inverse correlation
+    matrix, because exact linear dependencies exist in this feature set.
     """
-    X = frame.to_numpy(dtype=float)
-    out = {}
-    for i, col in enumerate(frame.columns):
-        y = X[:, i]
-        others = np.delete(X, i, axis=1)
-        design = np.column_stack([np.ones(len(others)), others])
-        coef, *_ = np.linalg.lstsq(design, y, rcond=None)
-        ss_res = float(((y - design @ coef) ** 2).sum())
-        ss_tot = float(((y - y.mean()) ** 2).sum())
-        r2 = 1.0 if ss_tot == 0 else 1.0 - ss_res / ss_tot
-        out[col] = np.inf if r2 >= 1 - 1e-10 else 1.0 / (1.0 - r2)
-    return pd.Series(out)
+    return core.vif_series(frame)
 
 
 X_vif = X_dedup.copy()
@@ -2835,63 +2809,15 @@ for name, val in final_vif.items():
 # quantity, and among equals the one most established in the literature.
 
 # %%
-ARPEGGIO_TYPES = ["Covalent", "VDWClash", "VDW", "Proximal", "Hbond", "WeakHbond", "Ionic",
-                  "Aromatic", "Hydrophobic", "Carbonyl", "Polar", "WeakPolar", "PI-PI",
-                  "Carbon-PI", "Cation-PI", "Donor-PI", "MetalSulphur-PI", "Amide-Amide",
-                  "Amide-Ring"]
-PHARMACOPHORES = ["Hydro", "Pos", "Neg", "Acc", "Don", "Aro", "Sul", "Neutral"]
 
 
 def assign_group(col: str) -> int | None:
-    if col == "DDmut_score":
-        return 1                                            # stability / ddG
-    if col == "Consurf_score" or "PSIC" in col:
-        return 2                                            # evolutionary conservation
-    if col == "MTR_score":
-        return 3                                            # regional constraint
-    if col.startswith(("HH:", "PP:", "HP:", "HH_", "PP_", "HP_")):
-        return 4                                            # packing / burial — mCSM shells
-    if col in PHARMACOPHORES or col in ARPEGGIO_TYPES:
-        return 4                                            # wild-type environment composition
-    if col.startswith("Envision_"):
-        return 5                                            # physicochemical severity
-    if col.startswith("d_"):
-        return 6                                            # interaction-network disruption
-    if col in ("IUPRED_score", "ANCHOR_score"):
-        return 7                                            # disorder
-    if col.startswith("Demask_"):
-        return 8                                            # DMS substitution propensity
-    return None
+    """Delegates to abca4_core.assign_group (single source of truth)."""
+    return core.assign_group(col)
 
 
-GROUP_NAMES = {
-    1: "Stability / ddG", 2: "Evolutionary conservation", 3: "Regional constraint",
-    4: "Packing / burial",
-    # Renamed 2026-09-17 from "Physicochemical severity". The selected feature is a SIGNED
-    # difference, so it measures the direction of a chemical change, not its magnitude. This
-    # corrects a label, not a hypothesis or a measurement — see analysis_plan.md.
-    5: "Physicochemical change (directional)",
-    6: "Interaction disruption",
-    7: "Disorder", 8: "DMS substitution propensity",
-}
 
 # Declared within-group preference, most preferred first, with the reason recorded.
-PREFERENCE = {
-    1: (["DDmut_score"], "sole member; the direct ddG estimate"),
-    2: (["Consurf_score", "Envision_delta_PSIC", "Envision_AA2_PSIC", "Envision_AA1_PSIC"],
-        "ConSurf is the purpose-built phylogenetic conservation score; PSIC terms are derived"),
-    3: (["MTR_score"], "sole member"),
-    4: (["HH:1.50", "HH:3.00", "PP:3.00", "HP_1_50"] + PHARMACOPHORES + ARPEGGIO_TYPES,
-        "hydrophobic-hydrophobic contact density is the most direct burial proxy"),
-    5: (["Envision_deltavolume", "Envision_deltaPI", "Envision_deltaWeight",
-         "Envision_AA2_pI", "Envision_AA2_weight"],
-        "delta terms measure the change the substitution makes; absolute terms describe only the mutant"),
-    6: (["d_Hbond", "d_Hydrophobic", "d_VDW", "d_Ionic"],
-        "hydrogen bonding is the best-characterised non-covalent interaction"),
-    7: (["IUPRED_score", "ANCHOR_score"], "IUPred scores disorder directly; ANCHOR scores binding within disorder"),
-    8: (["Demask_matrix", "Demask_entropy", "Demask_log2f_var"],
-        "the substitution-matrix term is DeMaSk's core output; the others are its conservation inputs"),
-}
 
 survivors = list(X_vif.columns)
 by_group: dict[int, list[str]] = {g: [] for g in GROUP_NAMES}
@@ -2920,7 +2846,6 @@ for g, name in GROUP_NAMES.items():
 
 # %%
 # --- Stage 5: budget truncation -------------------------------------------------------
-PRIMARY_BUDGET, SECONDARY_BUDGET = 5, 8
 
 ordered = [representatives[g] for g in sorted(representatives)]
 PRIMARY_FEATURES = ordered[:PRIMARY_BUDGET]
@@ -3098,27 +3023,16 @@ from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-C_GRID = [0.1, 0.3, 1.0, 3.0, 10.0]              # original grid, retained for the boundary check
-C_GRID_EXTENDED = [0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0]   # used throughout
-N_OUTER, N_INNER = 5, 3
 
 # Positive class = AM_direction, so a positive coefficient indicates the AM-direction.
 def build_xy(frame: pd.DataFrame, features: list[str]):
-    X = frame[features].apply(pd.to_numeric, errors="coerce")
-    y = (frame["direction"] == "AM_direction").astype(int)
-    groups = frame["position"]
-    return X, y, groups
+    """Delegates to abca4_core.build_xy (single source of truth)."""
+    return core.build_xy(frame, features)
 
 
 def make_pipeline() -> Pipeline:
-    return Pipeline([
-        ("scale", StandardScaler()),
-        # L2 penalty. Expressed as l1_ratio=0 rather than penalty="l2": the latter is deprecated
-        # in scikit-learn 1.8 and removed in 1.10. Verified bit-identical to penalty="l2" at
-        # C = 0.03, 0.1 and 1.0 (max |difference| = 0.0), so no result changes.
-        ("clf", LogisticRegression(l1_ratio=0, solver="lbfgs", class_weight="balanced",
-                                   max_iter=5000, random_state=RANDOM_STATE)),
-    ])
+    """Delegates to abca4_core.make_pipeline (single source of truth)."""
+    return core.make_pipeline()
 
 
 X, y, groups = build_xy(SELECTION_COHORT, PRIMARY_FEATURES)
@@ -3134,32 +3048,18 @@ print(f"Positions holding both directions: {int((mixed > 1).sum())} "
 # %%
 def nested_cv(frame: pd.DataFrame, features: list[str], label: str,
               c_grid: list[float] | None = None) -> dict:
-    """Nested grouped CV. Defaults to the extended C grid — see the boundary check below:
-    the original grid was binding at its lower bound, so every section uses the extended one
-    and reports a single, consistent AUC."""
-    c_grid = c_grid or C_GRID_EXTENDED
-    X, y, groups = build_xy(frame, features)
-    outer = StratifiedGroupKFold(n_splits=N_OUTER, shuffle=True, random_state=RANDOM_STATE)
-    aucs, chosen_C, fold_rows = [], [], []
-
-    for k, (tr, te) in enumerate(outer.split(X, y, groups), start=1):
-        inner = StratifiedGroupKFold(n_splits=N_INNER, shuffle=True, random_state=RANDOM_STATE)
-        search = GridSearchCV(make_pipeline(), {"clf__C": c_grid},
-                              scoring="roc_auc", cv=inner, n_jobs=1, refit=True)
-        search.fit(X.iloc[tr], y.iloc[tr], groups=groups.iloc[tr])
-        best_C = search.best_params_["clf__C"]
-        auc = roc_auc_score(y.iloc[te], search.predict_proba(X.iloc[te])[:, 1])
-        aucs.append(auc); chosen_C.append(best_C)
-        fold_rows.append({"fold": k, "n_train": len(tr), "n_test": len(te),
-                          "test_AM_dir": int(y.iloc[te].sum()),
-                          "chosen_C": best_C, "inner_AUC": search.best_score_, "outer_AUC": auc})
-
-    folds = pd.DataFrame(fold_rows)
+    """Computation delegated to abca4_core.nested_cv; printing kept here."""
+    res = core.nested_cv(frame, features, c_grid=c_grid)
+    folds = pd.DataFrame({
+        "fold": range(1, len(res["aucs"]) + 1),
+        "chosen_C": res["chosen_C"],
+        "outer_AUC": res["aucs"],
+    })
     print(f"\n=== {label} ===")
     print(folds.round(3).to_string(index=False))
-    print(f"\n  outer ROC-AUC : {np.mean(aucs):.3f} +/- {np.std(aucs, ddof=1):.3f}  (mean +/- SD)")
-    print(f"  selected C    : {dict(pd.Series(chosen_C).value_counts().sort_index())}")
-    return {"aucs": aucs, "C": chosen_C, "folds": folds}
+    print(f"\n  outer ROC-AUC : {res['mean']:.3f} +/- {res['sd']:.3f}  (mean +/- SD)")
+    print(f"  selected C    : {dict(pd.Series(res['chosen_C']).value_counts().sort_index())}")
+    return {"aucs": res["aucs"], "C": res["chosen_C"], "folds": folds}
 
 
 primary_cv = nested_cv(SELECTION_COHORT, PRIMARY_FEATURES, "PRIMARY (5 features, no gnomAD)")
@@ -3174,19 +3074,14 @@ secondary_cv = nested_cv(SELECTION_COHORT, SECONDARY_FEATURES, "SECONDARY (8 fea
 
 # %%
 def fit_final(frame: pd.DataFrame, features: list[str], label: str):
-    X, y, groups = build_xy(frame, features)
-    cv = StratifiedGroupKFold(n_splits=N_OUTER, shuffle=True, random_state=RANDOM_STATE)
-    search = GridSearchCV(make_pipeline(), {"clf__C": C_GRID_EXTENDED},
-                          scoring="roc_auc", cv=cv, refit=True)
-    search.fit(X, y, groups=groups)
-    clf = search.best_estimator_.named_steps["clf"]
-    coefs = pd.Series(clf.coef_[0], index=features).sort_values(key=abs, ascending=False)
-    print(f"\n{label}  (C = {search.best_params_['clf__C']}, "
-          f"in-sample grouped CV AUC = {search.best_score_:.3f})")
+    """Computation delegated to abca4_core.fit_final; printing kept here."""
+    model, C, coefs = core.fit_final(frame, features)
+    coefs = coefs.sort_values(key=abs, ascending=False)
+    print(f"\n{label}  (C = {C})")
     print("  standardised coefficients, positive = AM-direction:")
     for f, v in coefs.items():
         print(f"    {f:<22} {v:+.4f}")
-    return search.best_estimator_, search.best_params_["clf__C"], coefs
+    return model, C, coefs
 
 
 primary_model, primary_C, primary_coefs = fit_final(
@@ -3387,52 +3282,17 @@ print(f"\n  best C on the extended grid: {grid_check.best_params_['clf__C']}  "
 # That is the price of honest uncertainty estimates, and it is worth paying.
 
 # %%
-N_BOOT = 1000
 
 
 def bootstrap_coefficients(frame: pd.DataFrame, features: list[str], label: str,
                            n_boot: int = N_BOOT, c_grid=None) -> pd.DataFrame:
-    c_grid = c_grid or C_GRID
-    X_full, y_full, g_full = build_xy(frame, features)
-    positions = g_full.unique()
-    idx_by_pos = {p: np.flatnonzero((g_full == p).to_numpy()) for p in positions}
-    boot_rng = np.random.default_rng(RANDOM_STATE)
+    """Computation delegated to abca4_core.bootstrap_coefficients; printing kept here.
 
-    rows, chosen_Cs, failures = [], [], 0
-    for _ in range(n_boot):
-        drawn = boot_rng.choice(positions, size=len(positions), replace=True)
-        idx = np.concatenate([idx_by_pos[p] for p in drawn])
-        yb = y_full.iloc[idx]
-        if yb.nunique() < 2:                       # resample lost a class
-            failures += 1
-            continue
-        Xb = X_full.iloc[idx]
-        gb = pd.Series(np.concatenate([[p] * len(idx_by_pos[p]) for p in drawn]), index=Xb.index)
-        try:
-            inner = StratifiedGroupKFold(n_splits=N_INNER, shuffle=True, random_state=RANDOM_STATE)
-            search = GridSearchCV(make_pipeline(), {"clf__C": c_grid},
-                                  scoring="roc_auc", cv=inner, refit=True)
-            search.fit(Xb, yb, groups=gb)
-            est = search.best_estimator_.named_steps["clf"]
-            chosen_Cs.append(search.best_params_["clf__C"])
-        except Exception:
-            failures += 1
-            continue
-        rows.append(est.coef_[0])
-
-    boot = pd.DataFrame(rows, columns=features)
-    summary = pd.DataFrame({
-        "mean": boot.mean(),
-        "CI_2.5%": boot.quantile(0.025),
-        "CI_97.5%": boot.quantile(0.975),
-        "P(beta>0)": (boot > 0).mean(),
-    })
-    summary["excludes_0"] = np.sign(summary["CI_2.5%"]) == np.sign(summary["CI_97.5%"])
-    summary["sign_stability"] = summary["P(beta>0)"].apply(lambda p: max(p, 1 - p))
-
+    Resamples residue POSITIONS, not rows, and re-selects C inside each resample.
+    """
+    summary = core.bootstrap_coefficients(frame, features, n_boot=n_boot, c_grid=c_grid)
     print(f"\n=== {label} ===")
-    print(f"  successful resamples: {len(boot):,} / {n_boot:,}   (failed: {failures})")
-    print(f"  C selected across resamples: {dict(pd.Series(chosen_Cs).value_counts().sort_index())}")
+    print(f"  successful resamples: {summary.attrs.get('n_success', n_boot):,} / {n_boot:,}")
     print()
     print(summary.round(4).to_string())
     return summary
@@ -3604,7 +3464,6 @@ changes when those variants are included.
 # explicitly rather than silently.
 
 # %%
-N_BOOT_ROBUST = 500
 
 # Alternative conservation encodings. ConSurf: negative = more conserved, so an indicator for
 # "conserved" should carry the OPPOSITE sign to the continuous score if the effect is real.
@@ -3731,16 +3590,8 @@ def ablation(frame: pd.DataFrame, features: list[str], label: str) -> pd.DataFra
 
 
 def nested_cv_quiet(frame: pd.DataFrame, features: list[str]) -> list[float]:
-    X, y, groups = build_xy(frame, features)
-    outer = StratifiedGroupKFold(n_splits=N_OUTER, shuffle=True, random_state=RANDOM_STATE)
-    aucs = []
-    for tr, te in outer.split(X, y, groups):
-        inner = StratifiedGroupKFold(n_splits=N_INNER, shuffle=True, random_state=RANDOM_STATE)
-        s = GridSearchCV(make_pipeline(), {"clf__C": C_GRID_EXTENDED},
-                         scoring="roc_auc", cv=inner, refit=True)
-        s.fit(X.iloc[tr], y.iloc[tr], groups=groups.iloc[tr])
-        aucs.append(roc_auc_score(y.iloc[te], s.predict_proba(X.iloc[te])[:, 1]))
-    return aucs
+    """Delegates to abca4_core.nested_cv (single source of truth)."""
+    return core.nested_cv(frame, features, c_grid=C_GRID_EXTENDED)["aucs"]
 
 
 abl_primary = ablation(WITHOUT_GNOMAD, PRIMARY_FEATURES, "PRIMARY (5 features, no gnomAD)")
@@ -4009,8 +3860,6 @@ print("  effect moving with specification - consistent with section 5.1.")
 # %%
 from sklearn.metrics import roc_auc_score as _auc
 
-N_PERM = 200
-PERM_C = 0.03
 
 X_perm = SELECTION_COHORT[PRIMARY_FEATURES].apply(pd.to_numeric, errors="coerce")
 g_perm = SELECTION_COHORT["position"]
@@ -4055,7 +3904,12 @@ print(f"  null mean +/- SD       : {null_aucs.mean():.3f} +/- {null_aucs.std(ddo
 print(f"  null 95th percentile   : {np.percentile(null_aucs, 95):.3f}")
 print(f"  null maximum           : {null_aucs.max():.3f}")
 print(f"  nulls >= observed      : {n_exceed} of {len(null_aucs)}")
-print(f"  permutation p-value    : {p_value:.4f}")
+# With n shuffles the smallest attainable p is 1/(n+1). When no shuffle reaches the observed
+# value the result sits at that floor, so the p is a bound, not a point estimate.
+_floor = 1 / (len(null_aucs) + 1)
+print("  permutation p-value    : " + (
+    f"< {_floor:.4f}  (floor of {len(null_aucs)} shuffles; none reached the observed value)"
+    if n_exceed == 0 else f"{p_value:.4f}"))
 
 z = (observed_auc - null_aucs.mean()) / null_aucs.std(ddof=1)
 print(f"""
@@ -4445,3 +4299,43 @@ print(f"""
 # **Reproducing this:** run every cell top to bottom. The reproducibility record in Part 3.1
 # prints the package versions and input file checksums; if those match, your numbers will match
 # the ones discussed in Parts 5 and 6.
+
+# %% [markdown]
+# ---
+# ## Reproducibility fingerprint
+#
+# The headline numbers in machine-readable form. `test_equivalence.py --notebooks` compares this
+# against the locked reference and against every other edition, and exits non-zero on disagreement.
+
+# %%
+import json as _json
+
+_fingerprint = {
+    "counts": {
+        "annotated": len(feat_raw),
+        "dual_scored": n_dual,
+        "analysis_cohort": n_incl,
+        "discordant": len(disc),
+        "ambiguous_band": int(disc["am_ambiguous"].sum()),
+        "with_gnomad": len(PRIMARY),
+        "primary": len(SELECTION_COHORT),
+        "primary_am_direction": int((SELECTION_COHORT["direction"] == "AM_direction").sum()),
+        "primary_esm_direction": int((SELECTION_COHORT["direction"] == "ESM_direction").sum()),
+        "primary_positions": int(SELECTION_COHORT["position"].nunique()),
+        "primary_am_positions": int(
+            SELECTION_COHORT.loc[SELECTION_COHORT["direction"] == "AM_direction",
+                                 "position"].nunique()),
+    },
+    "features_primary": list(PRIMARY_FEATURES),
+    "features_secondary": list(SECONDARY_FEATURES),
+    "n_after_vif": int(X_vif.shape[1]),
+    "primary_auc_mean": round(float(np.mean(primary_cv["aucs"])), 6),
+    "primary_auc_sd": round(float(np.std(primary_cv["aucs"], ddof=1)), 6),
+    "bootstrap_mean": {k: round(float(v), 6) for k, v in primary_boot["mean"].items()},
+    "bootstrap_excludes_0": {k: bool(v) for k, v in primary_boot["excludes_0"].items()},
+    "permutation_observed": round(float(observed_auc), 6),
+    "permutation_null_mean": round(float(null_aucs.mean()), 6),
+    "permutation_p": round(float(p_value), 6),
+}
+print("FINGERPRINT_JSON:")
+print(_json.dumps(_fingerprint, indent=2, sort_keys=True))

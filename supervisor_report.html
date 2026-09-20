@@ -351,6 +351,12 @@
       <span><b>Gene</b> ABCA4, 2,273 aa</span>
       <span><b>Status</b> Descriptive sections 1&ndash;5 run; modelling not yet fitted</span>
     </div>
+    <div class="meta-row">
+      <span><b>Superseded</b> This is a dated snapshot from before the model was fitted. Proposals
+      described below as &ldquo;pre-registered pending your agreement&rdquo; were subsequently
+      agreed and fixed in <code>analysis_plan.md</code>; the executed notebooks are authoritative
+      for all results.</span>
+    </div>
   </header>
 
   <nav class="toc" aria-label="Contents">
@@ -751,7 +757,8 @@
 
     <h3>Pre-registered sensitivity analyses</h3>
     <ol class="body-list">
-      <li>Excluding AlphaMissense's ambiguous band (0.34&ndash;0.564), which accounts for 358 of the 975 ESM-direction variants &mdash; a third of that class is &ldquo;AM uncertain&rdquo; rather than &ldquo;AM benign&rdquo;.</li>
+      <li>Excluding AlphaMissense's ambiguous band (0.34&ndash;0.564), which accounts for 358 of the 975 ESM-direction variants <em>before</em> the
+      COSMIC/Cornelis exclusion (311 of 852 after it, as in the analysis cohort below) &mdash; a third of that class is &ldquo;AM uncertain&rdquo; rather than &ldquo;AM benign&rdquo;.</li>
       <li>Excluding <code>MTR_score</code>, which is derived from population missense depletion and partially encodes the same frequency signal AlphaMissense was fine-tuned on.</li>
       <li>Varying the ESM1b threshold, per section 3 above.</li>
     </ol>

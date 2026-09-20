@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime, timezone
 import sys
 import warnings
 from pathlib import Path
@@ -41,10 +42,46 @@ REFERENCE = Path("reference_fingerprint.json")
 TOLERANCE = 1e-6
 
 
+def provenance(full: bool) -> dict:
+    """Describe the machine and commit that produced a reference.
+
+    Checksums prove the inputs were the same; this proves what ran over them. Without it a
+    future mismatch is unattributable — you cannot tell whether the code changed or the
+    platform did. Recorded under a leading underscore so it is never itself compared.
+    """
+    import platform, subprocess, numpy, sklearn, scipy, pandas
+
+    def git(*a: str) -> str:
+        try:
+            return subprocess.run(["git", *a], capture_output=True, text=True,
+                                  timeout=10).stdout.strip() or "unknown"
+        except Exception:
+            return "unknown"
+
+    try:
+        blas = numpy.__config__.show(mode="dicts")["Build Dependencies"]["blas"]["name"]
+    except Exception:
+        blas = "unknown"
+
+    return {
+        "recorded_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "git_commit": git("rev-parse", "HEAD"),
+        "git_dirty": bool(git("status", "--porcelain")),
+        "mode": "full" if full else "structural",
+        "platform": platform.platform(),
+        "python": platform.python_version(),
+        "blas": blas,
+        "numpy": numpy.__version__, "scipy": scipy.__version__,
+        "pandas": pandas.__version__, "scikit_learn": sklearn.__version__,
+    }
+
+
 def flatten(d: dict, prefix: str = "") -> dict:
     """Turn a nested fingerprint into flat dotted keys, so mismatches can be named precisely."""
     out = {}
     for k, v in d.items():
+        if not prefix and k.startswith("_"):
+            continue            # metadata (e.g. _provenance) is recorded, never compared
         key = f"{prefix}{k}"
         if isinstance(v, dict):
             out.update(flatten(v, f"{key}."))
@@ -105,7 +142,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--full", action="store_true",
-                    help="include bootstrap and permutation (slow, ~20 min)")
+                    help="include bootstrap and permutation (slow, ~3 min)")
     ap.add_argument("--update", action="store_true",
                     help="overwrite the reference with current results")
     ap.add_argument("--notebooks", action="store_true",
@@ -119,7 +156,8 @@ def main() -> int:
     actual = core.results_fingerprint(".", full=args.full)
 
     if args.update:
-        REFERENCE.write_text(json.dumps(actual, indent=2, sort_keys=True) + "\n")
+        payload = {"_provenance": provenance(args.full), **actual}
+        REFERENCE.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
         print(f"Reference written to {REFERENCE} ({len(flatten(actual))} fields).")
         print("\n  Only do this when a change to the numbers is INTENDED. Commit the")
         print("  reference alongside the change that caused it, so the diff records both.")
@@ -131,12 +169,22 @@ def main() -> int:
 
     expected = json.loads(REFERENCE.read_text())
 
-    # When running the fast path against a full reference, compare only shared fields.
+    meta = expected.get("_provenance")
+    if meta:
+        print(f"Reference recorded {meta.get('recorded_utc', '?')} "
+              f"at commit {meta.get('git_commit', '?')[:8]}"
+              f"{' (dirty)' if meta.get('git_dirty') else ''}\n"
+              f"  on {meta.get('platform', '?')}, Python {meta.get('python', '?')}, "
+              f"BLAS {meta.get('blas', '?')}\n")
+    else:
+        print("Reference carries no provenance record — regenerate it with --update.\n")
+
+    # A fast run legitimately lacks the bootstrap and permutation fields, so drop those from
+    # the reference by NAME. Comparing only the intersection — the previous behaviour — meant a
+    # field that vanished from the results was excluded from the comparison along with it, so a
+    # dropped output passed as a clean run.
     if not args.full:
-        shared = set(flatten(expected)) & set(flatten(actual))
-        exp_f, act_f = flatten(expected), flatten(actual)
-        expected = {k: exp_f[k] for k in shared}
-        actual = {k: act_f[k] for k in shared}
+        expected = {k: v for k, v in expected.items() if k not in core.FULL_ONLY_FIELDS}
 
     problems = compare(expected, actual)
     n_fields = len(flatten(actual))

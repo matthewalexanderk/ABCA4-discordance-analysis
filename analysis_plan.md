@@ -187,7 +187,7 @@ The response variable is the direction of disagreement — **not** pathogenicity
 |---|---|
 | AlphaMissense pathogenic | score ≥ **0.564** |
 | ESM1b pathogenic | score ≤ **−7.5** |
-| Excluded sources | **COSMIC**, **Cornelis et al. 2023** |
+| Excluded sources | **COSMIC**, **Cornelis et al., 2022** (the `Source` string in the dataset; the paper itself is Cornelis et al. **2023**, *Human Mutation* — the code must match the string, not the citation) |
 | ClinVar VUS | never used as ground truth |
 | Random seed | **42** throughout |
 | AM / ESM1b scores as features | **never** — they define the outcome |
@@ -726,3 +726,39 @@ consequence is disclosed rather than corrected.
    Because ABCA4's median ESM1b score sits **below** the −7.5 cut, the published threshold falls
    inside this protein's benign tail. The AM:ESM direction ratio moves from ~8:1 at −7.5 to roughly
    1:1 at −10, so the observed class imbalance is substantially threshold-dependent. Report this.
+
+
+---
+
+## Post-review corrections, round 2
+
+Three points raised in external review that are recorded here rather than acted on, because
+measuring them showed the effect is bounded and small. Each was verified against the data.
+
+### Permutation null collapses mixed-direction positions
+
+`permutation_null()` assigns one label per position via `groupby("position").first()`, so a
+position carrying variants in both directions contributes only its first label to the shuffled
+null. The observed statistic uses the true row-level labels, so observed and null are not
+perfectly exchangeable.
+
+Measured in the primary cohort: **3 of 262 positions (1.1%) are mixed, affecting 6 of 301 rows
+(2.0%)**. The two label structures are therefore ~98% identical, and the observed AUC sits 4.5 SD
+above the null mean. Respecifying the null to preserve within-position label composition would
+change the p-value by far less than the resolution floor. Recorded as a known simplification.
+
+### The permutation p-value is a bound, not a point estimate
+
+With 200 shuffles the smallest attainable p is 1/201 = 0.00498. No shuffle reached the observed
+value, so the result sits exactly at that floor. All three notebooks now print
+`< 0.0050 (floor of 200 shuffles; none reached the observed value)` rather than `0.0050`, which
+had the form of a point estimate. The stored fingerprint value is unchanged.
+
+### The ambiguous-band exclusion is entirely one-directional
+
+Excluding AlphaMissense's ambiguous band removes **311 discordant variants, 100% of them
+ESM-direction** — not "mostly", as review suggested. This is a tautology rather than a bias: a
+variant scoring below the AM pathogenic threshold that is nevertheless discordant must have been
+called pathogenic by ESM1b. Worth stating plainly, because it means the exclusion shrinks the
+majority class only, and "ESM-direction" in the primary cohort means specifically *confident*
+AM-benign rather than AM-uncertain.

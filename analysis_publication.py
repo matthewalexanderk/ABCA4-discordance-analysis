@@ -99,7 +99,13 @@ import warnings
 import numpy as np
 import pandas as pd
 
-warnings.filterwarnings("ignore")
+from sklearn.exceptions import ConvergenceWarning
+
+# Scoped deliberately. A bare filterwarnings("ignore") also hides RuntimeWarnings from the
+# core — including the one raised when bootstrap resamples are discarded — and this is the
+# edition where a hidden numerical problem matters most. lbfgs not converging at the
+# weakly-penalised end of the C grid is expected and uninformative; nothing else is.
+warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
 import abca4_core as core
 
@@ -238,6 +244,7 @@ print(f"\n  The 8-feature model performs no better and is markedly less stable "
 
 # %%
 boot = core.bootstrap_coefficients(sel_cohort, sel["primary"])
+print(f"  resamples used: {boot.attrs['n_success']:,} of {core.N_BOOT:,}")
 
 EXPECTED = {"DDmut_score": (-1, "destabilisation -> AM-direction"),
             "Consurf_score": (+1, "conservation -> ESM-direction"),
@@ -281,7 +288,13 @@ print(f"  observed ROC-AUC     : {perm['observed']:.3f}")
 print(f"  null mean +/- SD     : {perm['null_mean']:.3f} +/- {perm['null_sd']:.3f}")
 print(f"  null maximum         : {perm['null_max']:.3f}")
 print(f"  nulls >= observed    : {perm['n_exceed']} of {perm['n_perm']}")
-print(f"  permutation p-value  : {perm['p_value']:.4f}")
+# With n shuffles the smallest attainable p is 1/(n+1). When no shuffle reaches the observed
+# value the result sits at that floor, so the p is a bound and reporting it as a point
+# estimate overstates the resolution.
+_floor = 1 / (perm["n_perm"] + 1)
+print("  permutation p-value  : " + (
+    f"< {_floor:.4f}  (floor of {perm['n_perm']} shuffles; none reached the observed value)"
+    if perm["n_exceed"] == 0 else f"{perm['p_value']:.4f}"))
 print(f"""
   The null centres on {perm['null_mean']:.3f} — chance. That is the critical check: a null above
   0.5 would indicate the procedure manufactures signal. The observed value sits {z:.1f} SD

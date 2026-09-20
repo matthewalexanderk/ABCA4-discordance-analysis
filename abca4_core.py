@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import platform
 import sys
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -111,9 +112,12 @@ def build_cohorts(raw: dict[str, pd.DataFrame]) -> dict:
     am_slim = am.rename(columns={"pathogenicity score": "am"})[["key", "am"]]
     feat = raw["features"].rename(columns={"Variant": "key", "Position": "position"})
 
+    # validate="m:1" asserts the right-hand key is unique. Both tables satisfy this today;
+    # stating it means a future input with duplicated variant keys raises instead of silently
+    # duplicating rows and reweighting the fit.
     df = (feat
-          .merge(esm[["key", "esm1b"]], on="key", how="left")
-          .merge(am_slim, on="key", how="left"))
+          .merge(esm[["key", "esm1b"]], on="key", how="left", validate="m:1")
+          .merge(am_slim, on="key", how="left", validate="m:1"))
 
     counts = {"annotated": len(df)}
     df = df[df[["esm1b", "am"]].notna().all(axis=1)].copy()
@@ -391,6 +395,11 @@ def bootstrap_coefficients(frame: pd.DataFrame, features: list[str],
     summary["excludes_0"] = np.sign(summary["CI_2.5%"]) == np.sign(summary["CI_97.5%"])
     summary["sign_stability"] = summary["P(beta>0)"].apply(lambda p: max(p, 1 - p))
     summary.attrs["n_success"] = len(boot)
+    if len(boot) < n_boot:
+        warnings.warn(
+            f"bootstrap: {n_boot - len(boot)} of {n_boot} resamples were discarded "
+            f"(single-class draw or inner-search failure); intervals rest on {len(boot)}.",
+            RuntimeWarning, stacklevel=2)
     return summary
 
 
@@ -433,6 +442,13 @@ def permutation_null(frame: pd.DataFrame, features: list[str],
 # --------------------------------------------------------------------------------------
 # Fingerprint — the acceptance test for Phase 2
 # --------------------------------------------------------------------------------------
+# Fingerprint fields that exist only in a full run. The gate needs these by name: without
+# them it can only compare the intersection of reference and result, which lets a DROPPED
+# output pass unnoticed — the exact failure the gate exists to catch.
+FULL_ONLY_FIELDS = ("bootstrap_mean", "bootstrap_excludes_0",
+                    "permutation_observed", "permutation_null_mean", "permutation_p")
+
+
 def results_fingerprint(data_dir: Path | str = ".", full: bool = True) -> dict:
     """Compute the headline numbers that define whether the analysis reproduced.
 
@@ -464,4 +480,10 @@ def results_fingerprint(data_dir: Path | str = ".", full: bool = True) -> dict:
         fp["permutation_observed"] = round(perm["observed"], 6)
         fp["permutation_null_mean"] = round(perm["null_mean"], 6)
         fp["permutation_p"] = round(perm["p_value"], 6)
+
+    # Keep FULL_ONLY_FIELDS honest: if a field is added or renamed above without updating the
+    # tuple, the gate would quietly stop checking it.
+    present = set(FULL_ONLY_FIELDS) & set(fp)
+    assert present == (set(FULL_ONLY_FIELDS) if full else set()), \
+        f"FULL_ONLY_FIELDS out of sync (full={full}, present={sorted(present)})"
     return fp

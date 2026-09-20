@@ -1,0 +1,42 @@
+{
+  "_note": "Text descriptions substituted for figure images when exporting for language models. A markdown upload cannot carry the PNG, and a model reading a chart is less reliable than reading the numbers. Values extracted from the executed publication notebook, not transcribed by hand.",
+  "_generated": "2026-09-21",
+
+  "forest_primary_gnomad.png": {
+    "title": "Bootstrapped coefficients, primary 5-feature model, both cohorts",
+    "description": "Forest plot of standardised logistic-regression coefficients from 1,000 position-level bootstrap resamples. Two panels: the primary cohort without gnomAD (n=301) and the same specification with gnomAD included (n=647). Points are bootstrap means, horizontal bars are 95% confidence intervals, and a dashed vertical line marks zero. Positive values indicate the AlphaMissense direction, negative the ESM1b direction. Colour encodes the verdict against the pre-registered prediction: green confirms, red contradicts, grey means the interval spans zero or no prediction was made.",
+    "values": {
+      "without gnomAD (primary, n=301)": [
+        "DDmut_score        -0.827  [-1.728, -0.141]  excludes zero  CONFIRMED (predicted negative)",
+        "Consurf_score      -0.203  [-0.599,  0.037]  spans zero     not confirmed (predicted positive)",
+        "MTR_score          +0.181  [-0.058,  0.567]  spans zero     not confirmed (predicted positive)",
+        "HH:1.50            +0.399  [ 0.059,  0.932]  excludes zero  CONFIRMED (predicted positive)",
+        "Envision_deltaPI   +0.493  [ 0.053,  1.098]  excludes zero  no valid prediction (n/a)"
+      ],
+      "with gnomAD (n=647)": [
+        "DDmut_score        -0.688  excludes zero",
+        "Consurf_score      -0.290  excludes zero",
+        "MTR_score          +0.123  spans zero",
+        "HH:1.50            +0.385  excludes zero",
+        "Envision_deltaPI   +0.586  excludes zero"
+      ]
+    },
+    "reading": "DDmut_score is the largest effect by a wide margin, roughly twice the next. Both structural predictions (stability, burial) are confirmed with intervals clear of zero. Neither evolutionary prediction (conservation, regional constraint) resolves in the primary cohort. No coefficient changes sign between the two cohorts, so gnomAD inclusion alters which variants become discordant but not the feature-direction relationship."
+  },
+
+  "forest_secondary.png": {
+    "title": "Bootstrapped coefficients, exploratory 8-feature model",
+    "description": "Forest plot for the secondary 8-feature specification (EPV approximately 6.5), fitted on the primary cohort without gnomAD. Same layout as the primary figure. This model is exploratory only: it exists because the 5-feature budget forced three pre-registered mechanism groups out of the confirmatory model.",
+    "values": [
+      "DDmut_score        -0.988  [-1.624, -0.609]  excludes zero  CONFIRMED",
+      "Consurf_score      -0.299  [-0.713, -0.015]  excludes zero  CONTRADICTED",
+      "MTR_score          +0.191  [-0.137,  0.544]  spans zero     not confirmed",
+      "HH:1.50            +0.581  [ 0.233,  1.041]  excludes zero  CONFIRMED",
+      "Envision_deltaPI   +0.720  [ 0.373,  1.230]  excludes zero  n/a",
+      "d_Hbond            +0.302  [ 0.011,  0.633]  excludes zero  CONTRADICTED",
+      "IUPRED_score       -0.020  [-0.327,  0.308]  spans zero     exploratory",
+      "Demask_matrix      -0.288  [-0.758,  0.132]  spans zero     not confirmed"
+    ],
+    "reading": "The 8-feature model performs no better than the 5-feature one (ROC-AUC 0.828 against 0.833) with roughly 2.7 times the fold-to-fold variance, consistent with overfitting at this events-per-variable ratio. Consurf_score crosses into significance here while contradicting its prediction, and Demask_matrix, the third pre-registered evolutionary prediction, remains inconclusive. All findings from this model are exploratory."
+  }
+}
