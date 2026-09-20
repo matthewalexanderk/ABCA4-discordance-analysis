@@ -224,19 +224,29 @@ def main() -> int:
         if not fps:
             print("  (no notebook emitted a FINGERPRINT_JSON block — skipped)")
         else:
+            # Compare against the REFERENCE, not against `actual`. `actual` omits the
+            # full-only fields on a fast run, so intersecting with it silently excused a
+            # notebook's bootstrap and circularity values from ever being checked unless
+            # --full happened to be passed too.
+            ref_all = flatten(json.loads(REFERENCE.read_text()))
             failed = False
             for name, fp in fps.items():
-                shared = set(flatten(fp)) & set(flatten(actual))
-                a = {k: flatten(actual)[k] for k in shared}
-                b = {k: flatten(fp)[k] for k in shared}
+                emitted = flatten(fp)
+                unknown = sorted(set(emitted) - set(ref_all))
+                shared = set(emitted) & set(ref_all)
+                a = {k: ref_all[k] for k in shared}
+                b = {k: emitted[k] for k in shared}
                 probs = compare(a, b)
+                probs += [f"NEW       {k}: notebook emits {emitted[k]!r}, not in the reference"
+                          for k in unknown]
                 if probs:
                     failed = True
                     print(f"  MISMATCH  {name} — {len(probs)} field(s) differ:")
                     for p in probs[:10]:
                         print(f"      {p}")
                 else:
-                    print(f"  OK        {name} ({len(shared)} shared fields)")
+                    print(f"  OK        {name} ({len(shared)} of {len(ref_all)} "
+                          f"reference fields emitted and matching)")
             if failed:
                 print("\nTwo notebook editions disagree. They must produce identical numbers.")
                 return 1

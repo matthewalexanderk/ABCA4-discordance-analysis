@@ -29,7 +29,8 @@ positions favour the AlphaMissense direction.
 evidence of running *opposite* to prediction — reported as exploratory.
 
 ⚠️ **Read the limitations before citing anything.** The pre-registration cannot be independently
-verified (see below), and the structural result may be partly circular.
+verified (see below), and the structural result is partly circular — measured, not merely
+suspected: see the limitation below for how much.
 
 ---
 
@@ -176,9 +177,35 @@ fitted, but version control was initialised only after the analysis was complete
 state exists in which the plan predates the results. A reader requiring verifiable
 pre-registration should treat the confirmatory results as exploratory.
 
-**The headline result may be partly circular.** `DDmut_score` and `HH:1.50` are structure-derived;
-AlphaMissense conditions on structure. "Destabilisation drives the AlphaMissense direction" may
-partly restate the predictor's architecture rather than reveal a property of the variants.
+**The headline result is partly circular, and the notebooks measure how much.**
+`DDmut_score` and `HH:1.50` are structure-derived; AlphaMissense conditions on structure. So
+"destabilisation drives the AlphaMissense direction" may partly restate the predictor's
+architecture rather than reveal a property of the variants.
+
+The diagnostic asks how much better each feature explains one tool's scores than the other's —
+`R²(AlphaMissense ~ X) − R²(ESM1b ~ X)` — across all 3,405 dual-scored variants, with 1,000
+position-level resamples. Only features that move the two predictors *differently* can predict
+which way they disagree.
+
+| feature | asymmetry | 95% CI | main-model verdict |
+|---|---|---|---|
+| `DDmut_score` | **+0.083** | [+0.054, +0.114] | confirmed |
+| `HH:1.50` | **+0.029** | [+0.006, +0.051] | confirmed |
+| `Consurf_score` | +0.003 | [−0.022, +0.028] | not confirmed |
+| `MTR_score` | +0.002 | [−0.001, +0.005] | not confirmed |
+| `Envision_deltaPI` | −0.004 | [−0.012, +0.004] | no prediction |
+
+Every confirmed feature has an interval excluding zero; every unconfirmed one spans it. The
+structural pair explains AlphaMissense's own scores 0.094 [0.063, 0.125] better than ESM1b's,
+so the confirmed result sits exactly where the architectural difference between the two tools
+lives. An architectural reading and a biological one — that ESM1b, being sequence-only, has a
+real structural blind spot — both fit, and no ABCA4 ground truth exists to separate them.
+
+Two findings limit the damage. **`Consurf_score` explains 34% of both tools' variance** — the
+largest single R² in the diagnostic — **and contributes nothing directional.** A model quietly
+measuring pathogenicity rather than disagreement would be dominated by it; this one is not,
+which is direct evidence the response variable behaves as specified. And `MTR_score`, proposed
+as a route for population signal to re-enter, explains 0.2% of AlphaMissense and 0.0% of ESM1b.
 
 Also: small minority class (n=64), no experimental ground truth for ABCA4, benign labels ~97%
 gnomAD-derived, a single protein, and unconfirmed provenance for the feature-generation pipeline.
