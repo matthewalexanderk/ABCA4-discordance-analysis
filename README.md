@@ -20,7 +20,7 @@ whether AlphaMissense calls a variant pathogenic and ESM1b does not, or the reve
 | Discordant variants (post-exclusion) | **958** of 3,405 (28.1%) |
 | Primary modelling cohort | **301** (without gnomAD, ambiguous band excluded) |
 | Cross-validated ROC-AUC | **0.833 ± 0.025** |
-| Permutation null | 0.498 ± 0.075, **p = 0.005** (0 of 200 shuffles reached the observed value) |
+| Permutation null | 0.498 ± 0.075, **p < 0.005** (0 of 200 shuffles reached the observed value, so this is the resolution floor) |
 
 **Confirmed** (predicted in advance, interval excludes zero): destabilising variants and buried
 positions favour the AlphaMissense direction.

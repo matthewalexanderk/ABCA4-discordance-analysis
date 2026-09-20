@@ -21,7 +21,7 @@
 # |---|---|
 # | Primary cohort | **301** variants at 262 residue positions |
 # | Cross-validated ROC-AUC | **0.833 ± 0.025** |
-# | Permutation null | 0.498 ± 0.075; **p = 0.005** (0/200 shuffles reached the observed value) |
+# | Permutation null | 0.498 ± 0.075; **p < 0.005** (0/200 shuffles reached the observed value, so this is the resolution floor) |
 # | **Confirmed** *(pre-registered, CI excludes 0)* | destabilisation and burial favour the AlphaMissense direction |
 # | **Not confirmed** | both evolutionary predictions |
 #

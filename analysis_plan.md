@@ -747,6 +747,16 @@ Measured in the primary cohort: **3 of 262 positions (1.1%) are mixed, affecting
 above the null mean. Respecifying the null to preserve within-position label composition would
 change the p-value by far less than the resolution floor. Recorded as a known simplification.
 
+### Counting AM-direction positions: 52, not 51
+
+Worth stating because it is easy to get wrong. The primary cohort has **52** positions
+containing at least one AM-direction variant, and that is the figure EPV is derived from
+(52/5 = 10.4 primary, 52/8 = 6.5 secondary). Counting instead with
+`groupby("position")["direction"].first()` gives 51, because one mixed position's AM-direction
+variant is not the first row at that position. That collapse belongs to the permutation null
+and must not be used to count independent minority units. An external review quoted 52 and was
+correct; an initial response quoting 51 was the artefact.
+
 ### The permutation p-value is a bound, not a point estimate
 
 With 200 shuffles the smallest attainable p is 1/201 = 0.00498. No shuffle reached the observed
