@@ -104,6 +104,12 @@ def substitute_figures(md_path: Path, descriptions: dict) -> tuple[int, int]:
 
 
 
+# A "---" line is a horizontal rule in these documents, but pandoc's yaml_metadata_block
+# extension reads one ANYWHERE in a file as the start of YAML metadata, then fails on the first
+# prose colon it meets. The teaching editions use --- as a section divider; the publication
+# edition happens not to, which is why only two of the exports failed.
+MD_FLAVOUR = "markdown+pipe_tables+backtick_code_blocks-yaml_metadata_block"
+
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 # Print styling. Sized for reading rather than for a journal: generous margins, a serif body
@@ -136,7 +142,7 @@ def md_to_pdf(md: Path, css_file: Path) -> Path | None:
     """markdown -> standalone HTML (pandoc) -> PDF (headless Chrome)."""
     html, pdf = md.with_suffix(".html"), md.with_suffix(".pdf")
     if not run(["pandoc", str(md), "-o", str(html), "--standalone",
-                "--from", "markdown+pipe_tables+backtick_code_blocks",
+                "--from", MD_FLAVOUR,
                 "--css", css_file.name, "--embed-resources",
                 "--toc", "--toc-depth=3",
                 f"--metadata=title:{md.stem.replace('_', ' ')}"]):
@@ -206,7 +212,7 @@ def main() -> int:
         for md in made_md:
             docx = md.with_suffix(".docx")
             ok = run(["pandoc", str(md), "-o", str(docx),
-                      "--from", "markdown+pipe_tables+backtick_code_blocks",
+                      "--from", MD_FLAVOUR,
                       "--standalone", "--toc", "--toc-depth=3",
                       f"--metadata=title:{md.stem.replace('_', ' ')}"])
             if ok:

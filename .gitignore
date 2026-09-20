@@ -12,3 +12,5 @@ __pycache__/
 venv/
 
 # figures/ IS tracked: the plots are small and are referenced as deliverables.
+# LLM-export artefacts, regenerable with export_for_llms.py
+exports/
