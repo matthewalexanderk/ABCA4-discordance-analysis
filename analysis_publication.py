@@ -1,0 +1,469 @@
+# %% [markdown]
+# # Biophysical determinants of AlphaMissense/ESM1b discordance in ABCA4
+#
+# **Analysis record.** Methods-first, confirmatory results before exploratory, with the
+# pre-registered plan, provenance and limitations stated explicitly.
+#
+# All analytical logic is imported from `abca4_core.py`, which is shared with the teaching
+# edition of this notebook. `test_equivalence.py` verifies that both editions produce identical
+# headline numbers and exits non-zero if they diverge.
+#
+# ---
+#
+# ## Summary
+#
+# AlphaMissense and ESM1b assign discordant binary classifications to 28.1% of ABCA4 missense
+# variants at their published thresholds. We model the **direction** of that discordance from
+# biophysical features, using L2-regularised logistic regression with residue-grouped
+# cross-validation.
+#
+# | | |
+# |---|---|
+# | Primary cohort | **301** variants at 262 residue positions |
+# | Cross-validated ROC-AUC | **0.833 ± 0.025** |
+# | Permutation null | 0.498 ± 0.075; **p = 0.005** (0/200 shuffles reached the observed value) |
+# | **Confirmed** *(pre-registered, CI excludes 0)* | destabilisation and burial favour the AlphaMissense direction |
+# | **Not confirmed** | both evolutionary predictions |
+#
+# > **The response variable is the direction of disagreement, not pathogenicity.** This analysis
+# > does not predict whether variants are disease-causing and cannot adjudicate which predictor
+# > is correct; no experimental ground truth exists for ABCA4.
+#
+# > ### ⚠️ Two limitations that qualify every result below
+# >
+# > **1. The pre-registration cannot be independently verified.** The plan, including the
+# > predicted coefficient signs, was fixed before any model was fitted, but version control was
+# > initialised only after the analysis was complete. No versioned state exists in which the plan
+# > predates the results. A reader requiring verifiable pre-registration should treat the
+# > confirmatory results as exploratory.
+# >
+# > **2. The primary result may be partly circular.** `DDmut_score` and `HH:1.50` are
+# > structure-derived; AlphaMissense conditions on predicted structure. The association between
+# > structural features and the AlphaMissense direction is therefore partly expected from the
+# > predictor's architecture, and this design cannot separate that from a genuine property of
+# > the variants.
+
+# %% [markdown]
+# ## 1. Methods
+#
+# ### 1.1 Pre-specified settings
+#
+# Fixed in `analysis_plan.md` before any model was fitted. Not re-derived here.
+#
+# | Setting | Value | Source |
+# |---|---|---|
+# | AlphaMissense pathogenic | ≥ 0.564 | Cheng et al. 2023 — threshold for 90% precision on ClinVar |
+# | ESM1b pathogenic | ≤ −7.5 | Brandes et al. 2023 — TPR 81% / TNR 82% |
+# | Excluded sources | COSMIC, Cornelis et al. | somatic biology; re-classification under a different framework |
+# | AlphaMissense ambiguous band | 0.34–0.564 excluded | the authors state calibration is unreliable in 0.2–0.8 |
+# | Random seed | 42 | fixed throughout |
+# | Predictor scores as features | **prohibited** | they define the outcome |
+#
+# ### 1.2 Feature selection
+#
+# Five stages, **outcome-blind throughout** — the response variable is never consulted.
+#
+# 1. **Eligibility** — drop metadata and both predictor scores (asserted in code)
+# 2. **Redundancy** — drop |r| ≥ 0.99 duplicates, then iterative VIF elimination at 5.0
+# 3. **Mechanism assignment** — map survivors to eight pre-declared biological groups
+# 4. **Representative selection** — one per group, by a preference order fixed in advance
+# 5. **Budget** — drop whole groups in reverse priority until the budget is met
+#
+# VIF is computed as 1/(1−R²) by regression rather than from the inverse correlation matrix: the
+# feature set contains exact linear dependencies (`Envision_deltaWeight` = `AA2_weight` −
+# `AA1_weight`) that the matrix shortcut returns as large negative values instead of diverging,
+# and which pairwise correlation cannot detect when no single pair exceeds the cutoff.
+#
+# ### 1.3 Sample size and the feature budget
+#
+# The binding constraint is the minority class in the arm used for selection: **64 AM-direction
+# variants at 52 distinct residue positions**. Because most features are position-level and
+# identical across substitutions at a residue, the independent-unit count is 52, not 64. At ten
+# events per variable this supports **five features** (Peduzzi et al. 1996; Riley et al.,
+# doi:10.1002/sim.7992).
+#
+# A secondary 8-feature model (EPV ≈ 6.5) is reported as **exploratory only**.
+#
+# ### 1.4 Validation
+#
+# - **Grouped splitting** by residue position throughout — cross-validation and bootstrap alike
+# - **Standardisation inside the pipeline**, refitted within every training fold
+# - **Nested cross-validation**: outer 5-fold for performance, inner 3-fold to select C
+# - **Bootstrap**: 1,000 resamples of *positions*, with C re-selected inside each
+# - **Permutation null**: 200 position-level label shuffles
+
+# %%
+import json
+import warnings
+
+import numpy as np
+import pandas as pd
+
+warnings.filterwarnings("ignore")
+
+import abca4_core as core
+
+pd.set_option("display.width", 200)
+pd.set_option("display.max_columns", 60)
+
+# %% [markdown]
+# ## 2. Provenance
+#
+# Environment and input checksums are recorded by the notebook itself, so a re-run against
+# different inputs or a different environment is detectable rather than silent.
+
+# %%
+from pathlib import Path
+
+PATHS = {
+    "ESM1b-P78363.csv": Path("ESM1b-P78363.csv"),
+    "AlphaMissense-Search-P78363.tsv": Path("AlphaMissense-Search-P78363.tsv"),
+    "ABCA4_mutations_annotated_with_features.csv": Path("ABCA4_mutations_annotated_with_features.csv"),
+}
+env = core.environment_record(PATHS)
+
+print(f"Python {env['python']}  |  {env['platform']}")
+print(f"numpy {env['numpy']}  pandas {env['pandas']}  scipy {env['scipy']}  sklearn {env['sklearn']}")
+print(f"RANDOM_STATE = {env['random_state']}\n")
+print("Input checksums (SHA-256):")
+for name, digest in env["checksums"].items():
+    print(f"  {name:<45} {digest[:16]}…")
+
+# %% [markdown]
+# **Provenance not recoverable from the files themselves** and recorded here as explicitly
+# unavailable: ClinVar release, gnomAD version, AlphaMissense export date, and the tool versions
+# that generated the biophysical feature columns. The checksums pin exact file contents, which is
+# the reproducibility-critical part; the version strings would add context only.
+
+# %% [markdown]
+# ## 3. Cohort construction
+
+# %%
+raw = core.load_inputs(".")
+cohorts = core.build_cohorts(raw)
+c = cohorts["counts"]
+
+print(f"""Cohort flow
+
+  {c['annotated']:>6,}   variants with biophysical features
+      -{c['annotated'] - c['dual_scored']:<4}  no AlphaMissense score (position 1; its file starts at position 2)
+  {c['dual_scored']:>6,}   scored by both predictors
+    -{c['dual_scored'] - c['analysis_cohort']:<5}  COSMIC (somatic) and Cornelis (re-classified)
+  {c['analysis_cohort']:>6,}   analysis cohort
+      |     apply published thresholds
+  {c['discordant']:>6,}   DISCORDANT   ({c['analysis_cohort'] - c['discordant']:,} concordant, discarded)
+     -{c['ambiguous_band']:<5}  AlphaMissense ambiguous band (0.34-0.564)
+  {c['with_gnomad']:>6,}   with gnomAD
+     -{c['with_gnomad'] - c['primary']:<5}  gnomAD-sourced
+  {c['primary']:>6,}   PRIMARY COHORT
+
+  Primary: {c['primary_am_direction']} AM-direction, {c['primary_esm_direction']} ESM-direction  ({c['primary_esm_direction']/c['primary_am_direction']:.1f}:1)
+           {c['primary_positions']} distinct residue positions
+           {c['primary_am_positions']} carry an AM-direction variant  <- sets the feature budget
+""")
+
+sel_cohort = cohorts["selection"]
+vc = sel_cohort["Significance"].value_counts()
+print("Clinical label composition of the primary cohort:")
+for k in ["VUS", "Pathogenic", "Benign"]:
+    n = int(vc.get(k, 0))
+    print(f"  {k:<12} {n:>4}  ({n/len(sel_cohort):5.1%})")
+print("\n  The analysis predominantly characterises disagreement among variants that are")
+print("  clinically unresolved, rather than among variants of known status.")
+
+# %% [markdown]
+# ## 4. Feature selection
+
+# %%
+sel = core.select_features(sel_cohort)
+
+print(f"{sel['eligible']} eligible -> {sel['after_dedup']} after |r| >= {core.CORR_CUTOFF} "
+      f"-> {sel['after_vif']} after VIF <= {core.VIF_CUTOFF} -> {len(sel['representatives'])} representatives\n")
+print("Mechanism representatives, in pre-declared priority order:")
+for g in sorted(sel["representatives"]):
+    tier = "PRIMARY" if sel["representatives"][g] in sel["primary"] else "secondary"
+    print(f"  {g}. {core.GROUP_NAMES[g]:<36} {sel['representatives'][g]:<22} [{tier}]")
+
+print(f"\nPRIMARY   ({len(sel['primary'])}): {', '.join(sel['primary'])}")
+print(f"SECONDARY ({len(sel['secondary'])}): {', '.join(sel['secondary'])}")
+
+vif_final = core.vif_series(sel_cohort[sel["secondary"]].apply(pd.to_numeric, errors="coerce"))
+print(f"\nVIF of the retained features: {vif_final.min():.2f} to {vif_final.max():.2f} — "
+      "effectively orthogonal.")
+
+# %% [markdown]
+# ### Pre-registered predictions
+#
+# Derived from model architecture and ABCA4 biology **before fitting**. Positive coefficients
+# indicate the AlphaMissense direction.
+#
+# > **Sign conventions, verified from primary sources.** `DDmut_score`: negative = destabilising
+# > (Zhou et al. 2023). `Consurf_score`: negative = more conserved (ConSurf documentation).
+# > `MTR_score`: high = more tolerant. The prediction table was originally written assuming the
+# > opposite for the first two and was corrected on documentary grounds, blind to the outcome.
+# > **That correction moved two of three verdicts in the analysis's favour** — `DDmut_score` from
+# > contradicted to confirmed and `MTR_score` from contradicted to inconclusive — and only
+# > `Consurf_score` against it.
+#
+# | Feature | Biological prediction | Expected β |
+# |---|---|---|
+# | `DDmut_score` | destabilisation → AM-direction | **−** |
+# | `Consurf_score` | conservation → ESM-direction | **+** |
+# | `MTR_score` | constraint → ESM-direction | **+** |
+# | `HH:1.50` | burial → AM-direction | **+** |
+# | `Envision_deltaPI` | — | **n/a** — the group's predicted sign was justified by "severity", but the feature is a signed difference measuring direction of change, so no valid prediction attaches to it |
+
+# %% [markdown]
+# ## 5. Results — confirmatory
+#
+# ### 5.1 Model performance
+
+# %%
+cv = core.nested_cv(sel_cohort, sel["primary"])
+print(f"PRIMARY (5 features), nested grouped CV, outer {core.N_OUTER}-fold / inner {core.N_INNER}-fold\n")
+print(f"  outer ROC-AUC : {cv['mean']:.3f} +/- {cv['sd']:.3f}")
+print(f"  per fold      : {[round(a, 3) for a in cv['aucs']]}")
+print(f"  C selected    : {dict(pd.Series(cv['chosen_C']).value_counts().sort_index())}")
+
+cv2 = core.nested_cv(sel_cohort, sel["secondary"])
+print(f"\nSECONDARY (8 features, exploratory)\n")
+print(f"  outer ROC-AUC : {cv2['mean']:.3f} +/- {cv2['sd']:.3f}")
+print(f"\n  The 8-feature model performs no better and is markedly less stable "
+      f"({cv2['sd']/cv['sd']:.1f}x the fold-to-fold variance), consistent with overfitting at EPV 6.5.")
+
+# %% [markdown]
+# ### 5.2 Coefficients and their intervals
+#
+# 1,000 bootstrap resamples of residue positions, with C re-selected inside each.
+
+# %%
+boot = core.bootstrap_coefficients(sel_cohort, sel["primary"])
+
+EXPECTED = {"DDmut_score": (-1, "destabilisation -> AM-direction"),
+            "Consurf_score": (+1, "conservation -> ESM-direction"),
+            "MTR_score": (+1, "constraint -> ESM-direction"),
+            "HH:1.50": (+1, "burial -> AM-direction"),
+            "Envision_deltaPI": (None, "no valid prediction (see methods)")}
+
+rows = []
+for f, r in boot.iterrows():
+    exp, claim = EXPECTED[f]
+    if exp is None:
+        verdict = "n/a"
+    elif not r["excludes_0"]:
+        verdict = "not confirmed (CI spans 0)"
+    else:
+        verdict = "CONFIRMED" if np.sign(r["mean"]) == exp else "CONTRADICTED"
+    rows.append({"feature": f, "beta": round(r["mean"], 3),
+                 "95% CI": f"[{r['CI_2.5%']:.3f}, {r['CI_97.5%']:.3f}]",
+                 "sign stab.": round(r["sign_stability"], 3),
+                 "expected": {1: "+", -1: "-", None: "?"}[exp],
+                 "verdict": verdict})
+print(pd.DataFrame(rows).to_string(index=False))
+
+print("""
+  Both structural predictions are confirmed with intervals excluding zero and near-perfect
+  sign stability. Neither evolutionary prediction resolves; both intervals straddle zero.
+""")
+
+# %% [markdown]
+# ### 5.3 Permutation null
+#
+# Tests the procedure itself. Feature selection ran once, outside the cross-validation loop —
+# outcome-blind, so leakage is bounded, but not provably zero. Rather than argue about the
+# residual optimism, we measure it: shuffle the labels at position level and rerun.
+
+# %%
+perm = core.permutation_null(sel_cohort, sel["primary"])
+z = (perm["observed"] - perm["null_mean"]) / perm["null_sd"]
+print(f"{perm['n_perm']} position-level label shuffles, C fixed at {core.PERM_C}\n")
+print(f"  observed ROC-AUC     : {perm['observed']:.3f}")
+print(f"  null mean +/- SD     : {perm['null_mean']:.3f} +/- {perm['null_sd']:.3f}")
+print(f"  null maximum         : {perm['null_max']:.3f}")
+print(f"  nulls >= observed    : {perm['n_exceed']} of {perm['n_perm']}")
+print(f"  permutation p-value  : {perm['p_value']:.4f}")
+print(f"""
+  The null centres on {perm['null_mean']:.3f} — chance. That is the critical check: a null above
+  0.5 would indicate the procedure manufactures signal. The observed value sits {z:.1f} SD
+  above the null mean and exceeds every shuffle.
+""")
+
+# %% [markdown]
+# ## 6. Robustness
+#
+# Consolidated. Each subsection tests whether a specific result survives a change of
+# specification. **All are exploratory** — none was pre-registered as a confirmatory test.
+
+# %%
+WITH_GNOMAD = cohorts["with_gnomad"]
+
+# --- 6.1 gnomAD inclusion -------------------------------------------------------------
+boot_g = core.bootstrap_coefficients(WITH_GNOMAD, sel["primary"])
+cv_g = core.nested_cv(WITH_GNOMAD, sel["primary"])
+
+cmp_g = pd.DataFrame({
+    "beta (no gnomAD)": boot["mean"].round(3),
+    "beta (with gnomAD)": boot_g["mean"].round(3),
+    "sig (no gnomAD)": boot["excludes_0"],
+    "sig (with gnomAD)": boot_g["excludes_0"],
+})
+cmp_g["SIGN FLIP"] = np.sign(cmp_g["beta (no gnomAD)"]) != np.sign(cmp_g["beta (with gnomAD)"])
+print("6.1 gnomAD inclusion — identical specification, both arms\n")
+print(cmp_g.to_string())
+print(f"\n  AUC: {cv['mean']:.3f} without gnomAD, {cv_g['mean']:.3f} with.")
+print(f"  Sign flips: {int(cmp_g['SIGN FLIP'].sum())}")
+print("""
+  gnomAD inclusion changes WHICH variants become discordant (AlphaMissense calls 18.8% of
+  gnomAD variants pathogenic against 59.0% of LOVD variants) but does not change the
+  feature-direction relationship.
+""")
+
+# %%
+# --- 6.2 the conservation result ------------------------------------------------------
+print("6.2 Is the conservation reversal a specification artefact?\n")
+
+CHECKS = {
+    "full primary (reference)": sel["primary"],
+    "ConSurf removed": [f for f in sel["primary"] if f != "Consurf_score"],
+    "minimal: DDmut + HH + ConSurf": ["DDmut_score", "HH:1.50", "Consurf_score"],
+    "MTR removed (pre-registered)": [f for f in sel["primary"] if f != "MTR_score"],
+}
+results = {k: core.bootstrap_coefficients(WITH_GNOMAD, v, n_boot=core.N_BOOT_ROBUST)
+           for k, v in CHECKS.items()}
+
+ref, drop = results["full primary (reference)"], results["ConSurf removed"]
+shared = list(drop.index)
+print("  Do the structural effects depend on ConSurf?\n")
+print(pd.DataFrame({
+    "beta (with ConSurf)": ref.loc[shared, "mean"].round(3),
+    "beta (removed)": drop.loc[shared, "mean"].round(3),
+    "sig (with)": ref.loc[shared, "excludes_0"],
+    "sig (removed)": drop.loc[shared, "excludes_0"],
+}).to_string())
+
+print("\n  Does ConSurf survive in reduced models?\n")
+print(pd.DataFrame([{
+    "model": k,
+    "beta": round(v.loc["Consurf_score", "mean"], 3),
+    "95% CI": f"[{v.loc['Consurf_score', 'CI_2.5%']:.3f}, {v.loc['Consurf_score', 'CI_97.5%']:.3f}]",
+    "excludes_0": v.loc["Consurf_score", "excludes_0"],
+} for k, v in results.items() if "Consurf_score" in v.index]).to_string(index=False))
+
+# %%
+# --- 6.3 alternative encodings of conservation ----------------------------------------
+SENS = WITH_GNOMAD.copy()
+SENS["conserved_binary"] = (SENS["Consurf_score"] < 0).astype(float)
+SENS["highly_conserved"] = (SENS["Consurf_score"] <= SENS["Consurf_score"].quantile(0.25)).astype(float)
+
+ENCODINGS = {
+    "Consurf_score (continuous, -ve = conserved)": ("Consurf_score", "negative"),
+    "conserved indicator (Consurf < 0)": ("conserved_binary", "positive"),
+    "highly conserved (bottom quartile)": ("highly_conserved", "positive"),
+    "Demask_entropy (independent tool)": ("Demask_entropy", "?"),
+    "Envision_delta_PSIC": ("Envision_delta_PSIC", "?"),
+}
+enc_rows = []
+for label, (col, direction) in ENCODINGS.items():
+    out = core.bootstrap_coefficients(SENS, ["DDmut_score", "HH:1.50", col],
+                                      n_boot=core.N_BOOT_ROBUST)
+    r = out.loc[col]
+    enc_rows.append({"encoding": label, "beta": round(r["mean"], 3),
+                     "95% CI": f"[{r['CI_2.5%']:.3f}, {r['CI_97.5%']:.3f}]",
+                     "excludes_0": r["excludes_0"],
+                     "consistent?": "n/a" if direction == "?" else
+                                    ("yes" if (r["mean"] < 0) == (direction == "negative") else "no")})
+
+print("6.3 Alternative encodings of conservation\n")
+print(pd.DataFrame(enc_rows).to_string(index=False))
+print("""
+  Validity check: because negative ConSurf means conserved, a conserved INDICATOR must carry
+  the opposite sign to the continuous score for the same underlying claim. It does. Had they
+  shared a sign, the convention reading would be wrong rather than the biology.
+
+  All five encodings agree in direction; four of five exclude zero. Demask_entropy, from an
+  independent tool, agrees. The reversal is not a specification artefact - but it remains small,
+  contributes essentially no predictive value, and does not reach significance in the primary
+  arm, so it is reported as exploratory.
+""")
+
+# %%
+# --- 6.4 signed vs absolute delta-pI --------------------------------------------------
+SENS2 = sel_cohort.copy()
+SENS2["abs_deltaPI"] = SENS2["Envision_deltaPI"].abs()
+BASE = ["DDmut_score", "Consurf_score", "MTR_score", "HH:1.50"]
+joint = core.bootstrap_coefficients(SENS2, BASE + ["Envision_deltaPI", "abs_deltaPI"],
+                                    n_boot=core.N_BOOT_ROBUST)
+
+print("6.4 Signed versus absolute delta-pI — both terms fitted jointly\n")
+print(joint.loc[["Envision_deltaPI", "abs_deltaPI"]].round(3).to_string())
+print(f"""
+  Fitted jointly, only the signed term's interval excludes zero. The association is with the
+  DIRECTION of the isoelectric-point shift, not its magnitude.
+
+  A separate-models comparison does not identify this, and an earlier argument from the low
+  correlation between the two encodings was withdrawn: corr(x, |x|) is near zero by algebra
+  for any near-symmetric variable.
+""")
+
+# %%
+# --- 6.5 ablation ---------------------------------------------------------------------
+print("6.5 Ablation — leave one feature out\n")
+rows = [{"removed": "(none)", "AUC": round(cv["mean"], 4), "delta": 0.0}]
+for f in sel["primary"]:
+    r = core.nested_cv(sel_cohort, [x for x in sel["primary"] if x != f])
+    rows.append({"removed": f, "AUC": round(r["mean"], 4),
+                 "delta": round(r["mean"] - cv["mean"], 4)})
+abl = pd.DataFrame(rows).sort_values("delta")
+print(abl.to_string(index=False))
+print("""
+  DDmut_score carries the model. Consurf_score contributes essentially nothing to prediction
+  despite its specification-robust coefficient - a real association with no predictive value.
+  MTR_score is non-contributory: the model performs marginally better without it.
+""")
+
+# %% [markdown]
+# ## 7. Limitations
+#
+# 1. **The pre-registration is not independently verifiable** (see the summary). This is the most
+#    damaging criticism available against the work and cannot be repaired retroactively.
+# 2. **Possible circularity**: structure-derived features may recover AlphaMissense's internal
+#    representation rather than reveal a property of the variants.
+# 3. **Small minority class** — 64 variants at 52 positions. Directions are reliable; magnitudes
+#    are not. `DDmut_score`'s interval spans −1.73 to −0.14.
+# 4. **No experimental ground truth** for ABCA4; the tools' disagreements cannot be adjudicated.
+# 5. **Benign labels are ~97% gnomAD-derived**, so frequency-based rather than independently
+#    curated. This does not affect the primary analysis, whose outcome does not use clinical
+#    labels, but it prevents any verdict on which predictor is better.
+# 6. **A single protein.** ABCA4 is unusually long and highly structured; generalisation is
+#    untested.
+# 7. **Feature provenance unconfirmed** — the tools that generated the biophysical columns are
+#    inferred from column names and are therefore not cited as sources.
+# 8. **No proteome-wide ESM1b baseline.** ESM1b calls 61.3% of possible ABCA4 substitutions
+#    pathogenic, which appears high, but there is no comparator. AlphaMissense's own figures
+#    (43.0% on ABCA4 against ~32% genome-wide) indicate genuine constraint in this protein, so
+#    the elevation is not purely an artefact — but constraint and windowing cannot be separated
+#    without that baseline.
+
+# %% [markdown]
+# ## 8. Reproducibility fingerprint
+#
+# Emitted in machine-readable form so `test_equivalence.py --notebooks` can verify that this
+# notebook and the teaching edition produce identical headline numbers.
+
+# %%
+fingerprint = {
+    "counts": dict(c),
+    "features_primary": list(sel["primary"]),
+    "features_secondary": list(sel["secondary"]),
+    "n_eligible": sel["eligible"],
+    "n_after_vif": sel["after_vif"],
+    "primary_auc_mean": round(cv["mean"], 6),
+    "primary_auc_sd": round(cv["sd"], 6),
+    "bootstrap_mean": {k: round(float(v), 6) for k, v in boot["mean"].items()},
+    "bootstrap_excludes_0": {k: bool(v) for k, v in boot["excludes_0"].items()},
+    "permutation_observed": round(perm["observed"], 6),
+    "permutation_null_mean": round(perm["null_mean"], 6),
+    "permutation_p": round(perm["p_value"], 6),
+}
+print("FINGERPRINT_JSON:")
+print(json.dumps(fingerprint, indent=2, sort_keys=True))
