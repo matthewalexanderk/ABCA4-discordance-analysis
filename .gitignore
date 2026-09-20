@@ -12,5 +12,12 @@ __pycache__/
 venv/
 
 # figures/ IS tracked: the plots are small and are referenced as deliverables.
+# Regenerable outputs.
+# derived/ is written by scripts/01_descriptive.py (`out = ROOT / "derived"`), NOT by the
+# notebooks — they used to create the directory and never write to it, which is why that
+# dead code was removed. The three source files are tracked, so these ~3 MB of CSV can be
+# regenerated and do not belong in history.
+derived/
+
 # LLM-export artefacts, regenerable with export_for_llms.py
 exports/
