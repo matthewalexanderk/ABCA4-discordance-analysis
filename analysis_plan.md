@@ -161,7 +161,7 @@ was reported.
 | Null mean ± SD | **0.498 ± 0.075** |
 | Null 95th percentile | 0.613 |
 | Null maximum | 0.676 |
-| **Permutation p-value** | **0.005** (0 of 200 nulls reached the observed value) |
+| **Permutation p-value** | **< 0.005** (0 of 200 nulls reached the observed value, so this is the 1/201 resolution floor, not a point estimate) |
 
 Labels were shuffled **at the position level**, preserving the clustering structure. The null
 centres on 0.50, which validates the procedure — a null centred elsewhere would indicate a
@@ -285,7 +285,7 @@ deliberate choice; flag the count and pre-register a sensitivity run excluding t
 **The selection never looks at the response variable.** Ranking candidates by association with
 disagreement direction would bias coefficients and invalidate the a priori predictions.
 
-**Stage 1 — Eligibility.** Drop metadata columns and both predictor scores. ~132 biophysical
+**Stage 1 — Eligibility.** Drop metadata columns and both predictor scores. 131 biophysical
 columns remain.
 
 **Stage 2 — Redundancy.** Drop near-duplicates at **|r| ≥ 0.99** (the `HH:*`/`PP:*`/`HP:*` distance
@@ -723,7 +723,7 @@ consequence is disclosed rather than corrected.
    > directly: six of eight mechanism representatives were invariant across cutoffs of 2.5, 5, 10
    > and none. The cutoff of 5.0 eliminated `Envision_deltavolume`, so the physicochemical-severity
    > group was represented by `Envision_deltaPI` under the pre-specified "nearest surviving Envision
-   > delta" rule; a sensitivity model substituting `Envision_deltavolume` is reported.
+   > delta" rule. A sensitivity model substituting `Envision_deltavolume` was declared here and **has not been run** — see "Declared but not run" below.
    >
    > VIF was computed by its definition, 1 − R⁻² of each feature regressed on the remainder, rather
    > than from the inverse correlation matrix, because exact linear dependencies among the feature
@@ -908,3 +908,97 @@ it is the standard check, and the finding passes it.
 **Deliberately not added to the model.** Fitting an ECD1 term into the confirmatory
 specification after seeing this is exactly what pre-registration exists to prevent. It belongs
 in a Discussion as a descriptive finding the model does not account for.
+
+
+---
+
+## Declared but not run
+
+Two analyses were written into this plan and never executed. Recorded here because a plan
+that declares an analysis and stays silent about it is worse than one that never declared it
+— a reader has no way to tell the difference between "not needed" and "not done".
+
+Found by asking a language model to cross-check this plan against the notebooks, which is a
+use for those tools that the rest of today's experience supports: they are unreliable about
+what a document *means* and quite good at noticing that two documents disagree.
+
+### 1. Varying the ESM1b threshold
+
+Pre-registered as sensitivity analysis 4. `ESM_PATHOGENIC` is never reassigned anywhere in
+any notebook; the model is only ever fitted at the published −7.5.
+
+This matters more than a missing box-tick, and this plan says why: −7.5 sits **inside
+ABCA4's benign tail** (median ESM1b for this protein is −8.829), and the AM:ESM direction
+ratio moves from roughly 8:1 at −7.5 to roughly 1:1 at −10. The cohort composition is
+therefore strongly threshold-dependent, and whether the confirmed coefficient signs survive
+a shift in the cutoff is untested. A referee would ask.
+
+### 2. Substituting `Envision_deltavolume` for `Envision_deltaPI`
+
+The VIF-cutoff disclosure above stated that "a sensitivity model substituting
+`Envision_deltavolume` is reported". No such model exists in any notebook;
+`Envision_deltavolume` appears only in a column listing. The claim has been corrected to
+say the analysis was declared and not run.
+
+The substitution is motivated: `Envision_deltavolume` is the *first* preference for
+mechanism group 5, and it was displaced only because it fell at VIF 5.4 against a cutoff of
+5.0 — a marginal exclusion. Whether the group-5 coefficient is a property of the mechanism
+or of that particular column is currently unknown.
+
+### Design for sensitivity 1, fixed before the analysis was run
+
+Written and committed **before** any model was fitted at any threshold other than −7.5. This
+commit is the record; unlike the original pre-registration, it can be checked against git.
+
+**Grid.** The plan declared "varying the ESM1b threshold" without naming values, so the
+values are chosen now. They are anchored rather than arbitrary:
+
+| Threshold | Basis |
+|---|---|
+| −7.0 | flanking |
+| **−7.5** | **published** — intersection of the pathogenic and benign ESM1b distributions on Brandes et al.'s cross-gene benchmark |
+| −8.0 | flanking |
+| **−8.5** | **ABCA4-specific** — the same criterion applied to this protein alone (kernel-density crossing between the two label distributions, computed here) |
+| −9.0 | flanking |
+
+The one-point gap between the two anchors is itself a result: it quantifies, by the
+threshold's own defining criterion, this plan's claim that −7.5 sits inside ABCA4's benign
+tail. The ABCA4 anchor inherits the weakness of the benign class it is built from (~97%
+gnomAD, frequency-derived), so it is a reference point, not a better threshold.
+
+**−6.5 is excluded** on power, decided before fitting: it leaves 36 AM-direction positions,
+EPV 7.2 against a five-feature budget that requires ~50. **−10 is excluded** because the
+minority class inverts — 74% of that cohort is AM-direction — which is a different problem,
+not a sensitivity on this one.
+
+**Specification held fixed.** The five features are not re-selected per threshold. Same
+reasoning as the gnomAD arm: a coefficient is defined conditional on its companions, so a
+re-specified model estimates a different quantity. Whether selection *would* have changed is
+disclosed, never used as a trigger. Ambiguous band excluded, gnomAD excluded, bootstrap
+unchanged.
+
+### A confound that limits what this test can show
+
+Three of the five features correlate substantially with the ESM1b score itself:
+`Consurf_score` ρ = +0.652, `DDmut_score` ρ = +0.380, `HH:1.50` ρ = −0.339.
+
+Moving the cutoff therefore does not merely rebalance the classes — it **selects on the very
+features whose coefficients are being tested**. The consequence is asymmetric and is recorded
+before the result is known:
+
+* **If the signs hold**, the evidence is strong. The direction persisted even though cohort
+  composition shifted along those exact axes.
+* **If a sign flips**, the result is ambiguous. Fragility and composition shift are not
+  separable without a further analysis, and a flip must not be reported as straightforward
+  evidence of fragility.
+
+### Decision rule, declared before running
+
+The confirmed findings survive if **`DDmut_score` remains negative** and **`HH:1.50` remains
+positive**, each with a bootstrap confidence interval excluding zero, at **all five**
+thresholds. Any other outcome is reported as it falls.
+
+### Status
+
+Design recorded. Results to follow in this section — or a plain statement that the analysis
+was not completed. This section is not to be deleted.

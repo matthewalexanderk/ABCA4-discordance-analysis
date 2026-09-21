@@ -827,6 +827,23 @@ conservation.
 **Prediction — expected coefficient signs in the logistic regression.** Positive = AM-direction,
 negative = ESM-direction, per the project's stated convention:
 
+> ### ⚠️ SUPERSEDED — the signs in this table are wrong, and are kept deliberately
+>
+> This table was written assuming `DDmut_score` is **positive** when destabilising and
+> `Consurf_score` **positive** when conserved. Both run the other way. Verified afterwards
+> from the DDMut paper and the ConSurf documentation, and independently from the data
+> (higher `Consurf_score` correlates ρ = +0.652 with the ESM1b LLR and ρ = −0.712 with
+> AlphaMissense, and ClinVar-pathogenic variants sit at −0.603 against benign at +0.121).
+>
+> The **corrected** signs are in `analysis_plan.md` and in every notebook: `DDmut_score`
+> **−**, `Consurf_score` **+**, `MTR_score` **+**. The biological hypotheses never changed;
+> only the arithmetic sign expected of each coefficient did.
+>
+> It is left uncorrected here because this document records what was predicted *in advance*.
+> Editing a prediction to match what was later found is the thing pre-registration exists to
+> prevent — the same reason the plan's feature table keeps its three original TBDs. **Do not
+> quote the signs below.**
+
 | Feature family | Columns in `ABCA4_mutations_annotated_with_features.csv` | Predicted sign |
 |---|---|---|
 | Stability / ΔΔG | `DDmut_score` | **+** (AM) |
