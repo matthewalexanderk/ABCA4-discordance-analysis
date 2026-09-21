@@ -338,6 +338,36 @@ first.
 interpretation, and among equals the one most established in the literature. Record the choice and
 reason for each group in the output.
 
+#### Resolution of the three TBDs *(recorded after Stage 2; the table above is unchanged)*
+
+The table above is the pre-registration and stays exactly as declared — three groups named a
+class of representative rather than a column, to be resolved once the correlation and VIF
+filters had run. This records what they resolved to. It is deliberately kept separate from the
+declaration rather than filled into it, because a pre-registration that gets edited to match
+what was found is no longer a pre-registration.
+
+Selection is mechanical: each group has an ordered preference list fixed in advance
+(`PREFERENCE` in `abca4_core.py`), and the representative is the **first member still standing**
+after the |r| ≥ 0.99 and VIF > 5.0 filters. 131 candidates were eligible; 51 survived.
+
+| # | Mechanism | Resolved to | Why that one |
+|---|---|---|---|
+| 4 | Packing / burial | `HH:1.50` | first in the preference list and survived both filters |
+| 6 | Interaction-network disruption | `d_Hbond` | first in the preference list and survived both filters |
+| 8 | DMS-derived substitution propensity | `Demask_matrix` | first in the preference list and survived both filters |
+
+**Group 5 also moved, and it is the one worth noting.** The table declared
+`Envision_deltavolume` "or nearest surviving Envision delta". `Envision_deltavolume` passed the
+correlation filter but was eliminated at VIF step 23 with **VIF = 5.4**, against a cutoff of
+5.0. `Envision_deltaPI`, next in the ordered list, became the representative.
+
+That is a marginal exclusion — 5.4 against 5.0 — and it is worth being explicit that the
+primary model contains `Envision_deltaPI` rather than `Envision_deltavolume` because of a
+threshold call, not because of anything about the biology. The anticipating clause in the
+declaration is what makes this a resolution rather than a deviation, but a reader comparing the
+plan's table to the fitted model would otherwise find the substitution unexplained.
+
+
 > **Placeholders must be resolved in this document.** Groups 4, 6 and 8 name a *class* of feature
 > rather than a column, because which members survive Stage 2 is not known in advance. Once Stage 2
 > has run, **edit this table to name the actual surviving column**, with the tie-break reason. The

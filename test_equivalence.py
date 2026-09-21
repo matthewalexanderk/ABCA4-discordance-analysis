@@ -59,6 +59,56 @@ def tolerance_for(key: str) -> float:
     return FIELD_TOLERANCE.get(key.split(".", 1)[0], TOLERANCE)
 
 
+DESCRIPTIONS = Path("figures/figure_descriptions.json")
+
+
+def check_prose_values(reference: dict) -> list[str]:
+    """Check hardcoded numbers in figure_descriptions.json against the locked fingerprint.
+
+    This project has been bitten three times by the same thing: a number is recomputed, the
+    code is updated, and a hardcoded copy of it in prose is not. It happened with the
+    permutation p-value, with the README's circularity wording, and figure_descriptions.json
+    holds ten more such copies — five bootstrap means and five excludes-zero verdicts, quoted
+    in text that gets substituted into every export a reader or a model actually sees.
+
+    Catching that needs no computation, only comparison, so it runs on every invocation
+    including the fast one.
+    """
+    if not DESCRIPTIONS.exists():
+        return []
+    spec = json.loads(DESCRIPTIONS.read_text())
+    rows = (spec.get("forest_primary_gnomad.png", {})
+                .get("values", {})
+                .get("without gnomAD (primary, n=301)", []))
+    means = reference.get("bootstrap_mean", {})
+    excl = reference.get("bootstrap_excludes_0", {})
+    if not rows or not means:
+        return []
+
+    problems = []
+    for row in rows:
+        parts = row.split()
+        feature = parts[0]
+        if feature not in means:
+            problems.append(f"PROSE     {DESCRIPTIONS}: describes unknown feature {feature!r}")
+            continue
+        try:
+            quoted = float(parts[1])
+        except (IndexError, ValueError):
+            problems.append(f"PROSE     {DESCRIPTIONS}: cannot read a value for {feature}")
+            continue
+        # The prose rounds to 3 dp, so allow half a unit in the last place quoted.
+        if abs(quoted - means[feature]) > 5e-4:
+            problems.append(f"PROSE     {DESCRIPTIONS}: {feature} quoted {quoted:+.3f}, "
+                            f"fingerprint has {means[feature]:+.6f}")
+        said = "excludes zero" in row
+        if said != excl.get(feature):
+            problems.append(f"PROSE     {DESCRIPTIONS}: {feature} described as "
+                            f"{'excluding' if said else 'spanning'} zero, fingerprint says "
+                            f"{'excludes' if excl.get(feature) else 'spans'}")
+    return problems
+
+
 def provenance(full: bool) -> dict:
     """Describe the machine and commit that produced a reference.
 
@@ -206,10 +256,17 @@ def main() -> int:
         expected = {k: v for k, v in expected.items() if k not in core.FULL_ONLY_FIELDS}
 
     problems = compare(expected, actual)
+    prose = check_prose_values(json.loads(REFERENCE.read_text()))
     n_fields = len(flatten(actual))
 
-    if problems:
-        print(f"MISMATCH — {len(problems)} of {n_fields} fields differ from the reference:\n")
+    if problems or prose:
+        bits = []
+        if problems:
+            bits.append(f"{len(problems)} of {n_fields} fields differ from the reference")
+        if prose:
+            bits.append(f"{len(prose)} hardcoded prose value(s) are stale")
+        print(f"MISMATCH — {'; '.join(bits)}:\n")
+        problems = problems + prose
         for p in problems:
             print(f"  {p}")
         print("\nThe analysis no longer reproduces the recorded result. Either a change was")
