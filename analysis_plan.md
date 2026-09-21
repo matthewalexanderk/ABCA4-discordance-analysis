@@ -1053,10 +1053,36 @@ range spanning the cross-gene threshold and this protein's own distributional an
 strongest at −7.5 and weaker at tighter cutoffs, and should be reported as holding across the
 range rather than as independent of it.
 
+### Design for sensitivity 2, fixed before the analysis was run
+
+Committed before execution, as for sensitivity 1.
+
+**What is being tested, and what is not.** Group 5 had no valid predicted sign — the group
+was mis-specified as "severity" when `Envision_deltaPI` is directional, and the plan
+deliberately corrected the label rather than the measurement. So this is **not** a test of
+group 5's own coefficient, which has no prediction to fail. It is a robustness check on the
+*other four*: if swapping one feature moves the confirmed findings, those findings are
+properties of a particular specification rather than of the data.
+
+**Specification.** `Envision_deltavolume` replaces `Envision_deltaPI`; the other four
+features are unchanged. Primary cohort — ambiguous band excluded, gnomAD excluded.
+**N_BOOT: 1,000**, matching the primary and sensitivity 1. Stated as a number, not as
+"unchanged".
+
+**Decision rule, declared before running.** The confirmed findings survive the substitution
+if `DDmut_score` remains negative and `HH:1.50` remains positive, each with a bootstrap
+interval excluding zero. Any movement in the group-5 coefficient itself is reported
+descriptively and tests nothing.
+
+**Motivation.** `Envision_deltavolume` is the *first* preference for mechanism group 5 and
+was displaced only by falling at VIF 5.4 against a cutoff of 5.0 — a marginal exclusion. If
+the four confirmed coefficients are indifferent to which Envision delta occupies the slot,
+that marginal call did not determine the result.
+
 ### Status
 
-Sensitivity 1 complete, above. Sensitivity 2 (`Envision_deltavolume` substituted for
-`Envision_deltaPI`) remains outstanding. This section is not to be deleted.
+Sensitivity 1 complete, above. Sensitivity 2 design recorded; result to follow. This section
+is not to be deleted.
 
 
 ---
