@@ -802,3 +802,74 @@ variant scoring below the AM pathogenic threshold that is nevertheless discordan
 called pathogenic by ESM1b. Worth stating plainly, because it means the exclusion shrinks the
 majority class only, and "ESM-direction" in the primary cohort means specifically *confident*
 AM-benign rather than AM-uncertain.
+
+
+---
+
+## Exploratory findings — post hoc, not pre-registered
+
+Both were run after the confirmatory analysis was complete and locked. Neither changes the
+model, and neither is a confirmatory claim. They are recorded here because they were measured,
+and results that exist should be written down whether or not they are convenient.
+
+### The ConSurf convention, established from the data
+
+`Consurf_score` runs **higher = LESS conserved** in this feature table.
+
+This matters more than a convention note usually would: the pre-registered sign table was
+mis-specified once (see the correction above), and that error changed three verdicts. So this
+is established from the data rather than inferred from documentation or from the corrected
+table, using three independent tests that all agree:
+
+| Test | Result | Implication |
+|---|---|---|
+| vs ESM1b log-likelihood ratio | ρ = **+0.652** | higher score → less negative LLR → less constrained |
+| vs AlphaMissense score | ρ = **−0.712** | higher score → less pathogenic |
+| by ClinVar label | pathogenic **−0.603**, benign **+0.121** | pathogenic variants sit at the conserved end |
+
+### AM-direction discordance concentrates in ECD1
+
+Domain boundaries taken from **UniProt P78363 via the REST API** and verified against the
+returned features, not from memory or from the literature notes: ECD1 = 43–646 (topological
+domain, Extracellular), ECD2 = 1398–1727, NBD1 = 929–1160, NBD2 = 1938–2170, twelve
+transmembrane helices, sequence length 2,273.
+
+Primary-cohort positions, classified strictly by those features:
+
+| Region | AM-direction | Total | % AM |
+|---|---|---|---|
+| **ECD1 (43–646)** | **36** | **73** | **49.3** |
+| NBD2 | 3 | 21 | 14.3 |
+| transmembrane | 4 | 30 | 13.3 |
+| NBD1 | 3 | 33 | 9.1 |
+| ECD2 (1398–1727) | 4 | 48 | 8.3 |
+| small extracellular loops | 1 | 16 | 6.2 |
+| cytoplasmic | 1 | 41 | 2.4 |
+
+**36 of the 52 AM-direction positions (69%) lie in ECD1.** ECD1 runs 49.3% AM-direction
+against 8.5% across the rest of the protein — odds ratio 10.5, Fisher exact p = 2.1×10⁻¹².
+
+**It is ECD1 specifically, not topology.** ECD1 and ECD2 are both large lumenal extracellular
+domains of the same orientation, and they differ completely: 49.3% against 8.3%, odds ratio
+10.7, Fisher p = 1.4×10⁻⁶. "Extracellular" does not explain it and neither does "large domain".
+
+**The five pre-registered features do not explain it.** Adding an ECD1 indicator alongside them
+gives a coefficient of +0.709 and improves the log-likelihood from −154.4 to −135.8. The
+feature distributions barely differ between ECD1 and the rest: the largest gap is 0.66 SD on
+`DDmut_score` and the rest are under 0.4 SD. This is not burial or stability restated.
+
+**A mechanism fits, with one half of it near-tautological.** ECD1 is less conserved than the
+rest of the protein (mean `Consurf_score` +0.227 against −0.166). That ESM1b is permissive
+there is close to a restatement — ESM1b and ConSurf correlate at ρ = 0.652 and measure
+overlapping things. The informative half is that **AlphaMissense does not relax in ECD1**
+despite tracking conservation just as tightly overall (ρ = −0.712). Something outside the
+conservation signal is holding its scores up in that domain.
+
+**Unresolved, and it decides the interpretation.** That "something" is either genuine structure
+— ECD1 is disulfide-bonded and tightly packed, and a sequence-only model cannot see it — or it
+is AlphaFold's *model* of ECD1, which is not the same claim. Per-residue pLDDT across ECD1
+would separate them and has not been checked at the time of writing.
+
+**Deliberately not added to the model.** Fitting an ECD1 term into the confirmatory
+specification after seeing this is exactly what pre-registration exists to prevent. It belongs
+in a Discussion as a descriptive finding the model does not account for.
