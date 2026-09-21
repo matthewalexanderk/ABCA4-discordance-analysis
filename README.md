@@ -117,8 +117,31 @@ ABCA4_mutations_annotated_with_features.csv   <- 3,915 variants x 137 biophysica
 ESM1b-P78363.csv                              <- 45,460 ESM1b scores
 AlphaMissense-Search-P78363.tsv               <- 43,168 AlphaMissense scores
 
+fetch_external.py                        <- caches + checksums UniProt and AlphaFold data
+exploratory_ecd1.py                      <- reproduces the post-hoc ECD1 findings
+external/                                <- cached external reference data + provenance.json
+
 figures/                                 <- generated plots
 scripts/                                 <- exploratory scripts predating analysis.py
+```
+
+### External reference data
+
+Two sources sit outside the three tracked data files and are pinned the same way:
+
+| File | Source | Used for |
+|---|---|---|
+| `external/uniprot_P78363.json` | UniProt REST API | ECD1/ECD2/NBD domain boundaries |
+| `external/AF-P78363-F1-model_v6.pdb` | AlphaFold DB | per-residue pLDDT (B-factor of the Cα atoms) |
+
+`external/provenance.json` records the URL, access date, byte count and SHA-256 of each.
+Version pinning is not hypothetical here — AlphaFold DB has already moved from `model_v4`,
+which now returns a 404, to `model_v6`, so the file name alone would not have been stable.
+
+```bash
+python fetch_external.py            # fetch what is missing, record provenance
+python fetch_external.py --verify   # checksum the cache, exit 1 on any drift
+python exploratory_ecd1.py          # regenerate the ECD1 numbers from the cache
 ```
 
 **Read `analysis_plan.md` before the notebooks.** It records every methodological decision, why it
