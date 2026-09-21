@@ -81,16 +81,27 @@ def _describe(name: str, spec: dict) -> str:
 def substitute_figures(md_path: Path, descriptions: dict) -> tuple[int, int]:
     """Replace image links with text descriptions carrying the actual numbers.
 
-    A model cannot read a PNG, and a dangling link is worse than nothing. Where a description
-    exists it is substituted; where none does, a plain note is left so the omission is visible
-    rather than silent. Returns (described, generic).
+    A model cannot read a PNG and a dangling link is worse than nothing, so where a
+    description exists it is substituted and where none does a visible note is left.
+
+    Matching is the awkward part. nbconvert names extracted images after the notebook and the
+    cell index — `ABCA4_standard_117_0.png` — not after the file the code wrote, so the link
+    target cannot be looked up directly. But each plotting cell prints `wrote <path>.png`
+    immediately after the figure, so the real name is in the document a few lines below the
+    link. We read it from there, and fall back to the generic note when it is absent.
+
+    Returns (described, generic).
     """
     text = md_path.read_text()
     described = generic = 0
+    # `wrote .../forest_primary_gnomad.png`, absolute or relative, shortly after the link.
+    trailing = re.compile(r"wrote\s+\S*?([\w.-]+\.png)")
 
     def repl(match: re.Match) -> str:
         nonlocal described, generic
-        target = Path(match.group(1)).name
+        after = text[match.end():match.end() + 400]
+        found = trailing.search(after)
+        target = found.group(1) if found else Path(match.group(1)).name
         if target in descriptions:
             described += 1
             return _describe(target, descriptions[target])
@@ -101,6 +112,7 @@ def substitute_figures(md_path: Path, descriptions: dict) -> tuple[int, int]:
     text = re.sub(r"!\[[^\]]*\]\(([^)]+)\)", repl, text)
     md_path.write_text(text)
     return described, generic
+
 
 
 
