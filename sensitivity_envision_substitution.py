@@ -25,7 +25,7 @@ SWAP_OUT, SWAP_IN = "Envision_deltaPI", "Envision_deltavolume"
 PREDICTED = {"DDmut_score": -1, "HH:1.50": +1}   # declared before running
 
 
-def main() -> int:
+def report() -> int:
     cohort = core.build_cohorts(core.load_inputs())["selection"]
     primary = list(core.select_features(cohort)["primary"])
     substituted = [SWAP_IN if f == SWAP_OUT else f for f in primary]
@@ -72,6 +72,10 @@ def main() -> int:
     print(f"  under the substitution.")
     print(f"  RESULT: {'the confirmed findings survive the substitution' if allheld else 'the rule is not met'}")
     return 0
+
+
+def main() -> int:
+    return report()
 
 
 if __name__ == "__main__":

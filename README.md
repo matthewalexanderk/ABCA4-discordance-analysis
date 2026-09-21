@@ -34,21 +34,26 @@ suspected: see the limitation below for how much.
 
 ---
 
-## The two notebooks
+## The three notebooks
 
-This repository contains the **same analysis twice**, for different readers. Both produce
-identical numbers.
+This repository contains the **same analysis three times**, for different readers. All three
+produce identical numbers, and `test_equivalence.py --notebooks` checks that they do.
 
 | Notebook | For | Assumes |
 |---|---|---|
+| **`ABCA4_discordance_analysis_PUBLICATION.ipynb`** | examiners and reviewers — methods, results, robustness, limitations | familiarity with the field |
 | **`ABCA4_discordance_analysis.ipynb`** | readers with some quantitative background | basic familiarity with statistics |
 | **`ABCA4_discordance_analysis_BEGINNER.ipynb`** | readers with **no** background at all | nothing — no Python, statistics or biology |
 
-The beginner edition translates every code block into plain English, works the regression
-arithmetic by hand for one variant, and explains concepts with physical analogies. **No result,
-caveat or limitation is softened** — only the path to understanding them differs.
+The **publication edition** is the formal record, and the only one that runs the two
+pre-registered sensitivity analyses live (§6.7–6.8); the teaching editions describe them and
+point there rather than repeating their numbers. The **beginner edition** translates every code
+block into plain English, works the regression arithmetic by hand for one variant, and explains
+concepts with physical analogies. **No result, caveat or limitation is softened** — only the
+path to understanding them differs.
 
-Each `.ipynb` is generated from the corresponding `.py` file using
+All three import their analysis code from `abca4_core.py`, so the arithmetic exists in exactly
+one place. Each `.ipynb` is generated from the corresponding `.py` file using
 [jupytext](https://jupytext.readthedocs.io/). **The `.py` files are the source of truth.**
 
 ---
@@ -62,10 +67,11 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python -m ipykernel install --user --name abca4 --display-name "Python (abca4)"
 
-# 2. Run the analysis  (~45 minutes: 1,000-resample bootstraps and a permutation null)
+# 2. Run the analysis  (~30 minutes: 1,000-resample bootstraps and a permutation null)
 python analysis.py
 
-# 3. Or regenerate and execute the notebook
+# 3. Or regenerate and execute the notebook  (~30 min each; the publication edition ~40,
+#    because it also runs the two sensitivity analyses)
 jupytext --to notebook --set-kernel abca4 -o ABCA4_discordance_analysis.ipynb analysis.py
 jupyter nbconvert --to notebook --execute --inplace \
     --ExecutePreprocessor.kernel_name=abca4 ABCA4_discordance_analysis.ipynb
@@ -104,10 +110,17 @@ files at the top, so a mismatch is detectable rather than silent.
 ## What is in this repository
 
 ```
+abca4_core.py                            <- every analytical function and constant; all editions import it
+analysis_publication.py                  <- source of truth, publication edition
 analysis.py                              <- source of truth, standard edition
 analysis_beginner.py                     <- source of truth, beginner edition
-ABCA4_discordance_analysis.ipynb         <- generated, with outputs
+ABCA4_discordance_analysis_PUBLICATION.ipynb  <- generated, with outputs
+ABCA4_discordance_analysis.ipynb
 ABCA4_discordance_analysis_BEGINNER.ipynb
+
+test_equivalence.py                      <- acceptance gate: exits non-zero if a locked result moves
+reference_fingerprint.json               <- the locked headline results it checks against
+requirements.txt, requirements-lock.txt  <- direct pins; full freeze (CI installs the lock)
 
 analysis_plan.md                         <- pre-registered plan, decisions, corrections
 literature/research_notes.md             <- literature review, topics 1-7, with verification status
@@ -119,6 +132,8 @@ AlphaMissense-Search-P78363.tsv               <- 43,168 AlphaMissense scores
 
 export_for_llms.py                       <- builds md / docx / pdf copies of the notebooks
 fetch_external.py                        <- caches + checksums UniProt and AlphaFold data
+sensitivity_esm_threshold.py             <- pre-registered sensitivity: varying the ESM1b cutoff
+sensitivity_envision_substitution.py     <- pre-registered sensitivity: swapping the group-5 feature
 exploratory_ecd1.py                      <- reproduces the post-hoc ECD1 findings
 external/                                <- cached external reference data + provenance.json
 

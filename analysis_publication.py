@@ -24,6 +24,7 @@
 # | Permutation null | 0.498 ± 0.075; **p < 0.005** (0/200 shuffles reached the observed value, so this is the resolution floor) |
 # | **Confirmed** *(pre-registered, CI excludes 0)* | destabilisation and burial favour the AlphaMissense direction |
 # | **Not confirmed** | both evolutionary predictions |
+# | **Robustness** *(pre-registered)* | confirmed signs survive five ESM1b thresholds and a group-5 substitution, with attenuation (§6.7–6.8) |
 #
 # > **The response variable is the direction of disagreement, not pathogenicity.** This analysis
 # > does not predict whether variants are disease-causing and cannot adjudicate which predictor
@@ -455,7 +456,7 @@ print("""
 """)
 
 # %% [markdown]
-# ### 6.5 Circularity: is the confirmed result a property of the variants or of AlphaMissense?
+# ### 6.6 Circularity: is the confirmed result a property of the variants or of AlphaMissense?
 #
 # The outcome is partly defined by AlphaMissense, and both confirmed features are
 # structure-derived while AlphaMissense conditions on predicted structure. The confirmed result
@@ -503,7 +504,66 @@ print("""
 """)
 
 # %% [markdown]
-# ### 6.6 Exploratory: the spatial distribution of discordance
+# ### 6.7 Pre-registered sensitivity: the ESM1b threshold
+#
+# Declared in the analysis plan and not run until after the primary analysis was complete.
+# Its design — grid, exclusions, fixed specification and decision rule — was committed to
+# version control before execution, so for this analysis a record exists in which the
+# design demonstrably predates the result.
+#
+# The published cutoff of −7.5 is the intersection of the pathogenic and benign ESM1b score
+# distributions on a cross-gene benchmark; the same criterion applied to ABCA4 alone gives
+# −8.5. The grid spans both, and the feature set is held fixed. **Decision rule, declared
+# before running:** both confirmed signs hold, with intervals excluding zero, at all five
+# thresholds.
+
+# %%
+import sensitivity_esm_threshold
+sensitivity_esm_threshold.report()
+
+# %% [markdown]
+# The rule is met at every threshold. Two qualifications travel with it. The `DDmut_score`
+# coefficient attenuates as the cutoff tightens; and cross-validated discrimination declines
+# even as events per variable rise, so the features separate the two directions less well at
+# stricter cutoffs. The signal is strongest at or near the published threshold.
+# `Consurf_score` turns out to be threshold-dependent as well as specification-dependent.
+#
+# The confound recorded in the design — three features correlate with the ESM1b score, so
+# moving the cutoff selects on the axes being measured — is quantified in part 4 of the
+# output. The shifts are small, which is what makes the result interpretable.
+#
+# The claim this supports is that the confirmed findings hold **across** this range, not that
+# they are independent of the threshold.
+
+# %% [markdown]
+# ### 6.8 Pre-registered sensitivity: the group-5 representative
+#
+# `Envision_deltavolume` is the first preference for mechanism group 5 and was displaced only
+# by falling marginally above the VIF cutoff. Here it is substituted back in. Group 5 has no
+# valid predicted sign, so this tests nothing about group 5 itself: it asks whether the other
+# four coefficients depend on which physicochemical column sits beside them. **Decision rule,
+# declared before running:** both confirmed signs hold, intervals excluding zero, under the
+# substitution.
+
+# %%
+import sensitivity_envision_substitution
+sensitivity_envision_substitution.report()
+
+# %% [markdown]
+# The rule is met, but the substitution is not benign. The two Envision columns are only
+# weakly correlated and behave differently: `Envision_deltaPI` carries signal and
+# `Envision_deltavolume` does not. With the null column in the slot, `DDmut_score`
+# attenuates and discrimination falls. `MTR_score`'s interval crosses zero under the
+# substitution on an essentially unchanged point estimate — noise at the boundary, not a
+# change of status.
+#
+# The VIF cutoff therefore mattered. At a cutoff of 10 rather than 5 the null column would
+# have represented group 5, and the model would be materially weaker. That was not knowable
+# when the cutoff was fixed — which is why it was fixed in advance — but the primary
+# specification is better than that alternative, not equivalent to it.
+
+# %% [markdown]
+# ### 6.9 Exploratory: the spatial distribution of discordance
 #
 # Post hoc. Run after the confirmatory analysis was locked, not pre-registered, and
 # deliberately not fitted into the model — adding a term after seeing this is what
@@ -533,7 +593,7 @@ ecd1.report()
 # the protein; ESM1b relaxing there is near-tautological given its correlation with ConSurf,
 # but AlphaMissense not relaxing there is not.
 #
-# This inherits the ambiguity of §6.5 and does not resolve it. Whether AlphaMissense is
+# This inherits the ambiguity of §6.6 and does not resolve it. Whether AlphaMissense is
 # detecting structure a sequence-only model cannot see, or reflecting its own structural
 # inputs, is not separable without experimental ground truth for ABCA4.
 
@@ -542,7 +602,7 @@ ecd1.report()
 #
 # 1. **The pre-registration is not independently verifiable** (see the summary). This is the most
 #    damaging criticism available against the work and cannot be repaired retroactively.
-# 2. **Circularity, quantified in §6.5.** Both confirmed features explain AlphaMissense's own
+# 2. **Circularity, quantified in §6.6.** Both confirmed features explain AlphaMissense's own
 #    scores significantly better than ESM1b's — the structural pair by 0.094 [0.063, 0.125] in
 #    R². AlphaMissense conditions on predicted structure; ESM1b does not. Whether this reflects
 #    the predictor's architecture or a genuine sequence-only blind spot cannot be separated
@@ -551,13 +611,15 @@ ecd1.report()
 #    measuring pathogenicity in disguise; and `MTR_score` carries no detectable population
 #    signal from either tool.
 # 3. **Small minority class** — 64 variants at 52 positions. Directions are reliable; magnitudes
-#    are not. `DDmut_score`'s interval spans −1.73 to −0.14.
+#    are not. `DDmut_score`'s interval spans −1.73 to −0.14. The sensitivity analyses in
+#    §6.7–6.8 show the same pattern: every confirmed sign survives, while the magnitude of
+#    `DDmut_score` moves substantially.
 # 4. **No experimental ground truth** for ABCA4; the tools' disagreements cannot be adjudicated.
 # 5. **Benign labels are ~97% gnomAD-derived**, so frequency-based rather than independently
 #    curated. This does not affect the primary analysis, whose outcome does not use clinical
 #    labels, but it prevents any verdict on which predictor is better.
 # 6. **A single protein.** ABCA4 is unusually long and highly structured; generalisation is
-#    untested. The ECD1 result in §6.6 is a fact about ABCA4, not a claim about the predictors
+#    untested. The ECD1 result in §6.9 is a fact about ABCA4, not a claim about the predictors
 #    in general.
 # 7. **Feature provenance unconfirmed** — the tools that generated the biophysical columns are
 #    inferred from column names and are therefore not cited as sources.

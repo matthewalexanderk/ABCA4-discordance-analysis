@@ -42,7 +42,7 @@ def cohort_at(threshold: float) -> tuple[pd.DataFrame, dict]:
         core.ESM_PATHOGENIC = original
 
 
-def main() -> int:
+def report() -> int:
     base, _ = cohort_at(PUBLISHED)
     features = core.select_features(base)["primary"]
     print("Pre-registered sensitivity: ESM1b threshold\n")
@@ -111,6 +111,10 @@ def main() -> int:
     print(f"\n  Declared rule: both must hold, CI excluding zero, at all five thresholds.")
     print(f"  RESULT: {'the confirmed findings survive' if allheld else 'the rule is not met'}")
     return 0
+
+
+def main() -> int:
+    return report()
 
 
 if __name__ == "__main__":

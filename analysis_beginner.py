@@ -3624,12 +3624,12 @@ def forest_plot(summaries: dict[str, pd.DataFrame], fname: str, title: str):
     return path
 
 
-fp1 = forest_plot({"PRIMARY (5 feat, no gnomAD)": primary_boot,
+fp1 = forest_plot({"PRIMARY (5 features, no gnomAD)": primary_boot,
                    "PRIMARY features, with gnomAD": gnomad_boot},
                   "forest_primary_gnomad.png",
                   "Bootstrapped coefficients, 1,000 position-level resamples\n"
                   "green = confirms prediction · red = contradicts · grey = CI spans 0 or no prediction")
-fp2 = forest_plot({"SECONDARY (8 feat, no gnomAD)": secondary_boot},
+fp2 = forest_plot({"SECONDARY (8 features, no gnomAD)": secondary_boot},
                   "forest_secondary.png",
                   "Exploratory 8-feature model")
 
@@ -4079,6 +4079,32 @@ print(_show.round(4).to_string())
 #
 # Both are true. AlphaMissense's frequency training changes **which** variants end up
 # discordant; it does not change **what biophysics distinguishes** the two directions.
+#
+# ### Two more checks — promised in advance, run late
+#
+# The analysis plan promised two further robustness checks before anything was fitted, and
+# for a while neither had actually been run. That is worth admitting plainly, because a plan
+# that promises a check and stays quiet about skipping it is worse than one that never
+# promised it: a reader cannot tell "not needed" from "not done".
+#
+# Both have now been run, with their designs written down and saved *before* the results
+# were seen:
+#
+# * **Moving ESM1b's cutoff.** ESM1b's "pathogenic" line was set on a benchmark covering many
+#   genes, and for ABCA4 specifically it sits in an unusual place. So the whole analysis was
+#   repeated with the line moved to five different positions.
+# * **Swapping one feature.** One of the five features was chosen partly by a close call. So
+#   the runner-up was put in its place and everything refitted.
+#
+# **Both of our confirmed findings survived both checks** — destabilisation and burial still
+# point toward AlphaMissense every time. But the *size* of the stability effect moved around
+# noticeably, which is exactly the warning from Part 2.8: with this much data we can trust
+# the direction of an effect, not its exact size.
+#
+# The numbers, and the full output, are in **sections 6.7 and 6.8 of the publication
+# edition** of this notebook, and in the "Declared but not run" section of
+# `analysis_plan.md`. They are not repeated here on purpose: every number written into a
+# sentence is a number that can quietly go out of date.
 
 # %% [markdown]
 # ## 6.2 What it might mean

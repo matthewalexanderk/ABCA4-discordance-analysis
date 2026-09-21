@@ -5,18 +5,23 @@ This is a verification gate, not a sanity check. It compares a machine-readable 
 of headline results against a locked reference and **exits non-zero on any mismatch**, so a
 divergence stops a pipeline rather than relying on someone noticing.
 
-It guards against three failure modes that are otherwise silent:
+It guards against five failure modes that are otherwise silent:
 
   1. Code drift          - a refactor changes a number without anyone intending it
-  2. Environment drift   - a different library version changes a result
-  3. Notebook divergence - the two editions stop agreeing with each other
+  2. Environment drift   - a different library version or platform changes a result
+  3. Notebook divergence - the three editions stop agreeing with each other
+  4. Parameter drift     - a constant in abca4_core.py no longer matches the value declared
+                           in analysis_plan.md, or is not declared there at all
+  5. Stale prose values  - a number hardcoded in figures/figure_descriptions.json no longer
+                           matches the fingerprint
 
 Usage
 -----
     python test_equivalence.py                 # fast structural check (~1 min)
-    python test_equivalence.py --full          # includes bootstrap + permutation (~20 min)
-    python test_equivalence.py --update        # regenerate the reference (use deliberately)
-    python test_equivalence.py --notebooks     # also compare fingerprints emitted by notebooks
+    python test_equivalence.py --full          # adds bootstrap, permutation, circularity (~3.5 min)
+    python test_equivalence.py --update --full # regenerate the reference (use deliberately);
+                                               # --full, or the full-only fields are dropped
+    python test_equivalence.py --notebooks     # also compare fingerprints emitted by the notebooks
 
 Exit codes
 ----------
