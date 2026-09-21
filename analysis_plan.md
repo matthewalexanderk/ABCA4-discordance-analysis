@@ -1007,10 +1007,56 @@ The confirmed findings survive if **`DDmut_score` remains negative** and **`HH:1
 positive**, each with a bootstrap confidence interval excluding zero, at **all five**
 thresholds. Any other outcome is reported as it falls.
 
+### Result — sensitivity 1, ESM1b threshold
+
+Run with `sensitivity_esm_threshold.py`, on the design committed above. **Both confirmed
+findings survive at all five thresholds.** The declared rule is met.
+
+| Threshold | `DDmut_score` | `HH:1.50` | n | AM-dir positions | EPV | AUC |
+|---|---|---|---|---|---|---|
+| −7.0 | **−0.820** [−1.644, −0.162] | **+0.383** [+0.049, +0.909] | 336 | 50 | 10.0 | 0.833 |
+| **−7.5** *(published)* | **−0.827** [−1.728, −0.141] | **+0.399** [+0.059, +0.932] | 301 | 52 | 10.4 | 0.833 |
+| −8.0 | **−0.775** [−1.449, −0.108] | **+0.495** [+0.071, +1.003] | 277 | 65 | 13.0 | 0.809 |
+| **−8.5** *(ABCA4-specific)* | **−0.537** [−1.184, −0.079] | **+0.326** [+0.037, +0.800] | 257 | 83 | 16.6 | 0.760 |
+| −9.0 | **−0.510** [−1.159, −0.062] | **+0.312** [+0.039, +0.765] | 247 | 100 | 20.0 | 0.765 |
+
+Every interval excludes zero; every sign matches its prediction. Feature selection would not
+have changed at any threshold, so the fixed specification is not concealing a different
+choice.
+
+**The confound did not materialise.** The design warned that three features correlate with
+the ESM1b score, so moving the cutoff would select on the axes being measured. Measured, the
+cohort means shift by at most **0.26 SD** across the whole grid (`Consurf_score`; `DDmut_score`
+only 0.17 SD). The composition is close to stable, so this result is cleanly interpretable
+rather than ambiguous. The caveat remains recorded because it was declared in advance, but it
+did not bite.
+
+**Two things qualify the pass, and both belong in any report of it.**
+
+*The effect attenuates.* `DDmut_score` falls from −0.827 to −0.510, a 38% reduction, with the
+interval widening toward zero. The finding holds at −9.0 but holds more weakly.
+
+*Performance declines.* Cross-validated ROC-AUC drops from 0.833 to about 0.76 while EPV
+**doubles**, from 10.4 to 20.0. AUC is a ranking measure and does not move mechanically with
+class balance, so this is a genuine weakening: the features separate the two directions less
+well at tighter cutoffs. The signal is strongest at the published threshold. No inference is
+drawn from that coincidence.
+
+**`Consurf_score` is threshold-dependent as well as specification-dependent.** Its interval
+excludes zero at −7.0, −8.5 and −9.0, and spans zero at −7.5 and −8.0. It was already the one
+coefficient whose status varied by specification; this is a second axis of instability, and it
+reinforces the existing decision to treat it as exploratory rather than confirmatory.
+
+**Interpretation.** The confirmatory claim — destabilisation and burial predict the
+AlphaMissense direction — is not an artefact of the published cutoff. It survives across a
+range spanning the cross-gene threshold and this protein's own distributional analogue. It is
+strongest at −7.5 and weaker at tighter cutoffs, and should be reported as holding across the
+range rather than as independent of it.
+
 ### Status
 
-Design recorded. Results to follow in this section — or a plain statement that the analysis
-was not completed. This section is not to be deleted.
+Sensitivity 1 complete, above. Sensitivity 2 (`Envision_deltavolume` substituted for
+`Envision_deltaPI`) remains outstanding. This section is not to be deleted.
 
 
 ---
