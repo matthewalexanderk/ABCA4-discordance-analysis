@@ -27,7 +27,9 @@ Exit codes
 from __future__ import annotations
 
 import argparse
+import ast
 import json
+import re
 from datetime import datetime, timezone
 import sys
 import warnings
@@ -57,6 +59,62 @@ FIELD_TOLERANCE = {"bootstrap_mean": 1e-4}
 def tolerance_for(key: str) -> float:
     """Absolute tolerance for a flattened field name, e.g. bootstrap_mean.DDmut_score."""
     return FIELD_TOLERANCE.get(key.split(".", 1)[0], TOLERANCE)
+
+
+PLAN = Path("analysis_plan.md")
+
+
+def check_declared_parameters(core_mod) -> list[str]:
+    """Compare the parameters declared in analysis_plan.md against the code.
+
+    Every other check in this file verifies that numbers agree with each other. None of them
+    verifies that the code matches the sentence describing it — which is how a sensitivity
+    analysis came to run 1,000 resamples against a design that said "unchanged", caught by a
+    human reading two files rather than by anything here.
+
+    So the plan carries a machine-readable block and this compares it, both ways: a declared
+    value that disagrees with the code fails, and a constant the code defines but the plan
+    never declares is reported. The second half matters as much as the first — an
+    undeclared parameter cannot drift from its specification because it has none.
+    """
+    if not PLAN.exists():
+        return []
+    text = PLAN.read_text()
+    m = re.search(r"## Declared parameters.*?```yaml\n(.*?)```", text, re.S)
+    if not m:
+        return [f"PARAM     {PLAN}: no 'Declared parameters' block found"]
+
+    declared: dict[str, object] = {}
+    for line in m.group(1).splitlines():
+        line = line.split("#", 1)[0].strip()
+        if not line or ":" not in line:
+            continue
+        k, v = (x.strip() for x in line.split(":", 1))
+        try:
+            declared[k] = ast.literal_eval(v)
+        except (ValueError, SyntaxError):
+            declared[k] = v
+
+    problems = []
+    for name, want in sorted(declared.items()):
+        if not hasattr(core_mod, name):
+            problems.append(f"PARAM     {name} declared in the plan but absent from abca4_core")
+            continue
+        got = getattr(core_mod, name)
+        if isinstance(want, float) or isinstance(got, float):
+            same = abs(float(got) - float(want)) <= 1e-12
+        else:
+            same = got == want
+        if not same:
+            problems.append(f"PARAM     {name}: plan declares {want!r}, code has {got!r}")
+
+    in_code = {n for n in dir(core_mod)
+               if n.isupper() and not n.startswith("_")
+               and isinstance(getattr(core_mod, n), (int, float, str))}
+    for name in sorted(in_code - set(declared)):
+        problems.append(f"PARAM     {name} = {getattr(core_mod, name)!r} is used by the "
+                        f"analysis but is not declared in {PLAN}")
+    return problems
 
 
 DESCRIPTIONS = Path("figures/figure_descriptions.json")
@@ -257,6 +315,7 @@ def main() -> int:
 
     problems = compare(expected, actual)
     prose = check_prose_values(json.loads(REFERENCE.read_text()))
+    prose += check_declared_parameters(core)
     n_fields = len(flatten(actual))
 
     if problems or prose:
@@ -264,7 +323,7 @@ def main() -> int:
         if problems:
             bits.append(f"{len(problems)} of {n_fields} fields differ from the reference")
         if prose:
-            bits.append(f"{len(prose)} hardcoded prose value(s) are stale")
+            bits.append(f"{len(prose)} declared value(s) disagree with the code")
         print(f"MISMATCH — {'; '.join(bits)}:\n")
         problems = problems + prose
         for p in problems:

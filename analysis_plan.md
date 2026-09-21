@@ -1011,3 +1011,40 @@ thresholds. Any other outcome is reported as it falls.
 
 Design recorded. Results to follow in this section — or a plain statement that the analysis
 was not completed. This section is not to be deleted.
+
+
+---
+
+## Declared parameters
+
+Machine-readable. `test_equivalence.py` parses this block on every run and compares it
+against the constants in `abca4_core.py`. A mismatch fails the gate, and any constant in the
+code that is **not** declared here is reported as undeclared.
+
+This exists because of a specific failure. The threshold-sensitivity design said "bootstrap
+unchanged" — ambiguous between the project's 1,000 for primary results and 500 for
+sensitivity runs — and the first execution took the second reading. Nothing in the
+repository could catch it: the fingerprint gate, the prose-value check, the three-way
+notebook comparison and cross-platform CI all verify that numbers *agree with each other*,
+and none of them verifies that the code matches the sentence describing it. A human noticed.
+
+Two things follow. A parameter stated only in prose cannot be checked, so every parameter
+that governs the analysis is declared here as a value. And a declaration that permits two
+readings is not a declaration, so "unchanged" and "as before" are not admissible entries.
+
+```yaml
+RANDOM_STATE: 42          # fixed seed, every stochastic step
+AM_PATHOGENIC: 0.564      # AlphaMissense pathogenic cutoff, published
+AM_AMBIGUOUS_LOW: 0.34    # lower edge of the AlphaMissense ambiguous band
+ESM_PATHOGENIC: -7.5      # ESM1b pathogenic cutoff, published
+N_OUTER: 5                # outer cross-validation folds
+N_INNER: 3                # inner folds, for choosing C
+N_BOOT: 1000              # bootstrap resamples, primary results
+N_BOOT_ROBUST: 500        # bootstrap resamples, runs fitting many variants
+N_PERM: 200               # permutation null, position-level label shuffles
+PERM_C: 0.03              # C fixed during the permutation null
+CORR_CUTOFF: 0.99         # near-duplicate feature removal
+VIF_CUTOFF: 5.0           # iterative VIF elimination
+PRIMARY_BUDGET: 5         # features in the confirmatory model
+SECONDARY_BUDGET: 8       # features in the exploratory model
+```
