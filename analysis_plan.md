@@ -1079,10 +1079,51 @@ was displaced only by falling at VIF 5.4 against a cutoff of 5.0 — a marginal 
 the four confirmed coefficients are indifferent to which Envision delta occupies the slot,
 that marginal call did not determine the result.
 
+### Result — sensitivity 2, group-5 representative substituted
+
+Run with `sensitivity_envision_substitution.py`, on the design committed above. **Both
+confirmed findings survive.** The declared rule is met — but the substitution is not benign
+and should not be reported as a clean pass.
+
+| Feature | Primary | Substituted | Shift |
+|---|---|---|---|
+| `DDmut_score` | **−0.827** [−1.728, −0.141] | **−0.499** [−1.266, −0.123] | +0.329 |
+| `Consurf_score` | −0.203 [−0.599, +0.037] | −0.153 [−0.530, +0.022] | +0.050 |
+| `MTR_score` | +0.181 [−0.058, +0.567] | +0.172 [+0.007, +0.613] | −0.009 |
+| `HH:1.50` | **+0.399** [+0.059, +0.932] | **+0.300** [+0.034, +0.950] | −0.099 |
+| *group-5 slot* | `Envision_deltaPI` **+0.493** [+0.053, +1.098] | `Envision_deltavolume` **−0.013** [−0.215, +0.246] | — |
+| ROC-AUC | 0.833 ± 0.025 | 0.785 ± 0.033 | −0.048 |
+
+**The two Envision columns are not interchangeable.** They correlate at only +0.292, and they
+behave completely differently: `deltaPI` carries signal with an interval excluding zero,
+`deltavolume` is null. The group-5 slot is therefore not measuring "physicochemical change"
+in any way robust to which column occupies it.
+
+**`DDmut_score` attenuates 40%** and discrimination falls by 0.048 AUC. Both confirmed signs
+hold with intervals excluding zero, so the rule is met, but the substituted model is
+materially worse and the headline coefficient much weaker within it.
+
+**The marginal VIF call did matter, and this quantifies how much.** The VIF disclosure above
+records that at a cutoff of 10.0 the group-5 representative becomes `Envision_deltavolume`.
+That model is now characterised: a null feature in the slot, a 40% weaker `DDmut_score`, and
+worse discrimination. The pre-specified 5.0 cutoff did not merely select a different column —
+it selected the one carrying information, by a margin of 5.4 against 5.0.
+
+That was not foreseeable when the cutoff was fixed, which is precisely why it was fixed in
+advance. But the dependency is real, and the honest statement is that the primary
+specification is **better than** the VIF-10 alternative rather than **equivalent to** it.
+
+**A boundary case, flagged so it is not misread.** `MTR_score`'s interval excludes zero under
+the substitution having spanned it in the primary, on a point estimate that moved from +0.181
+to +0.172. That is a confidence interval shifting on noise, not a feature becoming
+significant. `MTR_score` remains inconclusive.
+
 ### Status
 
-Sensitivity 1 complete, above. Sensitivity 2 design recorded; result to follow. This section
-is not to be deleted.
+Both pre-registered sensitivity analyses that had been declared and not run are now complete.
+Sensitivity 1: confirmed findings survive across five ESM1b thresholds, with attenuation.
+Sensitivity 2: confirmed findings survive the group-5 substitution, with attenuation and a
+materially worse model. This section is not to be deleted.
 
 
 ---

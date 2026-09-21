@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Pre-registered sensitivity 2: does swapping the group-5 representative move the result?
+
+The plan claimed this was reported when it had never been run. Design committed in cbde20a
+before execution.
+
+Group 5 has no valid predicted sign, so this tests nothing about group 5. It is a robustness
+check on the other four features: `Envision_deltavolume` is the FIRST preference for the
+group and was displaced only by falling at VIF 5.4 against a 5.0 cutoff. If the confirmed
+coefficients are indifferent to which Envision delta occupies the slot, that marginal call
+did not determine the result.
+
+    python sensitivity_envision_substitution.py
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+import pandas as pd
+
+import abca4_core as core
+
+SWAP_OUT, SWAP_IN = "Envision_deltaPI", "Envision_deltavolume"
+PREDICTED = {"DDmut_score": -1, "HH:1.50": +1}   # declared before running
+
+
+def main() -> int:
+    cohort = core.build_cohorts(core.load_inputs())["selection"]
+    primary = list(core.select_features(cohort)["primary"])
+    substituted = [SWAP_IN if f == SWAP_OUT else f for f in primary]
+    shared = [f for f in primary if f != SWAP_OUT]
+
+    a = pd.to_numeric(cohort[SWAP_OUT], errors="coerce")
+    b = pd.to_numeric(cohort[SWAP_IN], errors="coerce")
+    print("Pre-registered sensitivity 2: group-5 representative substituted\n")
+    print(f"  out : {SWAP_OUT}")
+    print(f"  in  : {SWAP_IN}")
+    print(f"  correlation between them: {a.corr(b):+.3f}  (near-independent, so a real swap)\n")
+
+    out = {}
+    for label, feats in [("primary", primary), ("substituted", substituted)]:
+        cv = core.nested_cv(cohort, feats)
+        boot = core.bootstrap_coefficients(cohort, feats, n_boot=core.N_BOOT)
+        out[label] = {"cv": cv, "boot": boot}
+        print(f"  {label:<12} ROC-AUC {cv['mean']:.3f} +/- {cv['sd']:.3f}")
+
+    print("\n1. The four shared features — do they move?\n")
+    pb, sb = out["primary"]["boot"], out["substituted"]["boot"]
+    fmt = lambda r: f"{r['mean']:+.3f} [{r['CI_2.5%']:+.3f},{r['CI_97.5%']:+.3f}]"
+    print(f"  {'feature':<20} {'primary':>26} {'substituted':>26} {'shift':>8}")
+    for f in shared:
+        r1, r2 = pb.loc[f], sb.loc[f]
+        print(f"  {f:<20} {fmt(r1):>26} {fmt(r2):>26} {r2['mean'] - r1['mean']:>+8.3f}")
+
+    print("\n2. The group-5 slot itself — descriptive, tests nothing\n")
+    for lab, bt, f in [("primary", pb, SWAP_OUT), ("substituted", sb, SWAP_IN)]:
+        r = bt.loc[f]
+        print(f"  {lab:<12} {f:<22} {r['mean']:+.3f} "
+              f"[{r['CI_2.5%']:+.3f},{r['CI_97.5%']:+.3f}] "
+              f"{'excludes 0' if r['excludes_0'] else 'spans 0'}")
+
+    print("\n3. Verdict against the rule declared before running\n")
+    allheld = True
+    for f, want in PREDICTED.items():
+        r = sb.loc[f]
+        held = (np.sign(r["mean"]) == want) and bool(r["excludes_0"])
+        allheld &= held
+        print(f"  {f:<20} {r['mean']:+.3f} [{r['CI_2.5%']:+.3f},{r['CI_97.5%']:+.3f}]   "
+              f"{'HOLDS' if held else 'FAILS'}")
+    print(f"\n  Declared rule: both confirmed signs hold, intervals excluding zero,")
+    print(f"  under the substitution.")
+    print(f"  RESULT: {'the confirmed findings survive the substitution' if allheld else 'the rule is not met'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
