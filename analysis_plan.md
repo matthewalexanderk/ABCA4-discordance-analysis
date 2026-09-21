@@ -974,8 +974,17 @@ not a sensitivity on this one.
 **Specification held fixed.** The five features are not re-selected per threshold. Same
 reasoning as the gnomAD arm: a coefficient is defined conditional on its companions, so a
 re-specified model estimates a different quantity. Whether selection *would* have changed is
-disclosed, never used as a trigger. Ambiguous band excluded, gnomAD excluded, bootstrap
-unchanged.
+disclosed, never used as a trigger. Ambiguous band excluded, gnomAD excluded.
+
+**Bootstrap: 1,000 resamples**, matching the primary analysis. The first version of this
+paragraph said only "bootstrap unchanged", which was ambiguous — the project uses 1,000 for
+primary results and 500 for sensitivity analyses where many variants are fitted, and either
+reading was available. The first run used 500 by that second convention. It was stopped
+before producing any output and the design amended to say 1,000 explicitly.
+
+Recorded because the point of committing this design ahead of the result was that it could
+be checked against git, and a design vague enough to permit two executions does not achieve
+that. The amendment tightens the specification and was made with no result observed.
 
 ### A confound that limits what this test can show
 
