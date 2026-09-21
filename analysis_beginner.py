@@ -651,6 +651,11 @@
 # So two positions more than 1,021 apart in the chain can *never* be seen together — however
 # close they are in 3D.
 #
+# **That rule only runs one way.** Being *within* 1,021 does not guarantee a pair is ever
+# co-visible — it also depends on where the four windows happen to fall. The `NBD1 ↔ NBD2`
+# row below is exactly that case: the two domain centres are 1,009 apart, inside the limit,
+# and still no single window contains both.
+#
 # Apply that to the binding pocket:
 #
 # | Pocket contact | Distance in sequence | Ever in one window? |
@@ -1154,8 +1159,8 @@ print("  The last column converts back, confirming nothing is lost.")
 #
 # ### Standardisation: putting features on a common scale
 #
-# Our features have wildly different units. `DDmut_score` runs roughly −4 to +2. `HH:1.50` is
-# a count in the hundreds. Raw coefficients would be incomparable.
+# Our features have wildly different units. `DDmut_score` runs roughly −3.5 to +2.3. `HH:1.50` is
+# a count running 0 to 61. Raw coefficients would be incomparable.
 #
 # **Standardising** converts each feature to "how many standard deviations from its average":
 #
@@ -1265,9 +1270,8 @@ print("  The last column converts back, confirming nothing is lost.")
 #
 # ### Our data has it badly
 #
-# We started with **131 candidate features**. Among them were **604 pairs correlated above
-# 0.95**, and several pairs correlated at exactly **1.00** — literally the same information
-# twice.
+# We started with **131 candidate features**. Among them were **546 pairs correlated above
+# 0.95**, and 57 pairs at 0.999 or higher — literally the same information twice.
 #
 # ### VIF: measuring it
 #
@@ -1642,8 +1646,8 @@ print("  The last column converts back, confirming nothing is lost.")
 #                  ┌──────────┬────────────┬──────────┬─────────────┐
 #                  │ variant  │ DDmut_score│ HH:1.50  │ Significance│   <- COLUMNS
 #                  ├──────────┼────────────┼──────────┼─────────────┤
-#    each ROW  ->  │ G1961E   │   -0.923   │    18    │ Pathogenic  │
-#    is ONE     -> │ N1868I   │   -1.204   │    31    │ Pathogenic  │
+#    each ROW  ->  │ G1961E   │   -1.111   │    13    │ Pathogenic  │
+#    is ONE     -> │ N1868I   │   +0.078   │     8    │ Pathogenic  │
 #    variant    -> │ I1100T   │   -2.537   │    25    │ Pathogenic  │
 #                  └──────────┴────────────┴──────────┴─────────────┘
 # ```
@@ -2123,7 +2127,7 @@ Carry into section 3:
 #   │ key    │ DDmut... │        │ key    │ esm1b │    │ key    │  am   │
 #   ├────────┼──────────┤        ├────────┼───────┤    ├────────┼───────┤
 #   │ I1100T │  -2.537  │   +    │ I1100T │ -6.05 │  + │ I1100T │ 0.938 │
-#   │ G1961E │  -0.923  │        │ G1961E │-11.22 │    │ G1961E │ 0.853 │
+#   │ G1961E │  -1.111  │        │ G1961E │-11.22 │    │ G1961E │ 0.853 │
 #   └────────┴──────────┘        └────────┴───────┘    └────────┴───────┘
 #                                        │
 #                                        ▼  matched on "key"
@@ -2131,7 +2135,7 @@ Carry into section 3:
 #                   │ key    │ DDmut... │ esm1b │  am   │
 #                   ├────────┼──────────┼───────┼───────┤
 #                   │ I1100T │  -2.537  │ -6.05 │ 0.938 │   <- one row, everything together
-#                   │ G1961E │  -0.923  │-11.22 │ 0.853 │
+#                   │ G1961E │  -1.111  │-11.22 │ 0.853 │
 #                   └────────┴──────────┴───────┴───────┘
 # ```
 #
@@ -3633,7 +3637,7 @@ fp2 = forest_plot({"SECONDARY (8 feat, no gnomAD)": secondary_boot},
 # ### 5.2.3 SHAP
 #
 # For a linear model with near-independent features, SHAP values reduce analytically to
-# `beta_i * (x_i - E[x_i])`. Our features have VIF 1.02–1.28, i.e. close to independent, so SHAP
+# `beta_i * (x_i - E[x_i])`. Our features have VIF 1.05–1.12, i.e. close to independent, so SHAP
 # importance is expected to be a rescaling of |beta| and to add no information the coefficients do
 # not already carry. The check below verifies that equivalence rather than presenting SHAP as
 # independent evidence.
@@ -3677,7 +3681,7 @@ print(f"\n  max |SHAP - analytic|            : {max_diff:.2e}  ({rel_diff:.1%} o
 print(f"  SHAP ranking == analytic ranking : {same_rank}")
 print(f"  SHAP ranking == |beta| ranking   : {same_rank_beta}")
 print("\n  Residual deviation is expected: LinearExplainer's interventional perturbation accounts")
-print("  for the residual feature correlation (VIF 1.02-1.28), which the independent-feature")
+print("  for the residual feature correlation (VIF 1.05-1.12), which the independent-feature")
 print("  analytic form ignores.")
 
 # Bootstrap means are a different estimand; shown separately rather than ranked against SHAP.
@@ -3696,7 +3700,7 @@ Ablation, forest plots and SHAP are secondary. None of them alters the section 7
   SHAP      : max deviation from the analytic linear form {max_diff:.1e};
               ranking identical to |beta| = {same_rank}. SHAP is confirmatory here, not
               independent evidence, exactly as anticipated for a linear model with
-              near-independent features (VIF 1.02-1.28).
+              near-independent features (VIF 1.05-1.12).
 """)
 
 # %% [markdown]

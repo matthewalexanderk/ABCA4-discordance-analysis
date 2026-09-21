@@ -117,6 +117,7 @@ ABCA4_mutations_annotated_with_features.csv   <- 3,915 variants x 137 biophysica
 ESM1b-P78363.csv                              <- 45,460 ESM1b scores
 AlphaMissense-Search-P78363.tsv               <- 43,168 AlphaMissense scores
 
+export_for_llms.py                       <- builds md / docx / pdf copies of the notebooks
 fetch_external.py                        <- caches + checksums UniProt and AlphaFold data
 exploratory_ecd1.py                      <- reproduces the post-hoc ECD1 findings
 external/                                <- cached external reference data + provenance.json
@@ -124,6 +125,30 @@ external/                                <- cached external reference data + pro
 figures/                                 <- generated plots
 scripts/                                 <- exploratory scripts predating analysis.py
 ```
+
+### Readable copies of the notebooks
+
+`exports/` is **not tracked**, because everything in it is derived: the prose comes from the
+`.py` sources and the numbers from the executed `.ipynb`, both of which are in the
+repository. Committing a third copy would mean three representations that can disagree with
+each other, and nothing checking them. Rebuild it in about four minutes:
+
+```bash
+python export_for_llms.py
+```
+
+That writes markdown, Word and PDF versions of all three notebooks, plus this README, the
+analysis plan and the research notes — eighteen files. Figure images are replaced by text
+descriptions carrying the real confidence intervals, since neither markdown nor PDF upload
+carries a PNG usefully.
+
+| Format | For |
+|---|---|
+| `.md` | NotebookLM — upload as separate sources so citations identify the document |
+| `.docx` / `.pdf` | Elsevier LeapSpace, or reading away from a machine |
+
+**Nothing verifies that `exports/` matches the notebooks.** Regenerate after any change to a
+notebook, or you will be reading an older analysis that looks current.
 
 ### External reference data
 
