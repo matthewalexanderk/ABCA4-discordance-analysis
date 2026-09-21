@@ -503,6 +503,41 @@ print("""
 """)
 
 # %% [markdown]
+# ### 6.6 Exploratory: the spatial distribution of discordance
+#
+# Post hoc. Run after the confirmatory analysis was locked, not pre-registered, and
+# deliberately not fitted into the model — adding a term after seeing this is what
+# pre-registration exists to prevent. Reported because it was measured and because it
+# identifies a large effect the specification does not account for.
+#
+# Domain boundaries from UniProt P78363 and per-residue confidence from AlphaFold, both cached
+# in `external/` with URL, access date and SHA-256 recorded in `external/provenance.json`.
+# Computed by `exploratory_ecd1.py` rather than transcribed.
+
+# %%
+import exploratory_ecd1 as ecd1
+ecd1.report()
+
+# %% [markdown]
+# **36 of the 52 AM-direction positions (69%) lie in ECD1** — 49.3% of ECD1 positions against
+# 8.5% elsewhere. The effect is specific to ECD1 rather than to extracellular topology: ECD2
+# is the other large lumenal domain and behaves like the rest of the protein.
+#
+# The five pre-registered features do not account for it, and neither does AlphaFold
+# confidence: ECD1 is modestly less confident than ECD2 and the nucleotide-binding domains,
+# but an ECD1 term added on top of pLDDT retains most of the log-likelihood it gains alone.
+#
+# Two non-exclusive mechanisms are consistent with it. AlphaMissense crops by 3D distance and
+# ESM1b cannot span the sequence separation, which predicts AM-direction enrichment wherever
+# function depends on long-range contacts. Separately, ECD1 is less conserved than the rest of
+# the protein; ESM1b relaxing there is near-tautological given its correlation with ConSurf,
+# but AlphaMissense not relaxing there is not.
+#
+# This inherits the ambiguity of §6.5 and does not resolve it. Whether AlphaMissense is
+# detecting structure a sequence-only model cannot see, or reflecting its own structural
+# inputs, is not separable without experimental ground truth for ABCA4.
+
+# %% [markdown]
 # ## 7. Limitations
 #
 # 1. **The pre-registration is not independently verifiable** (see the summary). This is the most
@@ -522,7 +557,8 @@ print("""
 #    curated. This does not affect the primary analysis, whose outcome does not use clinical
 #    labels, but it prevents any verdict on which predictor is better.
 # 6. **A single protein.** ABCA4 is unusually long and highly structured; generalisation is
-#    untested.
+#    untested. The ECD1 result in §6.6 is a fact about ABCA4, not a claim about the predictors
+#    in general.
 # 7. **Feature provenance unconfirmed** — the tools that generated the biophysical columns are
 #    inferred from column names and are therefore not cited as sources.
 # 8. **No proteome-wide ESM1b baseline.** ESM1b calls 61.3% of possible ABCA4 substitutions

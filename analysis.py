@@ -3369,15 +3369,55 @@ print(_show.round(4).to_string())
 # that variants damaging *for structural reasons* land in the AlphaMissense direction. The
 # model is detecting something real about how the two tools differ.
 #
-# ### A speculative extension, clearly labelled
+# ### An extension that started speculative and has now been tested
 #
 # Part 2.3 established that ESM1b cannot see the binding pocket as a unit — the residues are
 # too far apart in sequence — while AlphaMissense can, because it crops by 3D distance.
 #
-# That predicts AM-direction enrichment wherever function depends on long-range contacts.
-# Our ECD1 numbers are consistent with it (ECD1 has a far higher AM-direction share than any
-# other domain). **But we did not test this directly**, and consistency is not evidence. It is
-# a hypothesis for future work.
+# That predicts AM-direction enrichment wherever function depends on long-range contacts. An
+# earlier version of this notebook noted that the ECD1 numbers looked consistent with it, and
+# said plainly that we had not tested it. **We have now**, and the results are below. They are
+# still exploratory — run after the confirmatory analysis was locked, and deliberately not
+# added to the model — but they are measured rather than eyeballed.
+#
+# Domain boundaries come from UniProt (accession P78363) and the per-residue confidence values
+# from AlphaFold, both cached in `external/` with URLs, access dates and checksums recorded.
+# The computation is `exploratory_ecd1.py`; it runs here rather than being copied in, so the
+# numbers cannot drift away from the code that produced them.
+
+# %%
+import exploratory_ecd1 as ecd1
+ecd1.report()
+
+# %% [markdown]
+# **What that shows, in order.**
+#
+# **1 and 2 — the concentration is real and large.** 36 of the 52 AM-direction positions sit in
+# ECD1: roughly half of ECD1 against under a tenth everywhere else, and a p-value with eleven
+# zeros after the decimal point. This is not a subtle trend.
+#
+# **3 — it is ECD1, not "being extracellular".** ECD2 is the other large lumenal domain, same
+# side of the membrane, same general character. It behaves like the rest of the protein, not
+# like ECD1. So no explanation that appeals only to topology works.
+#
+# **4 — the conservation story, with the tautological half marked.** ECD1 is less conserved
+# than the rest of ABCA4. ESM1b being relaxed there is close to circular, since ESM1b and
+# ConSurf measure overlapping things. The informative part is that **AlphaMissense does not
+# relax there**, even though it tracks conservation just as tightly overall. Something outside
+# the evolutionary signal is holding its scores up.
+#
+# **5 and 6 — it is not an AlphaFold artefact, which was the obvious objection.** If AlphaFold
+# were simply unsure about ECD1, AlphaMissense's behaviour there would mean little. ECD1 *is*
+# modestly less confident — but adding ECD1 on top of pLDDT still gains most of what ECD1
+# gains alone, so confidence accounts for only a small part of it.
+#
+# **Two candidate mechanisms remain, and they are not exclusive.** The long-range-contact
+# argument from Part 2.3, and the conservation asymmetry above. Neither is tested against the
+# other here.
+#
+# **What this does not settle** is the same fork as the circularity diagnostic: whether
+# AlphaMissense is seeing real structure that a sequence-only model misses, or is reflecting
+# its own structural inputs. There is no ABCA4 ground truth to decide it.
 #
 # ### Why the conservation result might run backwards
 #

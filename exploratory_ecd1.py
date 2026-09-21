@@ -66,9 +66,18 @@ def plddt_map() -> dict:
             if l.startswith("ATOM") and l[12:16].strip() == "CA"}
 
 
-def main() -> int:
-    if not (EXTERNAL / "uniprot_P78363.json").exists():
-        print("external/ not populated. Run: python fetch_external.py")
+def available() -> bool:
+    """True when the cached external data is present."""
+    return (EXTERNAL / "uniprot_P78363.json").exists() and any(
+        EXTERNAL.glob("AF-P78363-F1-model_v*.pdb"))
+
+
+def report() -> int:
+    """Print the full exploratory ECD1 report. Callable from a notebook."""
+    if not available():
+        print("external/ is not populated — this section needs the cached UniProt and\n"
+              "AlphaFold data. Run:  python fetch_external.py\n"
+              "Everything else in this notebook runs without it.")
         return 1
 
     R, pl = load_regions(), plddt_map()
@@ -138,6 +147,10 @@ def main() -> int:
     print(f"   ECD1 on top of pLDDT: {ll(fit(wo), wo):.1f} -> {ll(fit(both), both):.1f} "
           f"({ll(fit(both), both) - ll(fit(wo), wo):+.1f})")
     return 0
+
+
+def main() -> int:
+    return report()
 
 
 if __name__ == "__main__":
