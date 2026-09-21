@@ -515,6 +515,52 @@ def circularity_asymmetry(frame: pd.DataFrame, features: list[str],
     return out
 
 
+# --------------------------------------------------------------------------------------
+# Presentation
+# --------------------------------------------------------------------------------------
+def forest_plot(summaries: dict[str, pd.DataFrame], expected_sign: dict, title: str,
+                path=None):
+    """Forest plot of bootstrapped coefficients. Returns (figure, path or None).
+
+    Colour encodes the verdict against the pre-registered prediction: green confirms, red
+    contradicts, grey means the interval spans zero or no prediction was made.
+
+    The caller displays and closes the figure. Returning it rather than closing it here is
+    what lets the notebooks render it inline as well as write it to disk — the previous
+    arrangement saved to a file and closed immediately, so no reader ever saw a plot.
+
+    matplotlib is imported lazily: scripts that only compute should not pay for it.
+    """
+    import matplotlib.pyplot as plt
+
+    fig, axes = plt.subplots(1, len(summaries), figsize=(5.6 * len(summaries), 4.4),
+                             sharex=True)
+    axes = np.atleast_1d(axes)
+    for ax, (label, s_) in zip(axes, summaries.items()):
+        s_ = s_.iloc[::-1]
+        ypos = np.arange(len(s_))
+        colours = []
+        for f, r in s_.iterrows():
+            exp = expected_sign.get(f)
+            if exp is None or not r["excludes_0"]:
+                colours.append("#7a8590")
+            else:
+                colours.append("#2f6b42" if np.sign(r["mean"]) == exp else "#9b3d26")
+        ax.hlines(ypos, s_["CI_2.5%"], s_["CI_97.5%"], color=colours, linewidth=2.4)
+        ax.scatter(s_["mean"], ypos, color=colours, zorder=3, s=42)
+        ax.axvline(0, color="#131a20", linewidth=1, linestyle="--", alpha=0.6)
+        ax.set_yticks(ypos); ax.set_yticklabels(s_.index, fontsize=9)
+        ax.set_title(label, fontsize=10)
+        ax.set_xlabel("standardised coefficient  (positive = AM-direction)", fontsize=9)
+        ax.grid(axis="x", alpha=0.25)
+    fig.suptitle(title, fontsize=11)
+    fig.tight_layout()
+    if path is not None:
+        Path(path).parent.mkdir(exist_ok=True, parents=True)
+        fig.savefig(path, dpi=200, bbox_inches="tight")
+    return fig, path
+
+
 # Fingerprint fields that exist only in a full run. The gate needs these by name: without
 # them it can only compare the intersection of reference and result, which lets a DROPPED
 # output pass unnoticed — the exact failure the gate exists to catch.

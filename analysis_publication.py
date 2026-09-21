@@ -324,6 +324,26 @@ cmp_g["SIGN FLIP"] = np.sign(cmp_g["beta (no gnomAD)"]) != np.sign(cmp_g["beta (
 print("6.1 gnomAD inclusion — identical specification, both arms\n")
 print(cmp_g.to_string())
 print(f"\n  AUC: {cv['mean']:.3f} without gnomAD, {cv_g['mean']:.3f} with.")
+
+# %% [markdown]
+# **Figure 1.** The same comparison as a forest plot. Points are bootstrap means, bars 95%
+# intervals, the dashed line zero. Colour is the verdict against the pre-registered prediction:
+# green confirms, red contradicts, grey means the interval spans zero or no prediction was made.
+
+# %%
+import matplotlib.pyplot as plt
+from IPython.display import display
+
+fig1, path1 = core.forest_plot(
+    {"PRIMARY (5 features, no gnomAD)": boot, "PRIMARY features, with gnomAD": boot_g},
+    {f: v[0] for f, v in EXPECTED.items()},
+    "Bootstrapped coefficients, 1,000 position-level resamples\n"
+    "green = confirms prediction \u00b7 red = contradicts \u00b7 grey = CI spans 0 or no prediction",
+    Path("figures") / "forest_primary_gnomad.png")
+display(fig1)
+plt.close(fig1)
+print(f"  wrote {path1}")
+
 print(f"  Sign flips: {int(cmp_g['SIGN FLIP'].sum())}")
 print("""
   gnomAD inclusion changes WHICH variants become discordant (AlphaMissense calls 18.8% of

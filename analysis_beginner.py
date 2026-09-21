@@ -3600,37 +3600,21 @@ abl_primary = ablation(WITHOUT_GNOMAD, PRIMARY_FEATURES, "PRIMARY (5 features, n
 # ### 5.2.2 Forest plot of bootstrapped coefficients
 
 # %%
-import matplotlib
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from IPython.display import display
+
+# No matplotlib.use("Agg") here. Agg is headless: it renders to a file and nothing else, so
+# under nbconvert the figures were written to figures/ and never captured into the notebook.
+# Every reader of this notebook saw the text saying "forest plot" and no forest plot. The
+# default inline backend both displays and saves.
 
 EXPECTED_SIGN = {f: EXPECTED[f][0] for f in EXPECTED}
 
 
 def forest_plot(summaries: dict[str, pd.DataFrame], fname: str, title: str):
-    fig, axes = plt.subplots(1, len(summaries), figsize=(5.6 * len(summaries), 4.4), sharex=True)
-    axes = np.atleast_1d(axes)
-    for ax, (label, s) in zip(axes, summaries.items()):
-        s = s.iloc[::-1]
-        ypos = np.arange(len(s))
-        colours = []
-        for f, r in s.iterrows():
-            exp = EXPECTED_SIGN.get(f)
-            if exp is None or not r["excludes_0"]:
-                colours.append("#7a8590")
-            else:
-                colours.append("#2f6b42" if np.sign(r["mean"]) == exp else "#9b3d26")
-        ax.hlines(ypos, s["CI_2.5%"], s["CI_97.5%"], color=colours, linewidth=2.4)
-        ax.scatter(s["mean"], ypos, color=colours, zorder=3, s=42)
-        ax.axvline(0, color="#131a20", linewidth=1, linestyle="--", alpha=0.6)
-        ax.set_yticks(ypos); ax.set_yticklabels(s.index, fontsize=9)
-        ax.set_title(label, fontsize=10)
-        ax.set_xlabel("standardised coefficient  (positive = AM-direction)", fontsize=9)
-        ax.grid(axis="x", alpha=0.25)
-    fig.suptitle(title, fontsize=11)
-    fig.tight_layout()
-    path = FIGURES / fname
-    fig.savefig(path, dpi=200, bbox_inches="tight")
+    """Delegates to abca4_core.forest_plot; displays inline and writes the file."""
+    fig, path = core.forest_plot(summaries, EXPECTED_SIGN, title, FIGURES / fname)
+    display(fig)
     plt.close(fig)
     print(f"  wrote {path}")
     return path
