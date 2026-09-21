@@ -865,10 +865,38 @@ overlapping things. The informative half is that **AlphaMissense does not relax 
 despite tracking conservation just as tightly overall (ρ = −0.712). Something outside the
 conservation signal is holding its scores up in that domain.
 
-**Unresolved, and it decides the interpretation.** That "something" is either genuine structure
+**Checked: not an AlphaFold-confidence artefact.** That "something" is either genuine structure
 — ECD1 is disulfide-bonded and tightly packed, and a sequence-only model cannot see it — or it
-is AlphaFold's *model* of ECD1, which is not the same claim. Per-residue pLDDT across ECD1
-would separate them and has not been checked at the time of writing.
+is AlphaFold's *model* of ECD1, which is not the same claim. Per-residue pLDDT separates them.
+
+Taken from AlphaFold DB, `AF-P78363-F1-model_v6.pdb`, full coverage of all 2,273 residues.
+ECD1 is modestly less confident than the rest, but stays inside the "confident" band:
+
+| Region | mean pLDDT | median | % below 70 |
+|---|---|---|---|
+| ECD1 (43–646) | 74.3 | 75.1 | 31.5 |
+| ECD2 (1398–1727) | 79.2 | 80.9 | 17.3 |
+| NBD1 (929–1160) | 82.1 | 83.6 | 3.9 |
+| NBD2 (1938–2170) | 83.4 | 83.9 | 2.6 |
+
+At the cohort positions themselves the gap is 76.1 in ECD1 against 79.5 elsewhere, and pLDDT
+alone barely predicts direction at all (ρ = −0.113, p = 0.051). Nested models settle it:
+
+| Specification | log-likelihood |
+|---|---|
+| 5 features | −154.4 |
+| 5 features + pLDDT | −144.8 |
+| 5 features + ECD1 | −135.8 |
+| 5 features + pLDDT + ECD1 | −129.5 |
+
+**Adding ECD1 on top of pLDDT still gains +15.4 of its original +18.5** — controlling for
+structural confidence removes about 17% of the effect and leaves 83%. pLDDT does carry a
+little signal in the direction the artefact hypothesis predicts (coefficient −0.312, lower
+confidence → more AM-direction), but nowhere near enough to account for ECD1.
+
+The remaining caveat is that pLDDT is a coarse proxy for structural uncertainty and does not
+capture everything AlphaFold might be getting wrong about a glycosylated lumenal domain. But
+it is the standard check, and the finding passes it.
 
 **Deliberately not added to the model.** Fitting an ECD1 term into the confirmatory
 specification after seeing this is exactly what pre-registration exists to prevent. It belongs
