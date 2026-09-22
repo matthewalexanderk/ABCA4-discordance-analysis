@@ -4,7 +4,7 @@
 
 The template is not in the repo (slide 18 carries a team photo); the working copy is
 ~/Downloads/ABCA4_ESMvsAM_Matthew.pptx. The script never overwrites an existing output file.
-Slide 18 (Acknowledgement) is left exactly as in the template.
+Slide 18 (Acknowledgement) keeps the template's text and adds one line (Ms. Diya Choudhary).
 
 Needs python-pptx (installed in the project environment but not in requirements.txt, because
 nothing in the analysis or CI uses it).
@@ -14,14 +14,12 @@ checked on 2026-09-22 against reference_fingerprint.json, the executed publicati
 analysis_plan.md, or a fresh abca4_core computation. If any result changes, re-check the numbers
 here before rebuilding: prose copies of numbers are this project's most frequent source of drift.
 
-WHAT THIS REPRODUCES. The output matches ABCA4_ESMvsAM_Matthew_v5.pptx as generated on
-2026-09-22 at 15:06. v5 was then edited by hand in PowerPoint (saved 15:25), and those edits are
-NOT in this script, so a rebuild would lose them. Fold them in here before rebuilding:
-  - slide 3: "by-product of vision" -> "by-product of the visual cycle"
-  - slide 4: "one-letter change" -> "one-nucleotide change"; Benign definition on its own line;
-    the line "Testing each variant in the lab is slow and costly..." removed
-  - slide 8: subtitle removed
-  - slide 18: "Ms. Diya Choudhary" added after "Dr. Ashar Malik"
+WHAT THIS REPRODUCES. ABCA4_ESMvsAM_Matthew_v5.pptx including the edits made to it by hand in
+PowerPoint (saved 2026-09-22 15:25), which are folded in here and marked "hand edit, v5": bold
+supervisor names (slide 1), raised titles (slides 2, 6, 10), "the visual cycle" (slide 3),
+"one-nucleotide", Benign on its own line and the lab-testing line removed (slide 4), no subtitle
+(slide 8), and Ms. Diya Choudhary added (slide 18). Edit this script, not the deck, so a rebuild
+keeps every change.
 
 QA: validate the output, render it with LibreOffice (soffice --headless --convert-to pdf) and
 look at every slide. slides/qa_render.py is a rough fallback renderer for machines without
@@ -257,7 +255,12 @@ t = placeholder(1, PH.CENTER_TITLE)
 fill(t.text_frame, [P(T("When two AI tools disagree: what decides which one calls an ABCA4 variant harmful?",
                         34, True, DARK), after=0)], MSO_ANCHOR.BOTTOM)
 LAYOUT_BOXES.append((1, "title", 0.34, 0.81, 9.32, 2.24, [P(T("When two AI tools disagree: what decides which one calls an ABCA4 variant harmful?", 34, True))], 0.08, None))
-# subtitle kept exactly as in the template
+# Subtitle text kept from the template; supervisor names bold (hand edit, v5).
+_sub = placeholder(1, PH.SUBTITLE).text_frame.paragraphs[2]
+_run = _sub.runs[0]
+assert _run.text == "Supervisors: Prof. David Ascher, Ms. Diya Choudhary", _run.text
+_run.text = "Supervisors: "
+_names = _sub.add_run(); _names.text = "Prof. David Ascher, Ms. Diya Choudhary"; _names.font.bold = True
 notes(1, """
 Hello, I'm Matthew Kabiotis. This is my BIOX7011 research project, supervised by Prof. David Ascher and Ms. Diya Choudhary.
 
@@ -272,6 +275,9 @@ One thing to hold on to throughout: this project models which tool calls a varia
 st = placeholder(2, PH.SUBTITLE)
 fill(st.text_frame, [P(T("An inherited eye disease, the protein behind it, and the AI tools used to judge its variants",
                          20, False, MID), after=0)])
+_t2 = placeholder(2, PH.CENTER_TITLE)                     # raised (hand edit, v5)
+_t2.left, _t2.top, _t2.width, _t2.height = Emu(311700), Emu(348343), Emu(8520600), Emu(913946)
+st.top = Emu(2175450)
 LAYOUT_BOXES.append((2, "subtitle", 0.34, 3.10, 9.32, 0.87, [P(T("An inherited eye disease, the protein behind it, and the AI tools used to judge its variants", 20))], 0.08, None))
 notes(2, """
 First, some background, in three steps: the disease and the protein behind it; the kinds of genetic change we are dealing with; and the two AI tools that try to predict whether those changes are harmful.
@@ -286,7 +292,7 @@ takeaway(3, "ABCA4 is a large transport protein in the eye. Faults in it cause S
 textbox(3, 0.34, 1.78, 9.32, 1.55, [
     P(T("A protein is a chain of building blocks called amino acids. ABCA4's chain is ", 14),
       T("2,273", 14, True), T(" amino acids long.", 14), bullet=True, after=6),
-    P(T("It works in the light-sensing cells of the retina, moving a vitamin-A by-product of vision across membranes so it doesn't build up into toxic deposits.", 14),
+    P(T("It works in the light-sensing cells of the retina, moving a vitamin-A by-product of the visual cycle across membranes so it doesn't build up into toxic deposits.", 14),
       bullet=True, after=6),
     P(T("Inheriting two faulty copies, one from each parent, causes Stargardt disease: a progressive loss of central vision.", 14),
       bullet=True, after=0),
@@ -331,10 +337,11 @@ The strip along the bottom is a map of the protein, drawn from the UniProt datab
 # ======================================================================================
 takeaway(4, "About a quarter of the ABCA4 variants in our dataset have no clinical verdict yet.")
 textbox(4, 0.34, 1.78, 4.6, 3.2, [
-    P(T("Missense variant: ", 14, True), T("a one-letter change in the DNA that swaps one amino acid for another.", 14), after=10),
-    P(T("Pathogenic", 14, True), T(" = judged to cause disease.  ", 14), T("Benign", 14, True), T(" = judged harmless.", 14), after=10),
-    P(T("VUS", 14, True), T(" (variant of uncertain significance) = not yet known either way.", 14), after=10),
-    P(T("Testing each variant in the lab is slow and costly, so clinicians often lean on computer predictions.", 14), after=0),
+    # hand edits, v5: "one-nucleotide"; Benign on its own line; the lab-testing line removed
+    P(T("Missense variant: ", 14, True), T("a one-nucleotide change in the DNA that swaps one amino acid for another.", 14), after=10),
+    P(T("Pathogenic", 14, True), T(" = judged to cause disease.  ", 14), after=10),
+    P(T("Benign", 14, True), T(" = judged harmless.", 14), after=10),
+    P(T("VUS", 14, True), T(" (variant of uncertain significance) = not yet known either way.", 14), after=0),
 ], name="defs")
 bar_chart(4, 5.1, 1.75, 4.56, 2.95, ["Benign", "Pathogenic", "Uncertain (VUS)"],
           [("Variants", (1789, 804, 812))], [GREY], fmt='#,##0', maxv=2100, gap=55)
@@ -393,7 +400,9 @@ On our 3,405 variants, using only those published cutoffs, ESM1b calls 52.1% har
 # ======================================================================================
 # 6. AIM (divider)
 # ======================================================================================
-textbox(6, 0.34, 3.35, 9.32, 1.1, [
+_t6 = placeholder(6, PH.TITLE)                           # raised (hand edit, v5)
+_t6.left, _t6.top = Emu(312504), Emu(609600)
+textbox(6, 0.34, 2068830 / 914400, 9.32, 1.1, [
     P(T("When AlphaMissense and ESM1b disagree about a variant, can the variant's physical properties predict which tool calls it harmful?",
         18, False, DARK), after=8),
     P(T("We model which tool raises the alarm, not which tool is right.", 14, True, "00707C"), after=0)],
@@ -439,9 +448,7 @@ For someone using these tools on a variant nobody understands yet, that is a rea
 # ======================================================================================
 # 8. Methodology (divider)
 # ======================================================================================
-textbox(8, 0.34, 3.35, 9.32, 0.8, [
-    P(T("Pick the clearest disagreements, write the method down in advance, then test it hard", 18, False, DARK), after=0)],
-    name="sub")
+# no subtitle (hand edit, v5)
 notes(8, """
 The method in three moves: first, narrow the variants down to the clearest disagreements; second, write down — before fitting any model — which properties to use and what we expect them to do; third, test the result in several independent ways.
 """)
@@ -494,7 +501,9 @@ An honest caveat about that: the plan was written before any model was fitted, b
 # ======================================================================================
 # 10. Results (divider)
 # ======================================================================================
-textbox(10, 0.34, 3.35, 9.32, 0.8, [
+_t10 = placeholder(10, PH.TITLE)                         # raised (hand edit, v5)
+_t10.top = Emu(615964)
+textbox(10, 0.34, 2205990 / 914400, 9.32, 0.8, [
     P(T("First each tool on its own, then what drives their disagreements", 18, False, DARK), after=0)], name="sub")
 notes(10, """
 Results come in two parts. First, how each tool performs on its own against the clinical labels we do have. Then the main analysis: what drives their disagreements.
@@ -765,7 +774,18 @@ Next steps:
 Thank you.
 """)
 
-# 18: untouched.
+# 18: template text kept; Ms. Diya Choudhary added in bold on a line break after
+# Dr. Ashar Malik, inside the same paragraph (hand edit, v5).
+_ack = [sh for sh in S[17].shapes if sh.name == "Google Shape;201;p42"][0]
+_para = [pp for pp in _ack.text_frame.paragraphs if "".join(rr.text for rr in pp.runs) == "Dr. Ashar Malik"]
+assert len(_para) == 1
+_pp = _para[0]._p
+_br = etree.SubElement(_pp, qn("a:br")); _brpr = etree.SubElement(_br, qn("a:rPr")); _brpr.set("lang", "en"); _brpr.set("sz", "1400")
+_r = etree.SubElement(_pp, qn("a:r")); _rpr = etree.SubElement(_r, qn("a:rPr")); _rpr.set("lang", "en"); _rpr.set("sz", "1400"); _rpr.set("b", "1")
+etree.SubElement(_r, qn("a:t")).text = "Ms. Diya Choudhary"
+_end = _pp.find(qn("a:endParaRPr"))
+if _end is not None:                                       # endParaRPr must stay last
+    _pp.remove(_end); _pp.append(_end)
 
 prs.save(OUT)
 print("saved", OUT)
