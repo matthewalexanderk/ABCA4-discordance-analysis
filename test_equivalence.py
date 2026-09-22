@@ -73,6 +73,10 @@ def tolerance_for(key: str) -> float:
 
 PLAN = Path("analysis_plan.md")
 
+# Uppercase list constants in abca4_core that are vocabularies or harness bookkeeping rather than
+# analysis parameters, so they are exempt from the must-be-declared rule.
+NOT_PARAMETERS = {"ARPEGGIO_TYPES", "PHARMACOPHORES", "FULL_ONLY_FIELDS"}
+
 
 def check_declared_parameters(core_mod) -> list[str]:
     """Compare the parameters declared in analysis_plan.md against the code.
@@ -111,16 +115,22 @@ def check_declared_parameters(core_mod) -> list[str]:
             problems.append(f"PARAM     {name} declared in the plan but absent from abca4_core")
             continue
         got = getattr(core_mod, name)
-        if isinstance(want, float) or isinstance(got, float):
+        if isinstance(got, (list, tuple)):
+            same = isinstance(want, (list, tuple)) and list(got) == list(want)
+        elif isinstance(want, float) or isinstance(got, float):
             same = abs(float(got) - float(want)) <= 1e-12
         else:
             same = got == want
         if not same:
             problems.append(f"PARAM     {name}: plan declares {want!r}, code has {got!r}")
 
+    # Lists count as parameters too: EXCLUDED_SOURCES and the C grids shape every result, and
+    # checking scalars only let them change without the plan noticing. The exemptions are not
+    # analysis settings: two are feature-name vocabularies (their effect is already locked by
+    # features_primary in the fingerprint) and one is this gate's own bookkeeping.
     in_code = {n for n in dir(core_mod)
-               if n.isupper() and not n.startswith("_")
-               and isinstance(getattr(core_mod, n), (int, float, str))}
+               if n.isupper() and not n.startswith("_") and n not in NOT_PARAMETERS
+               and isinstance(getattr(core_mod, n), (int, float, str, list, tuple))}
     for name in sorted(in_code - set(declared)):
         problems.append(f"PARAM     {name} = {getattr(core_mod, name)!r} is used by the "
                         f"analysis but is not declared in {PLAN}")

@@ -28,6 +28,13 @@ PREDICTED = {"DDmut_score": -1, "HH:1.50": +1}   # declared before running
 def report() -> int:
     cohort = core.build_cohorts(core.load_inputs())["selection"]
     primary = list(core.select_features(cohort)["primary"])
+    # If selection ever picks a different group-5 representative, the swap below would replace
+    # nothing, fit the same model twice, and report that the findings "survive" a test that
+    # never ran.
+    assert SWAP_OUT in primary, \
+        f"{SWAP_OUT} is not a selected primary feature {primary}: the substitution would be a no-op"
+    assert SWAP_IN not in primary, \
+        f"{SWAP_IN} is already a primary feature {primary}: the substitution would duplicate it"
     substituted = [SWAP_IN if f == SWAP_OUT else f for f in primary]
     shared = [f for f in primary if f != SWAP_OUT]
 
