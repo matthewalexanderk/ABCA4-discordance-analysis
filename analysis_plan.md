@@ -777,6 +777,52 @@ Measured in the primary cohort: **3 of 262 positions (1.1%) are mixed, affecting
 above the null mean. Respecifying the null to preserve within-position label composition would
 change the p-value by far less than the resolution floor. Recorded as a known simplification.
 
+#### Addendum 2026-09-22 — direct test, design committed before running
+
+The entry above records this as a known simplification and argues from the 2% of rows affected
+rather than from a re-run. This addendum sets out a direct test instead. It adds to that entry;
+it does not replace it.
+
+**Issue, restated.** `permutation_null()` gives each position one label
+(`groupby("position")["direction"].first()`). Three positions in the primary cohort (708, 1064,
+1675) each carry one variant of each direction, so every shuffled dataset has uniform labels
+within a position where the observed data does not. Relabelling with the unshuffled first-labels
+gives 65 AM-direction rows, not the observed 64, so observed and null are not exactly exchangeable.
+
+**Options considered.**
+
+- **A. Keep as recorded.** No cost; exchangeability stays approximate.
+- **B. Shuffle whole label vectors within position-size strata.** Each position's complete vector
+  of variant labels is moved, intact, to another position holding the same number of variants
+  (primary cohort: 234 positions × 1 variant, 22 × 2, 2 × 3, 3 × 4, 1 × 5). This preserves the
+  exact 64 / 237 split, the mixed compositions and the grouping, and leaves the observed statistic
+  unchanged. **It changes the null in two ways, not one:** besides keeping mixed positions mixed,
+  it restricts shuffles to positions of the same size, whereas the current null lets a label move
+  between positions of any size. The size restriction is what guarantees the class totals are
+  preserved exactly. Its cost is that the single five-variant position can never move, so its 5
+  rows (of 301) keep their observed labels in every shuffle.
+- **C. Drop the three mixed positions** from observed and null alike. Exact exchangeability, but a
+  different cohort (298 rows) and so a different observed AUC. Not adopted.
+
+**Adopted: B, as a sensitivity analysis.** It is implemented in
+`sensitivity_permutation_strata.py` (exposing `report()`), and does not replace the primary
+permutation null or its fingerprint fields. Settings are unchanged from the primary null:
+`RANDOM_STATE = 42`, `N_PERM = 200`, `PERM_C = 0.03`, the same outer `StratifiedGroupKFold`
+split and the same pipeline. Within a moved vector, labels are assigned to the receiving
+position's variants in random order. As a check that the implementation is equivalent, the
+script's observed AUC must reproduce the fingerprint's `permutation_observed` (0.839145) within
+1e-6.
+
+**Decision rule, fixed before running.**
+
+- If the stratified null gives **p < 0.05** and a **null mean within 0.50 ± 0.02**, the recorded
+  simplification is confirmed. The primary permutation result stands, and this analysis is
+  reported alongside it.
+- If **p ≥ 0.05**, or the null mean falls **outside 0.48–0.52**, the primary permutation null is
+  respecified to option B. That means updating the fingerprint and reference and re-running all
+  three notebooks, with the superseded values kept beside the new ones.
+- Either way, both results are reported.
+
 ### Counting AM-direction positions: 52, not 51
 
 Worth stating because it is easy to get wrong. The primary cohort has **52** positions
