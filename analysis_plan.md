@@ -856,6 +856,13 @@ constrains the shuffles, measured by replaying the run's 200 shuffles:
 - The size-3 stratum (positions 1512 and 2070) is 0 of 3 AM-direction at both positions, so
   shuffling it changes nothing.
 
+The size–direction association can affect the null because the features partly track position
+size: with the same five features, pipeline and position-grouped cross-validation, they separate
+rows at multi-variant positions from rows at single-variant positions with ROC-AUC 0.654 ± 0.148
+across folds in nested CV (folds 0.746, 0.474, 0.582, 0.854, 0.615) and 0.658 with C fixed at 0.03
+as in the permutation fits — moderately above chance, but estimated from only 28 multi-variant
+positions, so this is consistent with the elevated null mean rather than a full account of it.
+
 **Why the deviation is not self-serving:**
 
 - The p-value is at the resolution floor (< 0.005) under both nulls.

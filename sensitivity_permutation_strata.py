@@ -109,6 +109,8 @@ def report() -> int:
     print("Verdict against the rule declared before running\n")
     print(f"  p < {P_THRESHOLD}: {p < P_THRESHOLD}    null mean within {lo}-{hi}: {lo <= null.mean() <= hi}")
     print(f"  RESULT: {'recorded simplification confirmed; primary null stands' if confirmed else 'rule not met; respecify the primary null to option B'}")
+    print("  Deviation recorded in analysis_plan.md (Result 2026-09-22): primary null retained — "
+          "see there for reasons.")
     return 0
 
 
