@@ -823,6 +823,52 @@ script's observed AUC must reproduce the fingerprint's `permutation_observed` (0
   three notebooks, with the superseded values kept beside the new ones.
 - Either way, both results are reported.
 
+#### Result 2026-09-22 — the rule as committed calls for respecification; we deviate from it
+
+`sensitivity_permutation_strata.py`, run once after the design above was committed (5ef70d9):
+
+| | Primary null | Stratified null (option B) |
+|---|---|---|
+| Observed ROC-AUC | 0.839 | 0.839 (reproduces `permutation_observed` within 1e-6, as required) |
+| Null mean ± SD | 0.498 ± 0.075 | **0.538 ± 0.067** |
+| Null maximum | 0.676 | 0.684 |
+| Nulls ≥ observed | 0 of 200 | 0 of 200 |
+| p-value | < 0.005 (floor) | < 0.005 (floor) |
+
+**Against the rule as committed:** p < 0.05 holds, but the null mean (0.538) falls outside
+0.48–0.52. The rule therefore calls for the primary null to be respecified to option B.
+**We are deviating from that rule and keeping the primary null.** The reasons follow.
+
+**Option B is a conditional null, and its expected mean is not 0.5.** Restricting shuffles to
+positions of the same size keeps the real association between position size and direction in
+every shuffle. In the primary cohort, 20 of 67 rows at multi-variant positions are AM-direction
+(29.9%), against 44 of 234 at single-variant positions (18.8%). The design stated that B changes
+the null in two ways: mixed positions stay mixed, and shuffles are restricted to same-size
+positions. The 0.48–0.52 band was written for a null that ignores position size, so it tests the
+first change but not the second. It was the wrong test for B. How much the size restriction
+constrains the shuffles, measured by replaying the run's 200 shuffles:
+
+- Position 96, the only five-variant position (5 of 5 AM-direction), is fixed: it keeps its
+  labels in 200 of 200 shuffles.
+- The size-4 stratum (positions 205 and 230, each 4 of 4 AM-direction; position 1055, 0 of 4) does
+  permute, but only among three positions. Positions 205 and 230 both keep their all-AM labels in
+  63 of 200 shuffles (expected 1 in 3). In the rest, one of them swaps with 1055.
+- The size-3 stratum (positions 1512 and 2070) is 0 of 3 AM-direction at both positions, so
+  shuffling it changes nothing.
+
+**Why the deviation is not self-serving:**
+
+- The p-value is at the resolution floor (< 0.005) under both nulls.
+- The observed AUC beats all 200 shuffles of the conditional null too, which keeps part of the
+  real signal in every shuffle.
+- Keeping the primary null changes no conclusion. Adopting B would change `permutation_null_mean`
+  but not the permutation verdict.
+
+The primary permutation null, its fingerprint fields and the reference are unchanged, and both
+results are reported. A corrected null that handles position size differently (for example,
+merging the strata of three or more, with position 96 treated explicitly) is a possible
+follow-up. It is not planned work, and it would need its own design committed before running.
+
 ### Counting AM-direction positions: 52, not 51
 
 Worth stating because it is easy to get wrong. The primary cohort has **52** positions
