@@ -636,6 +636,9 @@ ecd1.report()
 # notebook and the teaching edition produce identical headline numbers.
 
 # %%
+# The point-estimate fit is not reported elsewhere in this edition, but its C and coefficients
+# are fingerprint fields; omitting them left them unchecked by --notebooks.
+_, final_C, final_coefs = core.fit_final(sel_cohort, sel["primary"])
 fingerprint = {
     "counts": dict(c),
     "features_primary": list(sel["primary"]),
@@ -644,6 +647,8 @@ fingerprint = {
     "n_after_vif": sel["after_vif"],
     "primary_auc_mean": round(cv["mean"], 6),
     "primary_auc_sd": round(cv["sd"], 6),
+    "final_C": final_C,
+    "final_coefficients": {k: round(float(v), 6) for k, v in final_coefs.items()},
     "bootstrap_mean": {k: round(float(v), 6) for k, v in boot["mean"].items()},
     "bootstrap_excludes_0": {k: bool(v) for k, v in boot["excludes_0"].items()},
     "permutation_observed": round(perm["observed"], 6),

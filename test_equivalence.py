@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import math
 import re
 from datetime import datetime, timezone
 import sys
@@ -41,6 +42,10 @@ import warnings
 from pathlib import Path
 
 warnings.filterwarnings("ignore")
+# Except the one that matters. bootstrap_coefficients warns when it discards resamples; the
+# reference was recorded with all 1,000 succeeding, so any discard means the intervals rest on
+# something different and the run must fail rather than scroll past a suppressed warning.
+warnings.filterwarnings("error", message=r"bootstrap: .* discarded", category=RuntimeWarning)
 
 REFERENCE = Path("reference_fingerprint.json")
 
@@ -235,7 +240,11 @@ def compare(expected: dict, actual: dict) -> list[str]:
             problems.append(f"NEW       {key}: result has {act[key]!r}, not in reference")
             continue
         e, a = exp[key], act[key]
-        if isinstance(e, float) and isinstance(a, (int, float)):
+        # NaN first: abs(e - nan) > tol is False, so without this a field that collapsed to NaN
+        # would be reported as matching.
+        if any(isinstance(x, float) and math.isnan(x) for x in (e, a)):
+            problems.append(f"NAN       {key}: expected {e!r}, got {a!r}")
+        elif isinstance(e, float) and isinstance(a, (int, float)):
             tol = tolerance_for(key)
             if abs(e - a) > tol:
                 problems.append(f"DIFFERS   {key}: expected {e!r}, got {a!r}  "
@@ -245,11 +254,12 @@ def compare(expected: dict, actual: dict) -> list[str]:
     return problems
 
 
-def notebook_fingerprints() -> dict[str, dict]:
+def notebook_fingerprints() -> dict[str, dict | None]:
     """Extract fingerprints emitted by executed notebooks.
 
     A notebook participates by printing a line `FINGERPRINT_JSON:` followed by the JSON.
-    Notebooks that do not emit one are reported as skipped rather than failing.
+    A notebook that emits none, or malformed JSON, maps to None and fails the check: silently
+    skipping it would let an edition drop out of the three-way comparison unnoticed.
     """
     found = {}
     for nb_path in sorted(Path(".").glob("*.ipynb")):
@@ -257,7 +267,9 @@ def notebook_fingerprints() -> dict[str, dict]:
             nb = json.loads(nb_path.read_text())
         except Exception as exc:
             print(f"  ! could not read {nb_path.name}: {exc}")
+            found[nb_path.name] = None
             continue
+        found.setdefault(nb_path.name, None)    # None = no fingerprint emitted
         for cell in nb.get("cells", []):
             for out in cell.get("outputs", []):
                 text = "".join(out.get("text", []))
@@ -267,6 +279,7 @@ def notebook_fingerprints() -> dict[str, dict]:
                         found[nb_path.name] = json.loads(blob)
                     except json.JSONDecodeError as exc:
                         print(f"  ! {nb_path.name} emitted malformed JSON: {exc}")
+                        found[nb_path.name] = None
     return found
 
 
@@ -343,7 +356,7 @@ def main() -> int:
         print("\nChecking notebook-emitted fingerprints...")
         fps = notebook_fingerprints()
         if not fps:
-            print("  (no notebook emitted a FINGERPRINT_JSON block — skipped)")
+            print("  (no .ipynb files found — skipped)")
         else:
             # Compare against the REFERENCE, not against `actual`. `actual` omits the
             # full-only fields on a fast run, so intersecting with it silently excused a
@@ -352,22 +365,21 @@ def main() -> int:
             ref_all = flatten(json.loads(REFERENCE.read_text()))
             failed = False
             for name, fp in fps.items():
-                emitted = flatten(fp)
-                unknown = sorted(set(emitted) - set(ref_all))
-                shared = set(emitted) & set(ref_all)
-                a = {k: ref_all[k] for k in shared}
-                b = {k: emitted[k] for k in shared}
-                probs = compare(a, b)
-                probs += [f"NEW       {k}: notebook emits {emitted[k]!r}, not in the reference"
-                          for k in unknown]
+                if fp is None:
+                    failed = True
+                    print(f"  MISMATCH  {name} — no readable FINGERPRINT_JSON block")
+                    continue
+                # compare() reports reference fields the notebook omits as MISSING. The
+                # previous intersection let a notebook that stopped emitting a field pass.
+                probs = compare(ref_all, flatten(fp))
                 if probs:
                     failed = True
                     print(f"  MISMATCH  {name} — {len(probs)} field(s) differ:")
                     for p in probs[:10]:
                         print(f"      {p}")
                 else:
-                    print(f"  OK        {name} ({len(shared)} of {len(ref_all)} "
-                          f"reference fields emitted and matching)")
+                    print(f"  OK        {name} (all {len(ref_all)} reference fields "
+                          f"emitted and matching)")
             if failed:
                 print("\nTwo notebook editions disagree. They must produce identical numbers.")
                 return 1

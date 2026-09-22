@@ -382,7 +382,10 @@ def bootstrap_coefficients(frame: pd.DataFrame, features: list[str],
                                   scoring="roc_auc", cv=inner, refit=True)
             search.fit(Xb, yb, groups=gb)
             rows.append(search.best_estimator_.named_steps["clf"].coef_[0])
-        except Exception:
+        except ValueError:
+            # The one expected failure: a resample too unbalanced for the inner stratified
+            # folds. Catching Exception here once meant a genuine bug would have thinned the
+            # bootstrap silently instead of stopping it.
             continue
 
     boot = pd.DataFrame(rows, columns=features)
