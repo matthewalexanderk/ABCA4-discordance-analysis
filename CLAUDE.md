@@ -50,6 +50,7 @@ python sensitivity_envision_substitution.py  # pre-registered sensitivity 2, ~5 
 python exploratory_ecd1.py                   # post-hoc ECD1 findings; needs external/ populated
 python fetch_external.py [--verify]          # cache + checksum UniProt and AlphaFold data into external/
 python export_for_llms.py                    # exports/ as md, docx, pdf (needs pandoc; PDF via headless Chrome)
+python slides/build_deck.py TEMPLATE OUT     # presentation deck; numbers are transcribed, see its header
 ```
 
 ## Architecture
