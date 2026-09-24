@@ -350,7 +350,7 @@ ch4 = S[3].shapes[-1].chart
 for i, col in enumerate([GREY, DARK, AMBER]):
     pt = ch4.plots[0].series[0].points[i]
     pt.format.fill.solid(); pt.format.fill.fore_color.rgb = rgb(col)
-textbox(4, 5.1, 4.72, 4.56, 0.3, [P(T("Of 3,456 curated variants, the 812 VUS are set aside: 2,644 are analysed", 10, False, MID), after=0, align=PP_ALIGN.CENTER)],
+textbox(4, 5.1, 4.72, 4.56, 0.3, [P(T("3,456 curated variants; 812 VUS set aside; 2,644 analysed", 10, False, MID), after=0, align=PP_ALIGN.CENTER)],
         name="caption")
 notes(4, """
 A missense variant is a one-letter change in the DNA that swaps one amino acid for another in the protein chain.
