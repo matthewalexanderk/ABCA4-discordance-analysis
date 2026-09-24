@@ -47,6 +47,8 @@ Standalone analyses (each exposes `report()` and also runs as a script):
 ```bash
 python sensitivity_esm_threshold.py          # pre-registered sensitivity 1, ~15 min
 python sensitivity_envision_substitution.py  # pre-registered sensitivity 2, ~5 min
+python sensitivity_small_sample.py           # pre-registered sensitivities 3 and 4 (restricted C, Firth), ~4 min
+python sensitivity_permutation_strata.py     # stratified permutation null, beside the primary null, ~15 s
 python exploratory_ecd1.py                   # post-hoc ECD1 findings; needs external/ populated
 python fetch_external.py [--verify]          # cache + checksum UniProt and AlphaFold data into external/
 python export_for_llms.py                    # exports/ as md, docx, pdf (needs pandoc; PDF via headless Chrome)
@@ -62,14 +64,18 @@ editions keep thin wrapper functions that delegate to the core so their call sit
 **The `.py` files are the source of truth** (jupytext percent format); the `.ipynb` files are
 generated, so anything edited directly in a notebook is lost on regeneration.
 
-All three editions run the exploratory ECD1 analysis live (`exploratory_ecd1.report()`). The two
-pre-registered sensitivity analyses run live only in the publication edition (§6.7–6.8); the
+All three editions run the exploratory ECD1 analysis live (`exploratory_ecd1.report()`). The four
+pre-registered sensitivity analyses run live only in the publication edition (§6.7–6.9); the
 teaching editions describe them and point there rather than repeating their numbers.
 
 Pipeline: `load_inputs` → `build_cohorts` merges the three tracked data files on the variant key,
-drops variants missing either score, and excludes COSMIC and Cornelis rows → a dict of cohorts
-(`merged`, `labelled`, `discordant`, `with_gnomad`, `selection`). `selection` is the primary
-cohort: discordant variants, AlphaMissense ambiguous band (0.34–0.564) excluded, gnomAD excluded.
+drops variants missing either score, excludes COSMIC rows, then removes VUS → a dict of cohorts
+(`merged`, `labelled`, `discordant`, `with_gnomad`, `selection`), every one of them VUS-free.
+`selection` is the primary cohort: discordant variants, AlphaMissense ambiguous band (0.34–0.564)
+excluded, gnomAD excluded. Since the supervisor's redefinition of 2026-09-24 (Cornelis included,
+VUS excluded everywhere) it holds 131 variants with 28 AM-direction positions, so the five-feature
+budget runs at EPV 5.6 by decision; `sensitivity_small_sample.py` (restricted C grid, Firth fit)
+is the pre-registered check on that. `analysis_plan.md`, "Cohort redefinition", has the record.
 `select_features` is **outcome-blind** — drop |r| ≥ 0.99, iteratively drop VIF > 5, take one
 representative per mechanism group from a fixed `PREFERENCE` order, cut to a budget of 5 — then
 nested CV, bootstrap, permutation null and the circularity diagnostic.
@@ -101,8 +107,13 @@ every deterministic field and every confidence-interval verdict, but bootstrap m
 - **The dataset is fixed**, curated by the supervisor. Do not add, remove, reweight or re-derive
   variants, or substitute another data source.
 - **Thresholds are published cutoffs, not tuning parameters**: AlphaMissense ≥ 0.564, ESM1b ≤ −7.5.
-- **`EXCLUDED_SOURCES` matches literal `Source` strings.** The dataset says `"Cornelis et al., 2022"`;
-  the paper is 2023. Do not harmonise them — it silently stops the filter removing 506 rows.
+- **The exclusion lists match literal strings.** `EXCLUDED_SOURCES = ["COSMIC"]` and
+  `EXCLUDED_SIGNIFICANCE = ["VUS"]` compare exactly against the `Source` and `Significance`
+  columns, so a respelt value silently stops a filter. Cornelis et al. is `"Cornelis et al., 2022"`
+  in the data (the paper is 2023); it was excluded until 2026-09-24 and is now included.
+- **Verdicts are computed, never typed.** `PREDICTED_SIGN` holds the sign-corrected predictions and
+  is declared in the plan; `core.verdicts()` turns a bootstrap summary into CONFIRMED / not
+  confirmed / CONTRADICTED. Hard-coded verdicts went stale when the cohort changed.
 - **`LogisticRegression` uses `l1_ratio=0`.** `penalty="l2"` was removed in scikit-learn 1.10.
 - **Superseded records are kept on purpose.** The pre-registered feature table with its TBDs, and a
   wrong sign table in `literature/research_notes.md` marked SUPERSEDED, are preserved with corrections

@@ -696,24 +696,32 @@
 # >
 # > | Version | β | 95% CI |
 # > |---|---|---|
-# > | **Signed (pre-registered, primary)** | **+0.48** | [0.05, 1.07] |
-# > | Absolute (post-hoc) | +0.25 | [0.02, 0.71] |
+# > | **Signed (pre-registered, primary)** | **+0.19** | [−0.15, 0.82] |
+# > | Absolute (post-hoc) | +0.02 | [−0.37, 0.35] |
 # >
-# > **Both matter, but direction carries roughly twice the signal** — and the two correlate
-# > only 0.226, so they are genuinely different measurements rather than versions of one.
+# > **On the current cohort neither version is distinguishable from zero.** They correlate only
+# > −0.06, but that says nothing by itself: a value and its size are nearly uncorrelated by
+# > algebra whenever the value is roughly symmetric around zero. (On the larger cohort used
+# > before the dataset was redefined, both versions were significant and direction carried about
+# > twice the signal.)
 # >
-# > Note that switching would have **weakened** the result. Keeping the pre-registered version
-# > costs us effect size, which is what makes the choice credible rather than convenient.
 # > Section 5.2.4 runs the comparison.
 #
 # ---
 #
-# ### Hydrogen bonding: `d_Hbond`
+# ### Hydrophobic contacts: `d_Hydrophobic`
 #
-# **Measures:** the change in the number of hydrogen bonds this position makes.
+# **Measures:** the change in the number of hydrophobic contacts this position makes — the
+# oily side chains that pack together in the protein's core, away from water.
 #
-# **Analogy:** hydrogen bonds are weak individually but numerous — the Velcro holding the fold
-# together. Losing several weakens the structure.
+# **Analogy:** hydrophobic contacts are like the tight packing in a well-stacked suitcase. Swap
+# one bulky item for a smaller or differently shaped one and the packing around it loosens.
+#
+# **Why this one, and not hydrogen bonds.** The slot belongs to "interaction disruption", and the
+# pre-set list tries hydrogen bonds (`d_Hbond`) first. On the current cohort `d_Hbond` narrowly
+# failed the redundancy filter (the variance inflation check, 5.09 against a limit of 5.0), so the
+# next feature on the list took its place. The list was fixed before any model was fitted; the
+# swap is recorded in `analysis_plan.md` (addendum of 2026-09-24).
 #
 # ---
 #
@@ -862,16 +870,16 @@ print("  The last column converts back, confirming nothing is lost.")
 # Our two groups are very unequal:
 #
 # ```
-#   ESM-direction:  237 variants
-#   AM-direction:    64 variants      <-- the minority
+#   ESM-direction:   91 variants
+#   AM-direction:    40 variants      <-- the minority
 # ```
 #
-# Roughly **3.7 to 1**.
+# Roughly **2.3 to 1**.
 #
 # ### Why that is a problem
 #
 # A model is trained to get as many predictions right as possible. With this split, there is a
-# lazy strategy available: **always guess ESM-direction**. That scores 237/301 ≈ 79% correct,
+# lazy strategy available: **always guess ESM-direction**. That scores 91/131 ≈ 69% correct,
 # without learning anything at all.
 #
 # **Analogy.** Train a model to spot a rare disease affecting 1 person in 1,000. "Nobody has
@@ -880,7 +888,7 @@ print("  The last column converts back, confirming nothing is lost.")
 # ### The fix: `class_weight="balanced"`
 #
 # We tell the model that **mistakes on the small group cost more**. Concretely, each
-# AM-direction example is treated as worth about 3.7 ordinary examples.
+# AM-direction example is treated as worth about 2.3 ordinary examples.
 #
 # Now the lazy strategy stops paying: getting all the AM-direction cases wrong incurs a large
 # penalty. The model is forced to find features that genuinely separate the groups.
@@ -901,7 +909,7 @@ print("  The last column converts back, confirming nothing is lost.")
 # A model with too much freedom does the second thing: it fits the noise in the specific data
 # it was shown, and fails on anything new.
 #
-# With only **64 examples in our smaller group**, this risk is serious.
+# With only **40 examples in our smaller group**, this risk is serious.
 #
 # ---
 #
@@ -948,8 +956,8 @@ print("  The last column converts back, confirming nothing is lost.")
 # | **Large** (10) | **Weak** | model nearly free to do as it likes |
 #
 # We don't guess `C` — we let cross-validation choose it (Part 2.10). Our data consistently
-# picks **small** values, meaning it wants heavy shrinkage. That is what you'd expect with only
-# 64 minority examples.
+# picks **small** values — on the whole cohort, the smallest on offer — meaning it wants heavy
+# shrinkage. That is what you'd expect with only 40 minority examples.
 
 # %% [markdown]
 # ## 2.8 Events per variable: how many features are we allowed?
@@ -967,13 +975,13 @@ print("  The last column converts back, confirming nothing is lost.")
 # ### Our arithmetic
 #
 # ```
-#   Minority class (AM-direction):  64 variants
-#   64 / 10  =  6.4  ->  about 6 features
+#   Minority class (AM-direction):  40 variants
+#   40 / 10  =  4  ->  about 4 features
 # ```
 #
 # But there's a complication that tightens it further.
 #
-# ### Why the real number is smaller than 64
+# ### Why the real number is smaller than 40
 #
 # Several of our features — conservation, burial, disorder — are properties of a **position**,
 # not of a specific substitution. Every variant at position 1961 has the **same** ConSurf
@@ -982,15 +990,34 @@ print("  The last column converts back, confirming nothing is lost.")
 # So if three different variants at position 1961 are all in our dataset, they are not three
 # independent observations. They're closer to one observation counted three times.
 #
-# The 64 AM-direction variants sit at only **52 distinct positions**.
+# The 40 AM-direction variants sit at only **28 distinct positions**.
 #
 # ```
-#   52 / 10  =  5.2  ->  5 features
+#   28 / 10  =  2.8  ->  about 3 features
 # ```
 #
-# **We use five.** This is stricter than our own initial estimate of six, and we adopted it
-# even though L2 regularisation arguably permits fewer examples per feature — because the thing
-# we are claiming is the **sign** of each coefficient, and overfitting makes signs unstable.
+# **We still use five — fewer examples per feature than the rule asks for, and on purpose.**
+#
+# The five were fixed when the dataset held 52 such positions, and the rule then allowed five.
+# On 2026-09-24 the supervisor redefined the dataset: variants of uncertain significance (VUS)
+# were removed everywhere, and the Cornelis et al. classifications were brought in. The count fell
+# to 28. Obeying the rule would now mean cutting to three features, and the priority order fixed
+# in advance would then drop burial (`HH:1.50`) — one of the two features that had shown an
+# effect. Dropping a feature *because of what it showed* is exactly the kind of after-the-fact
+# choice this analysis exists to avoid (Part 2.12).
+#
+# So we kept five, at about **5.6 examples per feature**, and treat that honestly:
+#
+# - it is stated as a limitation, not hidden;
+# - the rule of ten was worked out for models *without* a penalty, and L2 regularisation (Part
+#   2.7) exists precisely to cope with fewer examples per feature;
+# - two extra checks, written down before any model saw the new data, test whether the results
+#   are small-sample artefacts without dropping anything: a **stronger penalty** (only small
+#   values of `C` allowed) and a **different fitting method** (Firth's correction, which is
+#   designed for small samples). Part 6 reports what they found.
+#
+# The thing we claim is the **sign** of each coefficient, and overfitting makes signs unstable,
+# so the resampling in Part 2.11 and those two checks are what stand behind every claim.
 #
 # ### The cost of being strict
 #
@@ -1018,8 +1045,8 @@ print("  The last column converts back, confirming nothing is lost.")
 #
 # ### Our data has it badly
 #
-# We started with **131 candidate features**. Among them were **546 pairs correlated above
-# 0.95**, and 57 pairs at 0.999 or higher — literally the same information twice.
+# We started with **131 candidate features**. Among them were **494 pairs correlated above
+# 0.95**, and 48 pairs at 0.999 or higher — literally the same information twice.
 #
 # ### VIF: measuring it
 #
@@ -1040,7 +1067,10 @@ print("  The last column converts back, confirming nothing is lost.")
 #
 # We use **5**, which is stricter than the usual 10. VIF cutoffs are conventions without deep
 # theoretical justification (O'Brien 2007), so we fixed ours in advance and then checked how
-# much it mattered — six of eight chosen features were unaffected by the choice.
+# much it mattered. Six of the eight chosen features are unaffected if the cutoff is loosened to
+# 10 or dropped altogether; tightening it to 2.5 changes three, one of them by removing the
+# stability feature `DDmut_score` entirely. So the choice matters, which is exactly why it had
+# to be fixed before any model was fitted.
 #
 # > ### ⚠️ Worth noticing — a bug this caught
 # >
@@ -1092,7 +1122,7 @@ print("  The last column converts back, confirming nothing is lost.")
 # the same fold together. In scikit-learn this is `StratifiedGroupKFold` with position as the
 # group.
 #
-# In our data only 3 of 262 positions hold both directions, so the grouping is clean.
+# In our data no position holds both directions (0 of 110), so the grouping is clean.
 #
 # ### Nested cross-validation: two loops
 #
@@ -1135,8 +1165,8 @@ print("  The last column converts back, confirming nothing is lost.")
 #
 # ### The question
 #
-# The model gives `DDmut_score` a coefficient of −0.83. But we have only 301 variants. With a
-# **different** 301 variants, would we have got −0.83, or −0.2, or +0.4?
+# Our analysis puts the `DDmut_score` coefficient at about −1.0. But we have only 131 variants.
+# With a **different** 131 variants, would we have got −1.0, or −0.2, or +0.4?
 #
 # If the answer could plausibly be positive, we cannot claim the effect is negative.
 #
@@ -1240,8 +1270,9 @@ print("  The last column converts back, confirming nothing is lost.")
 # 3. **A bootstrap gives a coefficient of +0.4 with a 95% interval of [−0.1, 0.9]. Can we
 #    claim the effect is positive? Why not?**
 #
-# 4. **We have 52 independent minority-class observations. Explain why that limits us to about
-#    five features, and what could go wrong if we used fifteen.**
+# 4. **We have 28 independent minority-class observations. At ten per feature that allows about
+#    three features, yet we use five. Explain the rule, what could go wrong with fifteen, and why
+#    we still chose five.**
 #
 # 5. **A colleague finds a surprising result, then changes one of their inclusion criteria and
 #    the result gets stronger. What should they do, and why?**
@@ -1256,8 +1287,10 @@ print("  The last column converts back, confirming nothing is lost.")
 #    by variant puts near-identical rows in both train and test, inflating the score.
 # 3. No. The interval includes zero, so a true effect of zero — or a negative one — is
 #    compatible with the data.
-# 4. At ~10 events per feature, 52 supports ~5. With fifteen the model would fit noise, and
-#    coefficient signs would flip between resamples.
+# 4. At ~10 events per feature, 28 supports ~3. With fifteen the model would fit noise, and
+#    coefficient signs would flip between resamples. We kept five because cutting to three would
+#    have dropped a feature because of what it had shown (Part 2.8); the price is wider
+#    intervals, checked by two extra analyses planned in advance.
 # 5. Report both, label the changed version exploratory, and state that the change came after
 #    seeing the result.
 
@@ -1295,7 +1328,7 @@ warnings.filterwarnings("ignore", category=ConvergenceWarning)
 import abca4_core as core
 from abca4_core import (
     RANDOM_STATE, AM_PATHOGENIC, AM_AMBIGUOUS_LOW, ESM_PATHOGENIC,
-    EXCLUDED_SOURCES, METADATA_COLUMNS,
+    EXCLUDED_SOURCES, EXCLUDED_SIGNIFICANCE, METADATA_COLUMNS,
     C_GRID, C_GRID_EXTENDED, N_OUTER, N_INNER, N_BOOT, N_BOOT_ROBUST,
     N_PERM, PERM_C, CORR_CUTOFF, VIF_CUTOFF,
     PRIMARY_BUDGET, SECONDARY_BUDGET,
@@ -1644,20 +1677,24 @@ Carry into section 3:
 # Including them would mix two unrelated definitions of "pathogenic" in one label column.
 # **455 variants removed.**
 #
-# **Cornelis et al. 2023 — excluded.**
+# **Cornelis et al. 2023 — included.**
 #
-# This is subtler. Cornelis and colleagues did valuable work, but they did not find new
-# patients. They took variants **already** in the LOVD database and **re-classified** them
-# using their own modified version of the standard clinical framework.
+# Cornelis and colleagues took ABCA4 variants already in the LOVD database and classified each
+# one carefully by hand, using an adapted version of the standard clinical rulebook. An earlier
+# version of this analysis left them out, reasoning that they re-interpret existing data under a
+# different rulebook. On 2026-09-24 the supervisor reversed that: these are expert-curated
+# classifications, and the ones the project trusts most. **All 51 are kept.**
 #
-# So these labels are one research group's re-interpretation of existing data under a
-# different rulebook. Mixing them with primary submissions means the label column no longer
-# means one consistent thing. **51 variants removed.**
+# **VUS — removed from the whole analysis.**
 #
-# > **The principle:** a label column should be produced by one process. Otherwise
-# > "Pathogenic" means different things in different rows, and you cannot reason about it.
+# A VUS (Part 1.3) has no reliable label. Asking which tool called a variant pathogenic and
+# which called it benign only means something when there is a frame of reference for what the
+# variant actually is — and for a VUS there is none. So since 2026-09-24 VUS are removed here,
+# before anything else is computed, rather than only being left out of the accuracy comparison.
+# **812 variants removed.**
 #
-# **VUS are never used as ground truth** — by definition, nobody knows what they are.
+# > **The principle:** every variant that reaches the analysis should carry a label that means
+# > something. That is the job of this step.
 #
 # ---
 #
@@ -1666,7 +1703,7 @@ Carry into section 3:
 # 1. Renames columns so the three tables share a common key name
 # 2. Merges all three
 # 3. Drops variants missing either predictor score (the four position-1 cases)
-# 4. Removes COSMIC and Cornelis rows
+# 4. Removes COSMIC rows, then VUS
 # 5. Prints the count at each stage
 #
 # Printing counts at every filtering step is a habit worth forming — it makes a mistake
@@ -1687,11 +1724,14 @@ n_start = len(df)
 df = df[df[["esm1b", "am"]].notna().all(axis=1)].copy()
 n_dual = len(df)
 df = df[~df["Source"].isin(EXCLUDED_SOURCES)].copy()
+n_src = len(df)
+df = df[~df["Significance"].isin(EXCLUDED_SIGNIFICANCE)].copy()
 n_incl = len(df)
 
 print(f"Annotated variants                  : {n_start:,}")
 print(f"  with both predictor scores        : {n_dual:,}  (-{n_start - n_dual}: initiator Met, absent from AlphaMissense)")
-print(f"  after COSMIC/Cornelis exclusion   : {n_incl:,}  (-{n_dual - n_incl:,})")
+print(f"  after COSMIC exclusion            : {n_src:,}  (-{n_dual - n_src:,})")
+print(f"  after removing VUS                : {n_incl:,}  (-{n_src - n_incl:,})")
 
 # %%
 df["am_pathogenic"] = df["am"] >= AM_PATHOGENIC
@@ -1701,7 +1741,7 @@ df["is_gnomad"] = df["Source"] == "gnomAD"
 labelled = df[df["Significance"].isin(["Benign", "Pathogenic"])].copy()
 labelled["y_true"] = labelled["Significance"] == "Pathogenic"
 
-print(f"\nGround-truth set (VUS dropped)      : {len(labelled):,}")
+print(f"\nGround-truth set (labelled variants) : {len(labelled):,}")
 print(labelled["Significance"].value_counts().to_string())
 print("\nBenign labels by source:")
 benign_src = labelled[~labelled["y_true"]]["Source"].value_counts()
@@ -1723,9 +1763,10 @@ print(f"\n  gnomAD share of the benign class  : {benign_src.get('gnomAD', 0) / b
 # The cell above printed the benign labels broken down by source. The pattern is stark:
 #
 # ```
-#   gnomAD  : 1,743 benign        <- 97.4% of all benign labels
-#   ClinVar :    26 benign
-#   LOVD    :    20 benign
+#   gnomAD   : 1,743 benign        <- 96.7% of all benign labels
+#   ClinVar  :    26 benign
+#   LOVD     :    20 benign
+#   Cornelis :    14 benign
 # ```
 #
 # **Every single gnomAD variant is labelled Benign**, and gnomAD supplies almost all of the
@@ -1773,8 +1814,8 @@ print(f"\n  gnomAD share of the benign class  : {benign_src.get('gnomAD', 0) / b
 # | **F1** | balance of precision and recall | one number summarising both |
 # | **MCC** | correlation-like, −1 to +1 | a single score that stays honest when classes are unequal |
 #
-# **Why MCC rather than plain accuracy:** accuracy is easily fooled. With 1,789 benign and 804
-# pathogenic, guessing "benign" every time scores 69% accuracy while being useless. MCC would
+# **Why MCC rather than plain accuracy:** accuracy is easily fooled. With 1,803 benign and 841
+# pathogenic, guessing "benign" every time scores 68% accuracy while being useless. MCC would
 # give that strategy 0 — it only rewards genuine agreement. **MCC of 0 means no better than
 # chance; 1 means perfect.**
 #
@@ -1845,7 +1886,7 @@ print(rates.to_string())
 ct = pd.crosstab(df["am_pathogenic"], df["esm_pathogenic"],
                  rownames=["AlphaMissense pathogenic"],
                  colnames=["ESM1b pathogenic"])
-print("Full cohort (n = %d), including VUS:" % len(df))
+print("Analysis cohort (n = %d):" % len(df))
 print(ct.to_string())
 
 n_disc = int((df["am_pathogenic"] != df["esm_pathogenic"]).sum())
@@ -2044,29 +2085,33 @@ for nm, s in [("with gnomAD", _band_excluded),
               ("PRIMARY (without gnomAD)", _band_excluded[~_band_excluded["is_gnomad"]])]:
     vc = s["Significance"].value_counts()
     print(f"  {nm}  (n = {len(s)})")
-    for k in ["VUS", "Pathogenic", "Benign"]:
+    for k in ["Pathogenic", "Benign"]:
         n = int(vc.get(k, 0))
         print(f"    {k:<12} {n:>5}  ({n / len(s):5.1%})")
     print()
 
 prim = _band_excluded[~_band_excluded["is_gnomad"]]
-vus_share = (prim["Significance"] == "VUS").mean()
-print(f"""In the primary cohort, {vus_share:.1%} of variants are VUS - variants nobody has
-classified. So this analysis is not mainly characterising disagreement about variants whose
-status is known. It is characterising disagreement about the ones that are actually clinically
-unresolved.
+path_share = (prim["Significance"] == "Pathogenic").mean()
+print(f"""In the primary cohort, {path_share:.1%} of variants carry a pathogenic label. VUS were
+removed in section 3.4, so every variant here has a label to judge against.
 
-That is arguably the most useful framing available: these are precisely the variants where a
-clinician has no answer, and where understanding why two tools diverge has practical value.
+That changes how to read the outcome. It is still the DIRECTION of disagreement, not whether a
+variant causes disease. But with nearly every variant labelled pathogenic, an ESM-direction
+variant is mostly a labelled-pathogenic variant that AlphaMissense calls benign, and an
+AM-direction variant is one that ESM1b calls benign. The labels decide who is in the cohort;
+they do not enter the outcome.
 """)
 
 # %%
-print(f"\nBinding feature budget at 10 events per variable:")
+print(f"\nEvents per variable (EPV) in the arm that fixes the feature set:")
 small = disc[~disc["is_gnomad"]]
 ev_rows = int((small["direction"] == "AM_direction").sum())
 ev_pos = small.loc[small["direction"] == "AM_direction", "position"].nunique()
-print(f"  by rows              : {ev_rows} events -> ~{ev_rows // 10} features")
-print(f"  by residue position  : {ev_pos} independent units -> ~{ev_pos // 10} features  <- the binding number")
+print(f"  by rows              : {ev_rows} events")
+print(f"  by residue position  : {ev_pos} independent units  <- the binding number")
+print(f"\n  At 10 events per variable, {ev_pos} units would allow ~{ev_pos // 10} features.")
+print(f"  The analysis keeps {PRIMARY_BUDGET}, at EPV {ev_pos / PRIMARY_BUDGET:.1f}. Part 2.8 explains why, and")
+print(f"  which two checks, planned in advance, stand in for the rule.")
 
 # %% [markdown]
 # ### Recap — the outcome variable is now defined
@@ -2081,15 +2126,17 @@ ESM-direction by construction. Cheng et al. flag scores in 0.2-0.8 as poorly cal
 which covers the whole band -> pre-registered sensitivity analysis, and a defensible case
 for making exclusion the primary specification.
 
-Feature budget is set by the without-gnomAD arm grouped by residue: ~{ev_pos // 10} features.
+Feature budget: {PRIMARY_BUDGET} features at EPV {ev_pos / PRIMARY_BUDGET:.1f}, counted by residue position in the
+without-gnomAD arm (Part 2.8).
 """)
 
 # %% [markdown]
 # ### Primary cohort definition (decision confirmed 2026-09-17)
 #
 # The ambiguous band is **excluded from the primary analysis**. It cannot contain AM-direction
-# variants, so the minority class and feature budget are unchanged, while 311 variants scored
-# in a range Cheng et al. call *"likely less accurate"* are removed and imbalance improves.
+# variants, so the minority class and feature budget are unchanged, while the variants scored
+# in a range Cheng et al. call *"likely less accurate"* (262 on the current cohort) are removed
+# and imbalance improves.
 
 # %%
 PRIMARY = disc[~disc["am_ambiguous"]].copy()          # ambiguous band excluded
@@ -2261,7 +2308,7 @@ for c in survivors:
     if g:
         by_group[g].append(c)
 
-print("Stage 3 — mechanism assignment of the 51 VIF survivors\n")
+print(f"Stage 3 — mechanism assignment of the {X_vif.shape[1]} VIF survivors\n")
 for g, name in GROUP_NAMES.items():
     print(f"  {g}. {name:<28} {len(by_group[g]):>2} survivor(s)")
 
@@ -2287,10 +2334,10 @@ PRIMARY_FEATURES = ordered[:PRIMARY_BUDGET]
 SECONDARY_FEATURES = ordered[:SECONDARY_BUDGET]
 
 print(f"\nStage 5 — budget truncation (whole groups, reverse priority order)\n")
-print(f"  PRIMARY  ({len(PRIMARY_FEATURES)} features, EPV ~{52 / len(PRIMARY_FEATURES):.1f}) — confirmatory")
+print(f"  PRIMARY  ({len(PRIMARY_FEATURES)} features, EPV ~{ev_pos / len(PRIMARY_FEATURES):.1f}) — confirmatory")
 for g in sorted(representatives)[:PRIMARY_BUDGET]:
     print(f"    {g}. {GROUP_NAMES[g]:<28} {representatives[g]}")
-print(f"\n  SECONDARY ({len(SECONDARY_FEATURES)} features, EPV ~{52 / len(SECONDARY_FEATURES):.1f}) — exploratory")
+print(f"\n  SECONDARY ({len(SECONDARY_FEATURES)} features, EPV ~{ev_pos / len(SECONDARY_FEATURES):.1f}) — exploratory")
 for g in sorted(representatives)[PRIMARY_BUDGET:SECONDARY_BUDGET]:
     print(f"    {g}. {GROUP_NAMES[g]:<28} {representatives[g]}   <- primary model does NOT test this")
 
@@ -2478,7 +2525,7 @@ secondary_model, secondary_C, secondary_coefs = fit_final(
 
 # %%
 print(f"""
-Nested grouped CV, outer {N_OUTER}-fold / inner {N_INNER}-fold, C grid {C_GRID}.
+Nested grouped CV, outer {N_OUTER}-fold / inner {N_INNER}-fold, C grid {C_GRID_EXTENDED}.
 
   PRIMARY   (5 feat) outer ROC-AUC {np.mean(primary_cv['aucs']):.3f} +/- {np.std(primary_cv['aucs'], ddof=1):.3f}   final C = {primary_C}
   SECONDARY (8 feat) outer ROC-AUC {np.mean(secondary_cv['aucs']):.3f} +/- {np.std(secondary_cv['aucs'], ddof=1):.3f}   final C = {secondary_C}
@@ -2490,10 +2537,17 @@ intervals, and interpretation must wait for the DDmut/Consurf sign conventions t
 # %% [markdown]
 # ### C grid boundary check
 #
-# Recorded for transparency. On the *original* grid `[0.1 … 10]` both models selected C = 0.1, its
-# lower bound, so the optimum lay outside it. Extending downward confirmed this (best C = 0.03),
-# and the extended grid is therefore used throughout — sections 7 to 10 all report AUCs from the
-# same procedure.
+# Recorded for transparency. On the superseded cohort, both models on the *original* grid
+# `[0.1 … 10]` selected C = 0.1, its lower bound, so the optimum lay outside it; the extended grid
+# was adopted then and is used throughout. The cell below repeats the comparison on the current
+# cohort.
+#
+# On the current cohort the extended grid's best value is its own lower bound, C = 0.003, while
+# the scores barely change across the whole grid (0.812 to 0.824): the data want strong
+# shrinkage but are nearly indifferent to how much. On the original grid the best value would be
+# 0.3, not its lower bound. The whole-cohort coefficients printed in 4.2 are therefore heavily
+# shrunk; the bootstrap in 4.3, which chooses C afresh inside every resample, is what every
+# conclusion rests on.
 
 # %%
 Xp, yp, gp = build_xy(SELECTION_COHORT, PRIMARY_FEATURES)
@@ -2519,9 +2573,9 @@ print(f"\n  best C on the extended grid: {grid_check.best_params_['clf__C']}  "
 #
 # ### The mechanics, concretely
 #
-# Our 301 variants sit at 262 distinct positions. One thousand times over:
+# Our 131 variants sit at 110 distinct positions. One thousand times over:
 #
-# 1. **Draw 262 positions at random, with replacement.** Some positions get picked twice or
+# 1. **Draw 110 positions at random, with replacement.** Some positions get picked twice or
 #    three times; some not at all. Take every variant at each drawn position.
 # 2. **Run the whole modelling procedure** on that resample — including re-choosing `C`.
 # 3. **Write down the five coefficients.**
@@ -2584,9 +2638,9 @@ def bootstrap_coefficients(frame: pd.DataFrame, features: list[str], label: str,
     return summary
 
 
-# The extended grid is used: §7 showed the original grid was binding at its lower bound
-# (best C = 0.03 < 0.1), so conditioning the intervals on the truncated grid would understate
-# how much shrinkage the data support.
+# The extended grid is used, as fixed on 2026-09-17: the original grid was binding at its lower
+# bound, and conditioning the intervals on a truncated grid would understate how much shrinkage
+# the data support. The boundary check above repeats the comparison on the current cohort.
 primary_boot = bootstrap_coefficients(SELECTION_COHORT, PRIMARY_FEATURES,
                                       "PRIMARY (5 features) — 1,000 position-level resamples",
                                       c_grid=C_GRID_EXTENDED)
@@ -2609,9 +2663,14 @@ EXPECTED = {           # corrected expected sign of beta, and the biological cla
     "HH:1.50":          (+1, "burial -> AM-direction"),
     "Envision_deltaPI": (None, "group mis-specified: signed delta, not severity"),
     "d_Hbond":          (-1, "interaction disruption -> AM-direction"),
+    # Group 6's representative on the cohort redefined 2026-09-24 (d_Hbond fell at VIF 5.09);
+    # scored like d_Hbond, as recorded in analysis_plan.md before the secondary tier was fitted.
+    "d_Hydrophobic":    (-1, "interaction disruption -> AM-direction"),
     "IUPRED_score":     (None, "exploratory"),
     "Demask_matrix":    (+1, "DMS-derived constraint -> ESM-direction"),
 }
+# The primary-tier signs here and the declared ones in the core must be the same predictions.
+assert {f: EXPECTED[f][0] for f in core.PREDICTED_SIGN} == core.PREDICTED_SIGN
 
 verdict_rows = []
 for f, row in primary_boot.iterrows():
@@ -2648,7 +2707,7 @@ print(pd.DataFrame(sec_rows).to_string(index=False))
 # ## 4.4 The gnomAD comparison
 #
 # Sections 5–8 repeated on both arms. Sections 3–4 are **not** repeated: excluding gnomAD leaves
-# only ~46 benign variants, on which specificity is not interpretable.
+# only 60 benign variants, on which specificity is not interpretable.
 #
 # **The feature set is fixed by §6 on the without-gnomAD arm and used unchanged here.** A
 # coefficient is defined conditional on the other features in the model, so a differently
@@ -2707,6 +2766,7 @@ else:
 # ### Recap — gnomAD changes who, not why
 
 # %%
+_am_rate = df.groupby("Source")["am_pathogenic"].mean()
 print(f"""
 Identical 5-feature specification fitted to both arms.
 
@@ -2717,7 +2777,7 @@ Identical 5-feature specification fitted to both arms.
 
 Axis 2 predicted that gnomAD variants skew towards the ESM-direction because AlphaMissense's
 benign supervision is population observation. That prediction concerns cohort *composition*,
-already confirmed descriptively in section 4 (AM call rate 18.8% on gnomAD vs 59.0% on LOVD).
+already confirmed descriptively in section 3 (AM call rate {_am_rate['gnomAD']:.1%} on gnomAD vs {_am_rate['LOVD']:.1%} on LOVD).
 This section tests something different: whether the *feature-direction relationship* itself
 changes when those variants are included.
 """)
@@ -2741,10 +2801,11 @@ changes when those variants are included.
 # %% [markdown]
 # ## 5.1 Interrogating the surprising result
 #
-# `Consurf_score` is the one coefficient whose status varies by specification: inconclusive in
-# the 5-feature primary model, significant and **contradicting** the prediction in the 8-feature
-# and with-gnomAD models. Before reporting a reversal, four internal checks ask whether it is a
-# real effect or a specification artefact.
+# `Consurf_score` is the coefficient whose behaviour most needs explaining: inconclusive in both
+# models on the primary cohort, but significant and **contradicting** the prediction in the
+# with-gnomAD arm. (Burial also changes status between the arms, but in the predicted direction;
+# Part 6 discusses it.) Before reporting a reversal, four internal checks, run on the with-gnomAD
+# arm where it appears, ask whether it is a real effect or a specification artefact.
 #
 # Resamples reduced to 500 here (from 1,000) because several model variants are fitted; stated
 # explicitly rather than silently.
@@ -2919,7 +2980,7 @@ fp2 = forest_plot({"SECONDARY (8 features, no gnomAD)": secondary_boot},
 # ### 5.2.3 SHAP
 #
 # For a linear model with near-independent features, SHAP values reduce analytically to
-# `beta_i * (x_i - E[x_i])`. Our features have VIF 1.05–1.12, i.e. close to independent, so SHAP
+# `beta_i * (x_i - E[x_i])`. Our features have VIF 1.04–1.22, i.e. close to independent, so SHAP
 # importance is expected to be a rescaling of |beta| and to add no information the coefficients do
 # not already carry. The check below verifies that equivalence rather than presenting SHAP as
 # independent evidence.
@@ -2962,8 +3023,10 @@ same_rank_beta = bool((cmp["SHAP rank"] == cmp["|beta| rank"]).all())
 print(f"\n  max |SHAP - analytic|            : {max_diff:.2e}  ({rel_diff:.1%} of the SHAP value)")
 print(f"  SHAP ranking == analytic ranking : {same_rank}")
 print(f"  SHAP ranking == |beta| ranking   : {same_rank_beta}")
+_vif5 = vif_series(X_sh)
 print("\n  Residual deviation is expected: LinearExplainer's interventional perturbation accounts")
-print("  for the residual feature correlation (VIF 1.05-1.12), which the independent-feature")
+print(f"  for the residual feature correlation (VIF {_vif5.min():.2f}-{_vif5.max():.2f}), which the "
+      "independent-feature")
 print("  analytic form ignores.")
 
 # Bootstrap means are a different estimand; shown separately rather than ranked against SHAP.
@@ -2982,7 +3045,7 @@ Ablation, forest plots and SHAP are secondary. None of them alters the section 7
   SHAP      : max deviation from the analytic linear form {max_diff:.1e};
               ranking identical to |beta| = {same_rank}. SHAP is confirmatory here, not
               independent evidence, exactly as anticipated for a linear model with
-              near-independent features (VIF 1.05-1.12).
+              near-independent features (VIF {_vif5.min():.2f}-{_vif5.max():.2f}).
 """)
 
 # %% [markdown]
@@ -3039,6 +3102,16 @@ print(pd.DataFrame({
 }).to_string(index=False))
 
 js, ja = joint_boot.loc["Envision_deltaPI"], joint_boot.loc["abs_deltaPI"]
+_JOINT_READING = {      # (signed excludes 0, absolute excludes 0) -> the reading that follows
+    (True, False): "only the signed term is distinguishable from zero. The association is with\n"
+                   "  the DIRECTION of the isoelectric-point shift, not its magnitude.",
+    (False, True): "only the absolute term is distinguishable from zero. The association is with\n"
+                   "  the MAGNITUDE of the isoelectric-point shift, not its direction.",
+    (True, True): "both terms are distinguishable from zero: direction and magnitude each carry\n"
+                  "  signal.",
+    (False, False): "neither term is distinguishable from zero, so this cohort cannot say whether\n"
+                    "  the isoelectric-point shift matters by direction or by magnitude.",
+}
 print("\nBOTH terms in ONE model - the properly identified comparison\n")
 print(pd.DataFrame({
     "term": ["Envision_deltaPI (signed)", "abs_deltaPI (magnitude)"],
@@ -3055,13 +3128,11 @@ print(f"""
 
 Interpretation
 --------------
-Each encoding is significant when fitted ALONE. But separate models cannot tell us which
-carries the signal - only a model containing both can, and in that model the signed term's
-interval excludes zero while the magnitude term's does not.
+Fitted ALONE, the signed encoding's interval {'excludes' if sgn['excludes_0'] else 'spans'} zero and the absolute
+encoding's {'excludes' if ab['excludes_0'] else 'spans'} zero. But separate models cannot tell us which carries the
+signal - only a model containing both can.
 
-  Report as: with signed and absolute dPI fitted jointly, only the signed term is
-  distinguishable from zero. The association is with the DIRECTION of the isoelectric-point
-  shift, not its magnitude.
+  Fitted jointly: {_JOINT_READING[(bool(js['excludes_0']), bool(ja['excludes_0']))]}
 
 RETRACTED: an earlier version of this analysis argued that the low correlation between the
 two encodings established a "substantive scientific distinction". That was wrong.
@@ -3069,8 +3140,9 @@ corr(x, |x|) is near zero BY ALGEBRA for any near-symmetric variable - a symmetr
 gives about 0.01 - so the low correlation demonstrates nothing at all. The joint model above
 replaces that argument.
 
-The pre-registered specification is retained regardless, and note that switching to the
-absolute version would have weakened the headline - so keeping it costs effect size.
+The pre-registered (signed) specification is retained regardless of how this comparison
+falls: fitted alone, the absolute version's coefficient is {ab['mean']:+.3f} against the signed
+version's {sgn['mean']:+.3f}.
 """)
 
 print("Side-effect to disclose - substituting |deltaPI| perturbs the other coefficients:\n")
@@ -3081,11 +3153,12 @@ cmp_other = pd.DataFrame({
     "sig (absolute)": abs_boot.loc[BASE_FOUR, "excludes_0"],
 }).round(3)
 print(cmp_other.to_string())
-print("\n  Consurf_score changing significance here is another instance of the conservation")
-print("  effect moving with specification - consistent with section 5.1.")
+if cmp_other.loc["Consurf_score", "sig (signed)"] != cmp_other.loc["Consurf_score", "sig (absolute)"]:
+    print("\n  Consurf_score changing significance here is another instance of the conservation")
+    print("  effect moving with specification - consistent with section 5.1.")
 
 # %% [markdown]
-# ### 5.2.5 Permutation null — is 0.833 actually better than chance?
+# ### 5.2.5 Permutation null — is the headline score actually better than chance?
 #
 # Every number so far assumes the modelling procedure is sound. This section tests that
 # assumption directly, and it is the strongest single check in the notebook.
@@ -3094,7 +3167,7 @@ print("  effect moving with specification - consistent with section 5.1.")
 #
 # Feature selection (4.1) ran **once, on the whole cohort**, before cross-validation began.
 # It never looked at the outcome, so the leakage is bounded — but it is not *zero*, and
-# strictly speaking 0.833 is not a perfectly clean out-of-sample estimate.
+# strictly speaking the headline ROC-AUC is not a perfectly clean out-of-sample estimate.
 #
 # Rather than argue about how much optimism that introduces, we measure it.
 #
@@ -3122,8 +3195,8 @@ print("  effect moving with specification - consistent with section 5.1.")
 # The **permutation p-value** is the fraction of shuffled runs reaching the observed score.
 # With 200 permutations the smallest attainable value is 1/201 ≈ 0.005.
 #
-# > **Note:** `C` is fixed at 0.03 here (the modal choice across the real fits) rather than
-# > re-tuned inside every permutation. That keeps 200 × 5 model fits tractable, and it makes
+# > **Note:** `C` is fixed at 0.03 here — declared in the analysis plan, and the modal choice on
+# > the cohort this was first run on — rather than re-tuned inside every permutation. That keeps 200 × 5 model fits tractable, and it makes
 # > the test slightly *conservative* — the null models get a fixed penalty while the observed
 # > model had its own tuned.
 
@@ -3182,14 +3255,19 @@ print("  permutation p-value    : " + (
     if n_exceed == 0 else f"{p_value:.4f}"))
 
 z = (observed_auc - null_aucs.mean()) / null_aucs.std(ddof=1)
+_centre = ("i.e. chance" if abs(null_aucs.mean() - 0.5) <= 0.02
+           else "which is NOT 0.5 - the procedure itself is not neutral")
+_verdict = (f"exceeds the largest of {len(null_aucs)} shuffles. Whatever optimism the feature-selection\n"
+            "  step introduces by running outside the cross-validation loop, it is far too small to\n"
+            "  account for the result." if n_exceed == 0 else
+            f"is matched or exceeded by {n_exceed} of {len(null_aucs)} shuffles, so chance cannot be\n"
+            "  ruled out at the resolution of this test.")
 print(f"""
-  The null centres on {null_aucs.mean():.3f}, i.e. chance. That is the critical check: a null
+  The null centres on {null_aucs.mean():.3f}, {_centre}. That is the critical check: a null
   sitting above 0.5 would mean the procedure manufactures signal, and every result in this
   notebook would be suspect.
 
-  The observed value sits {z:.1f} standard deviations above the null mean and exceeds the
-  largest of {len(null_aucs)} shuffles. Whatever optimism the feature-selection step introduces
-  by running outside the cross-validation loop, it is far too small to account for the result.
+  The observed value sits {z:.1f} standard deviations above the null mean and {_verdict}
 """)
 
 # %% [markdown]
@@ -3199,8 +3277,9 @@ print(f"""
 # only state it. Here we measure it.
 #
 # **The worry.** The outcome is *which predictor called the variant pathogenic*. AlphaMissense
-# is half of that outcome. Our two confirmed features — stability and burial — are both derived
-# from protein structure, and AlphaMissense **conditions on** predicted structure. So
+# is half of that outcome. Our confirmed feature, stability, is derived from protein structure —
+# as is burial, the other structural prediction — and AlphaMissense **conditions on** predicted
+# structure. So
 # "destabilisation favours the AM-direction" might just be describing how AlphaMissense was
 # built, not anything about the variants.
 #
@@ -3228,21 +3307,20 @@ print(f"""
 circ = core.circularity_asymmetry(df, PRIMARY_FEATURES)
 print(f"{circ.attrs['n_variants']:,} dual-scored variants at "
       f"{circ.attrs['n_positions']:,} positions, {N_BOOT:,} position-level resamples\n")
-_v = {"DDmut_score": "CONFIRMED", "HH:1.50": "CONFIRMED",
-      "Consurf_score": "not confirmed", "MTR_score": "not confirmed",
-      "Envision_deltaPI": "no prediction"}
+_v = core.verdicts(primary_boot)           # computed from the primary bootstrap, never typed
 _show = circ.copy()
 _show["main_model"] = [_v.get(i, "") for i in _show.index]
 print(_show.round(4).to_string())
 
 # %% [markdown]
-# **Read the last two columns together.** Every feature the model confirmed has an asymmetry
-# interval that excludes zero. Every feature it failed to confirm has one that spans zero. The
-# correspondence is exact, with no exceptions — which means our results are almost entirely
-# explained by *which features separate the two tools*.
+# **Read the last two columns together.** Stability, the confirmed feature, has an asymmetry
+# interval that excludes zero. So does burial, which the model no longer confirms on this
+# cohort; every feature with no asymmetry is unconfirmed. On the larger cohort used before the
+# dataset was redefined the match was exact — confirmed exactly when asymmetric. It no longer is,
+# but the results are still largely explained by *which features separate the two tools*.
 #
-# **The bad news.** The structural pair explains AlphaMissense's own scores about 0.094
-# [0.063, 0.125] better than ESM1b's. The confirmed result sits precisely where the
+# **The bad news.** The structural pair explains AlphaMissense's own scores about 0.099
+# [0.068, 0.134] better than ESM1b's. The confirmed result sits precisely where the
 # architectural difference between the two tools lives. Two stories fit this equally well:
 #
 # * *architectural* — structural features trace AlphaMissense's inputs, so we are partly
@@ -3254,8 +3332,8 @@ print(_show.round(4).to_string())
 # What has changed is that the worry now has a size and an interval instead of being a hedge.
 #
 # **The good news, and it is substantial.** Look at `Consurf_score`. Conservation explains
-# **34% of both tools' scores** — the strongest single relationship in the whole table — and its
-# asymmetry is 0.003, indistinguishable from zero. It is a powerful pathogenicity signal that
+# **35% of both tools' scores** — the strongest single relationship in the whole table — and its
+# asymmetry is −0.001, indistinguishable from zero. It is a powerful pathogenicity signal that
 # contributes *nothing* to direction.
 #
 # That is the check this analysis most needed to pass. If the model were quietly predicting
@@ -3264,7 +3342,7 @@ print(_show.round(4).to_string())
 #
 # `MTR_score` gives a second piece of reassurance: it was proposed as a back door through which
 # population-frequency signal — which AlphaMissense was fine-tuned on — might re-enter. It
-# explains 0.2% of AlphaMissense and 0.0% of ESM1b. That door is shut.
+# explains 0.2% of AlphaMissense and 0.1% of ESM1b. That door is shut.
 
 # %% [markdown]
 # ### 📝 Learning checkpoints — Parts 3 to 5
@@ -3272,13 +3350,13 @@ print(_show.round(4).to_string())
 # 1. **We discarded roughly 72% of our variants — the ones both tools agreed on. Why is that
 #    correct here, when normally throwing away most of your data would be alarming?**
 #
-# 2. **97.4% of the "Benign" labels come from gnomAD. Explain why that makes the predictor
+# 2. **96.7% of the "Benign" labels come from gnomAD. Explain why that makes the predictor
 #    comparison in 3.5 unreliable as a verdict on which tool is better.**
 #
 # 3. **The feature selection removed 126 of 131 features without ever looking at the outcome.
 #    What would have gone wrong if we had instead kept whichever five predicted best?**
 #
-# 4. **`MTR_score` has a coefficient of +0.18 with a 95% interval of [−0.06, 0.57], and
+# 4. **`MTR_score` has a coefficient of +0.05 with a 95% interval of [−0.41, 0.53], and
 #    removing it from the model slightly *improves* performance. What should we conclude?**
 #
 # 5. **When gnomAD variants were added, no coefficient changed sign, but section 3.5 showed
@@ -3309,26 +3387,36 @@ print(_show.round(4).to_string())
 # ## 6.1 What we found
 #
 # > **Headline:** the direction of disagreement between AlphaMissense and ESM1b is
-# > **predictable from biophysics** — ROC-AUC **0.833 ± 0.025**.
+# > **predictable from biophysics** — ROC-AUC **0.821 ± 0.075**.
 #
 # In the terms of Part 2.10, that means: pick one AM-direction and one ESM-direction variant
-# at random, and the model ranks them correctly about 83% of the time. Disagreements are
+# at random, and the model ranks them correctly about 82% of the time. Disagreements are
 # **systematic**, not noise. That is the project's central claim and it holds.
 #
-# ### Our prediction was half right — and the half that failed is interesting
+# ### One structural prediction held; the other now falls just short
 #
 # | We predicted | Result |
 # |---|---|
-# | Destabilising variants → AM-direction | ✅ **Confirmed** (β = −0.83, interval excludes 0, sign stability 1.000) |
-# | Buried positions → AM-direction | ✅ **Confirmed** (β = +0.40, interval excludes 0) |
-# | Conserved positions → ESM-direction | ❌ **Not confirmed** — and points the *opposite* way |
+# | Destabilising variants → AM-direction | ✅ **Confirmed** (β = −1.02, interval excludes 0, sign stability 1.000) |
+# | Buried positions → AM-direction | ❌ **Not confirmed** — points the predicted way (β = +0.35), but the interval reaches zero |
+# | Conserved positions → ESM-direction | ❌ **Not confirmed** — and leans the *opposite* way |
 # | Constrained regions → ESM-direction | ❌ **Not confirmed** — interval includes zero |
 #
-# **Every structural prediction held. No evolutionary prediction did.**
+# **The stability prediction held. Burial, which held on the larger cohort used before the
+# dataset was redefined, now falls just short. No evolutionary prediction held.**
 #
-# `DDmut_score` dominates: removing it costs 0.109 of AUC, more than twice any other feature.
+# `DDmut_score` dominates: removing it costs 0.188 of AUC, nearly ten times any other feature.
 # Protein destabilisation is the single strongest driver of a variant landing in the
 # AlphaMissense direction.
+#
+# ### Why burial fell short — and why that is not a reversal
+#
+# Burial's estimate hardly moved (+0.40 before the redefinition, +0.35 now), but its interval
+# widened until it touched zero. With 28 independent positions instead of 52, every interval is
+# wider: this is exactly the risk Part 2.8 described when we chose to keep all five features.
+# In the with-gnomAD arm, which has more data, burial's interval clears zero again — but that
+# arm is a robustness check, not the test, so by our own rule burial is *not confirmed*.
+# "Not confirmed" is not "shown to be wrong".
 #
 # ### The unexpected result, and how hard we tried to break it
 #
@@ -3338,14 +3426,14 @@ print(_show.round(4).to_string())
 # Before reporting that, we attacked it (5.1):
 #
 # - Removed it → the structural results were unaffected, so it isn't propping them up
-# - Fitted it in the simplest possible model → the effect **strengthened**, which is the
-#   opposite of what a specification artefact does
+# - Fitted it in the simplest possible model → the effect **weakened but stayed clear of zero**
 # - Re-encoded conservation four different ways, including a measure from a **completely
-#   different tool** → all five encodings agreed in direction, four of five excluded zero
+#   different tool** → the three ConSurf-based encodings agreed in direction, and four of the
+#   five excluded zero
 #
 # It survived everything. But:
 #
-# - It is **small** — about a quarter the size of the stability effect
+# - It is **small** — well under half the size of the stability effect
 # - It **does not reach significance in our primary arm**
 # - Its predictive contribution is essentially **zero** (removing it changes AUC by 0.002)
 #
@@ -3355,38 +3443,41 @@ print(_show.round(4).to_string())
 #
 # ### gnomAD: changes who, not why
 #
-# Adding gnomAD variants produced **zero sign flips** and an identical AUC. Yet section 3.5
+# Adding gnomAD variants produced **zero sign flips** and a near-identical AUC. Yet section 3.5
 # showed gnomAD variants behave very differently — AlphaMissense calls only 18.8% of them
 # pathogenic versus 59.0% of LOVD variants.
 #
 # Both are true. AlphaMissense's frequency training changes **which** variants end up
 # discordant; it does not change **what biophysics distinguishes** the two directions.
 #
-# ### Two more checks — promised in advance, run late
+# ### Four more checks — each written down before it was run
 #
 # The analysis plan promised two further robustness checks before anything was fitted, and
 # for a while neither had actually been run. That is worth admitting plainly, because a plan
 # that promises a check and stays quiet about skipping it is worse than one that never
-# promised it: a reader cannot tell "not needed" from "not done".
-#
-# Both have now been run, with their designs written down and saved *before* the results
-# were seen:
+# promised it: a reader cannot tell "not needed" from "not done". When the dataset was
+# redefined, two more were added, because keeping five features on a smaller cohort needed
+# guarding. All four had their designs written down and saved *before* the results were seen:
 #
 # * **Moving ESM1b's cutoff.** ESM1b's "pathogenic" line was set on a benchmark covering many
 #   genes, and for ABCA4 specifically it sits in an unusual place. So the whole analysis was
 #   repeated with the line moved to five different positions.
 # * **Swapping one feature.** One of the five features was chosen partly by a close call. So
 #   the runner-up was put in its place and everything refitted.
+# * **A stronger penalty.** Only small values of `C` allowed (Part 2.7), so no resample can
+#   loosen the model's restraint.
+# * **A different way of fitting.** Firth's correction, a method designed for small samples
+#   that needs no `C` at all.
 #
-# **Both of our confirmed findings survived both checks** — destabilisation and burial still
-# point toward AlphaMissense every time. But the *size* of the stability effect moved around
-# noticeably, which is exactly the warning from Part 2.8: with this much data we can trust
-# the direction of an effect, not its exact size.
+# **Our confirmed finding survived all four checks** — destabilisation still points toward
+# AlphaMissense every time, with its interval clear of zero. But the *size* of the stability
+# effect moved around noticeably, which is exactly the warning from Part 2.8: with this much
+# data we can trust the direction of an effect, not its exact size.
 #
-# The numbers, and the full output, are in **sections 6.7 and 6.8 of the publication
-# edition** of this notebook, and in the "Declared but not run" section of
-# `analysis_plan.md`. They are not repeated here on purpose: every number written into a
-# sentence is a number that can quietly go out of date.
+# The numbers, and the full output, are in **sections 6.7 to 6.9 of the publication
+# edition** of this notebook, and in the "Cohort redefinition" section of `analysis_plan.md`.
+# They are not repeated here on purpose: every number written into a sentence is a number that
+# can quietly go out of date.
 
 # %% [markdown]
 # ## 6.2 What it might mean
@@ -3422,13 +3513,13 @@ ecd1.report()
 # %% [markdown]
 # **What that shows, in order.**
 #
-# **1 and 2 — the concentration is real and large.** 36 of the 52 AM-direction positions sit in
-# ECD1: roughly half of ECD1 against under a tenth everywhere else, and a p-value with eleven
-# zeros after the decimal point. This is not a subtle trend.
+# **1 and 2 — the concentration is real and large.** 23 of the 28 AM-direction positions sit in
+# ECD1: well over half of ECD1's positions against under a tenth everywhere else, and a p-value
+# with eight zeros after the decimal point. This is not a subtle trend.
 #
 # **3 — it is ECD1, not "being extracellular".** ECD2 is the other large lumenal domain, same
-# side of the membrane, same general character. It behaves like the rest of the protein, not
-# like ECD1. So no explanation that appeals only to topology works.
+# side of the membrane, same general character. It looks far more like the rest of the protein
+# than like ECD1. So no explanation that appeals only to topology works.
 #
 # **4 — the conservation story, with the tautological half marked.** ECD1 is less conserved
 # than the rest of ABCA4. ESM1b being relaxed there is close to circular, since ESM1b and
@@ -3492,9 +3583,10 @@ ecd1.report()
 # **conditions on** protein structure — and the spatial-cropping finding in Part 2.2 makes that
 # dependence stronger, not weaker.
 #
-# Section 5.9 puts a number on it. Both confirmed features explain AlphaMissense's own scores
-# significantly better than ESM1b's; the structural pair by 0.094 [0.063, 0.125] in R2. The
-# confirmed result sits exactly where the architectural difference between the tools lives.
+# Section 5.9 puts a number on it. Both structural features — the confirmed one and burial —
+# explain AlphaMissense's own scores significantly better than ESM1b's; the structural pair by
+# 0.099 [0.068, 0.134] in R2. The confirmed result sits exactly where the architectural
+# difference between the tools lives.
 #
 # This analysis still cannot distinguish *"AlphaMissense responds to structural damage"* from
 # *"structure-derived features recover AlphaMissense's internal representation"*. Separating
@@ -3502,50 +3594,53 @@ ecd1.report()
 # measured stability, for instance.
 #
 # Two findings limit the damage, and both come from the same diagnostic. Conservation explains
-# 34% of **both** tools' variance while contributing nothing directional, so the model is not
+# 35% of **both** tools' variance while contributing nothing directional, so the model is not
 # measuring pathogenicity in disguise. And `MTR_score` carries no detectable population signal
 # from either tool, closing the second route review proposed.
 #
 # **0c. The sign-convention corrections were asymmetric.** *(Added after external review.)*
 #
-# Correcting the conventions (Part 2.5) changed three verdicts, and **two of the three
-# favoured us**:
+# On the cohort this was first run on, correcting the conventions (Part 2.5) changed three
+# verdicts, and **two of the three favoured us**. On the current cohort it changes one, and it
+# favours us:
 #
 # | Feature | Under the original signs | After correction |
 # |---|---|---|
 # | `DDmut_score` | contradicted | ✅ **confirmed** |
-# | `MTR_score` | contradicted | inconclusive |
-# | `Consurf_score` | appeared to match | ❌ contradicted |
+# | `MTR_score` | inconclusive | inconclusive |
+# | `Consurf_score` | inconclusive (estimate appeared to match) | inconclusive (estimate opposes) |
 #
 # The correction was made on documentary grounds, and the outcome played no part in it. But an
 # earlier version of this notebook highlighted the ConSurf correction — the one that *hurt* —
-# as evidence of rigour, without mentioning that the other two **converted a contradicted
+# as evidence of rigour, without mentioning that the others **converted a contradicted
 # headline into a confirmed one**. The reader should be told which way it moved the result.
 #
-# **1. The sample is small.** 64 variants in the minority class, at only 52 independent
-# positions. That capped us at five features and produced wide confidence intervals. The
-# stability effect's interval runs from −1.73 to −0.14 — we are confident of the *direction*,
-# much less so of the *magnitude*.
+# **1. The sample is small.** 40 variants in the minority class, at only 28 independent
+# positions — fewer than the rule of ten per feature allows for our five features (Part 2.8).
+# Keeping five anyway widens every interval: the stability effect's runs from −2.20 to −0.08,
+# and burial's now reaches zero. We are confident of the *direction* of the stability effect,
+# much less so of its *magnitude*.
 #
 # **2. There is no ground truth.** No laboratory has measured the effect of thousands of ABCA4
 # variants, so when the tools disagree we cannot say who is right. We study the disagreement's
 # structure, not its resolution.
 #
-# **3. The benign labels are frequency-derived.** 97.4% come from gnomAD. This does not affect
-# the main analysis — clinical labels play no part in defining our outcome — but it does mean
-# the descriptive comparison in 3.5 cannot settle which tool is better.
+# **3. The labels shape the cohort, and the benign ones are frequency-derived.** Since the
+# dataset was redefined, only labelled variants are analysed (VUS are removed), so the labels
+# decide who is in the cohort — though they still play no part in defining our outcome. And
+# 96.7% of the benign labels come from gnomAD, so the descriptive comparison in 3.5 cannot
+# settle which tool is better.
 #
 # **4. One protein.** Everything here is ABCA4. Whether the same features predict disagreement
 # in other genes is unknown, and ABCA4 is unusual: very long, highly structured, and with an
 # unusually well-characterised disease association.
 #
 # **5. `Envision_deltaPI` was originally mis-labelled** — now resolved, but worth understanding.
-# It is our second-largest effect and measures the *direction* of a charge change, not its
-# *severity*, despite sitting in a group we had named "physicochemical severity". We found this
-# after seeing the coefficient, so correcting the measurement would have been improper
-# (Part 2.12). Instead we corrected the label and ran the absolute version as a declared
-# post-hoc sensitivity (5.2.4). Both are significant; direction carries roughly twice the
-# signal. **The remaining limitation is that the group's pre-registered predicted sign was
+# It measures the *direction* of a charge change, not its *severity*, despite sitting in a
+# group we had named "physicochemical severity". We found this after seeing the coefficient, so
+# correcting the measurement would have been improper (Part 2.12). Instead we corrected the
+# label and ran the absolute version as a declared post-hoc sensitivity (5.2.4). On the current
+# cohort neither version is distinguishable from zero. **The remaining limitation is that the group's pre-registered predicted sign was
 # justified by "severity", so it cannot be scored as confirmed — the analysis marks it `n/a`.**
 #
 # **6. Feature provenance is unconfirmed.** The tools that generated the 137 biophysical
@@ -3580,7 +3675,7 @@ ecd1.report()
 # 1. **The conservation result survived every robustness check we threw at it, yet we still
 #    call it exploratory rather than confirmatory. Justify that.**
 #
-# 2. **We report ROC-AUC 0.833 as the headline. Explain to someone with no statistics
+# 2. **We report ROC-AUC 0.821 as the headline. Explain to someone with no statistics
 #    background what that number means, without using the words "area" or "curve".**
 #
 # 3. **Limitation 5 says the `deltaPI` result is "real but the label on it was wrong". What
@@ -3594,7 +3689,7 @@ ecd1.report()
 #    Robustness under probing shows an effect is not an artefact; it does not move a result
 #    across a pre-registration boundary that was set in advance.
 # 2. Pick one variant of each type at random. The model gives the AM-direction one a higher
-#    score about 83 times out of 100.
+#    score about 82 times out of 100.
 # 3. The feature measures the direction of a charge change (more basic / less basic), not how
 #    large the change is. The group was named "severity", which implies magnitude. We didn't
 #    swap in the absolute value because we only noticed after seeing the coefficient — so the
@@ -3664,7 +3759,7 @@ ecd1.report()
 # tool calls it pathogenic*, given that they disagree.
 #
 # **"A confirmed coefficient means we know the true effect size."** No. The interval for
-# `DDmut_score` spans −1.73 to −0.14 — a more-than-tenfold range. We are confident of the
+# `DDmut_score` spans −2.20 to −0.08 — a more-than-twentyfold range. We are confident of the
 # direction, not the magnitude.
 #
 # **"The conservation result contradicts the prediction, so the prediction was wrong."**
@@ -3689,14 +3784,14 @@ ecd1.report()
 # 2. **Design the sabotage.** If you wanted this analysis to produce an impressive but false
 #    result, which single decision would you change, and which safeguard would stop you?
 #
-# 3. **A reviewer says: "your minority class is only 64 variants — this is underpowered and
+# 3. **A reviewer says: "your minority class is only 40 variants — this is underpowered and
 #    should not be published."** Write a two-sentence response that neither dismisses the
 #    criticism nor abandons the result.
 #
 # 4. **Why is it methodologically important that the feature-selection procedure never sees
 #    the outcome variable, given that we later fit a model that obviously does see it?**
 #
-# 5. **Suppose the gnomAD comparison had shown `DDmut_score` flipping from −0.83 to +0.40.**
+# 5. **Suppose the gnomAD comparison had shown `DDmut_score` flipping from −1.02 to +0.40.**
 #    What would that have implied, and how would it have changed the conclusions?
 
 # %% [markdown]
@@ -3704,8 +3799,9 @@ ecd1.report()
 # ## End of notebook
 #
 # **What was established:** the direction of AlphaMissense/ESM1b disagreement in ABCA4 is
-# predictable from biophysical properties (ROC-AUC 0.833 ± 0.025), driven primarily by protein
-# destabilisation and burial.
+# predictable from biophysical properties (ROC-AUC 0.821 ± 0.075), driven primarily by protein
+# destabilisation. Burial points the same way but, on the redefined cohort, falls short of
+# confirmation.
 #
 # **What remains open:** why conservation behaves opposite to prediction, whether this
 # generalises beyond ABCA4, and — underneath everything — which tool is actually right, which
@@ -3729,6 +3825,7 @@ _fingerprint = {
     "counts": {
         "annotated": len(feat_raw),
         "dual_scored": n_dual,
+        "after_source_exclusion": n_src,
         "analysis_cohort": n_incl,
         "discordant": len(disc),
         "ambiguous_band": int(disc["am_ambiguous"].sum()),

@@ -73,8 +73,9 @@ def report() -> int:
     print("1. Discrimination — cross-validated ROC-AUC, the same outer split for all three\n")
     for label, cv in [("primary", prim_cv), ("restricted C (3)", shr_cv), ("Firth (4)", fir_cv)]:
         chosen = cv.get("chosen_C")
-        extra = (f"   C chosen by outer fold: {dict(pd.Series(chosen).value_counts().sort_index())}"
-                 if chosen else "   no C to choose")
+        counts = {float(k): int(n) for k, n in pd.Series(chosen).value_counts().sort_index().items()} \
+            if chosen else {}
+        extra = (f"   C chosen by outer fold: {counts}" if chosen else "   no C to choose")
         print(f"  {label:<18} {cv['mean']:.3f} +/- {cv['sd']:.3f}{extra}")
 
     print("\n2. Point estimates — one fit to the whole cohort\n")
