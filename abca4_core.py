@@ -7,10 +7,8 @@ and `test_equivalence.py` is designed to catch it.
 Nothing here prints or plots except where explicitly named `*_plot`. Functions take data and
 return data, so they can be tested without a notebook.
 
-Reference values (recorded 2026-09-18, environment pinned in requirements.txt):
-    cohort_analysis      3405        primary_auc_mean     0.833
-    discordant_total      958        primary_n             301
-    primary_am_direction   64        permutation_p       0.005
+The headline numbers are locked in reference_fingerprint.json, not copied here: a copy in a
+docstring is a number that can go stale without anything noticing.
 """
 
 from __future__ import annotations
@@ -41,7 +39,12 @@ AM_PATHOGENIC = 0.564       # Cheng et al. 2023, Science — threshold for 90% p
 AM_AMBIGUOUS_LOW = 0.34     # below this AlphaMissense reports "likely benign"
 ESM_PATHOGENIC = -7.5       # Brandes et al. 2023, Nat Genet — TPR 81% / TNR 82%
 
-EXCLUDED_SOURCES = ["COSMIC", "Cornelis et al., 2022"]
+# Both match literal strings in the dataset. Cornelis et al. ("Cornelis et al., 2022" in the
+# Source column; the paper is 2023) was excluded until 2026-09-24 and is now included on
+# supervisor instruction, as expert-curated labels. VUS are removed from every cohort: without a
+# reliable label there is no frame of reference for which tool called a variant correctly.
+EXCLUDED_SOURCES = ["COSMIC"]
+EXCLUDED_SIGNIFICANCE = ["VUS"]
 
 C_GRID = [0.1, 0.3, 1.0, 3.0, 10.0]                                # original, kept for the boundary check
 C_GRID_EXTENDED = [0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0]    # used throughout
@@ -133,6 +136,8 @@ def build_cohorts(raw: dict[str, pd.DataFrame]) -> dict:
     df = df[df[["esm1b", "am"]].notna().all(axis=1)].copy()
     counts["dual_scored"] = len(df)
     df = df[~df["Source"].isin(EXCLUDED_SOURCES)].copy()
+    counts["after_source_exclusion"] = len(df)
+    df = df[~df["Significance"].isin(EXCLUDED_SIGNIFICANCE)].copy()
     counts["analysis_cohort"] = len(df)
 
     df["am_pathogenic"] = df["am"] >= AM_PATHOGENIC

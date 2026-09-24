@@ -1520,7 +1520,8 @@ RANDOM_STATE: 42          # fixed seed, every stochastic step
 AM_PATHOGENIC: 0.564      # AlphaMissense pathogenic cutoff, published
 AM_AMBIGUOUS_LOW: 0.34    # lower edge of the AlphaMissense ambiguous band
 ESM_PATHOGENIC: -7.5      # ESM1b pathogenic cutoff, published
-EXCLUDED_SOURCES: ["COSMIC", "Cornelis et al., 2022"]   # literal Source strings; the paper is 2023
+EXCLUDED_SOURCES: ["COSMIC"]                           # literal Source strings; Cornelis included from 2026-09-24
+EXCLUDED_SIGNIFICANCE: ["VUS"]                         # literal Significance strings; removed from every cohort
 C_GRID: [0.1, 0.3, 1.0, 3.0, 10.0]                      # original grid, kept for the boundary check
 C_GRID_EXTENDED: [0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0]   # grid used throughout
 C_GRID_SHRINK: [0.001, 0.003, 0.01, 0.03]               # sensitivity 3: strong shrinkage only
