@@ -1476,6 +1476,26 @@ Firth, which PubMed does not index, against Crossref):
    CLAUDE.md, sensitivity scripts, deck) updated from the executed output.
 5. Results recorded below, dated, and judged against the rules above.
 
+### Addendum 2026-09-24 — the secondary tier's group-6 representative changed
+
+Committed before any secondary-tier model was fitted to the redefined cohort.
+
+The entry above says outcome-blind selection returns the same five representatives. That holds
+for the primary tier. In the secondary tier, group 6 changes: on the redefined cohort `d_Hbond`
+is eliminated at the VIF stage, at VIF 5.09 against the 5.0 cutoff (it survived on the superseded
+cohort). The representative is therefore `d_Hydrophobic`, the next member of the pre-declared
+preference list (`d_Hbond`, `d_Hydrophobic`, `d_VDW`, `d_Ionic`). The secondary tier is
+`DDmut_score`, `Consurf_score`, `MTR_score`, `HH:1.50`, `Envision_deltaPI`, `d_Hydrophobic`,
+`IUPRED_score`, `Demask_matrix`, and 46 features survive the filters, against 51 before. The
+rule is applied as written. The cutoff is not moved to keep `d_Hbond`, just as it was not moved
+to keep `Envision_deltavolume`.
+
+**Expected sign.** Group 6 predicts that interaction disruption favours the AlphaMissense
+direction. The notebooks score `d_Hbond` with an expected coefficient of −1, reading the `d_*`
+columns as the change in the number of contacts, so that a loss is negative. `d_Hydrophobic` is
+the same kind of Arpeggio change column and is scored the same way: expected −1, "interaction
+disruption → AM-direction". The secondary tier remains hypothesis-generating only.
+
 ---
 
 ## Declared parameters
