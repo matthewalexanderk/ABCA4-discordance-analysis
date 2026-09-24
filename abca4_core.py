@@ -23,6 +23,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.special import expit
+from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold
@@ -43,12 +45,20 @@ EXCLUDED_SOURCES = ["COSMIC", "Cornelis et al., 2022"]
 
 C_GRID = [0.1, 0.3, 1.0, 3.0, 10.0]                                # original, kept for the boundary check
 C_GRID_EXTENDED = [0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0]    # used throughout
+C_GRID_SHRINK = [0.001, 0.003, 0.01, 0.03]                         # sensitivity 3: strong shrinkage only
+FIRTH_TOL, FIRTH_MAX_ITER = 1e-8, 100                              # sensitivity 4: Firth convergence
 N_OUTER, N_INNER = 5, 3
 N_BOOT, N_BOOT_ROBUST = 1000, 500
 N_PERM, PERM_C = 200, 0.03
 
 CORR_CUTOFF, VIF_CUTOFF = 0.99, 5.0
 PRIMARY_BUDGET, SECONDARY_BUDGET = 5, 8
+
+# The pre-registered predictions, as corrected on documentary grounds on 2026-09-17 ("Sign
+# conventions" in analysis_plan.md). Positive = the AlphaMissense direction. Envision_deltaPI is
+# absent on purpose: its group's prediction rested on "severity", which a signed difference does
+# not measure, so no valid prediction attaches to it.
+PREDICTED_SIGN = {"DDmut_score": -1, "Consurf_score": +1, "MTR_score": +1, "HH:1.50": +1}
 
 METADATA_COLUMNS = {
     "key", "Variant", "Significance", "Source", "Annotation", "Position", "position",
@@ -353,14 +363,131 @@ def fit_final(frame: pd.DataFrame, features: list[str], c_grid=None):
             pd.Series(clf.coef_[0], index=features))
 
 
+# --------------------------------------------------------------------------------------
+# Firth-penalised logistic regression — pre-registered sensitivity 4
+# --------------------------------------------------------------------------------------
+class FirthConvergenceError(ValueError):
+    """A Firth fit that did not converge within its iteration limit.
+
+    A ValueError on purpose: bootstrap_coefficients already counts a ValueError as a discarded
+    resample and warns with the total, so a failed fit is disclosed rather than kept.
+    """
+
+
+class FirthLogisticRegression(ClassifierMixin, BaseEstimator):
+    """Logistic regression maximising log L + 1/2 log det I, Firth's penalty (a Jeffreys prior).
+
+    The penalty removes the first-order small-sample bias of maximum likelihood and keeps the
+    estimates finite under separation (Firth 1993; Heinze & Schemper 2002), which is why
+    sensitivity 4 uses it at EPV 5.6. Fitted by Newton-Raphson on the modified score
+
+        U*(b) = Z'(y - p + h (1/2 - p)),   h = diagonal of the weighted hat matrix,
+
+    where Z is the design with an intercept column. The intercept is penalised along with the
+    slopes, as in logistf. Unweighted by design: class weights would change the penalty itself
+    (analysis_plan.md, sensitivity 4). Convergence means max |U*| < tol, so a returned fit
+    satisfies its own estimating equation.
+    """
+
+    def __init__(self, tol: float = FIRTH_TOL, max_iter: int = FIRTH_MAX_ITER):
+        self.tol = tol
+        self.max_iter = max_iter
+
+    @staticmethod
+    def modified_score(beta: np.ndarray, Z: np.ndarray, y: np.ndarray):
+        """Firth's modified score and the Fisher information, both at beta."""
+        p = expit(Z @ beta)
+        w = p * (1.0 - p)
+        info = Z.T @ (Z * w[:, None])
+        h = w * np.einsum("ij,ji->i", Z, np.linalg.solve(info, Z.T))
+        return Z.T @ (y - p + h * (0.5 - p)), info
+
+    @staticmethod
+    def penalised_loglik(beta: np.ndarray, Z: np.ndarray, y: np.ndarray) -> float:
+        """log L(beta) + 1/2 log det I(beta): the objective the fit maximises."""
+        eta = Z @ beta
+        p = expit(eta)
+        sign, logdet = np.linalg.slogdet(Z.T @ (Z * (p * (1.0 - p))[:, None]))
+        if sign <= 0:
+            return -np.inf
+        return float(np.sum(y * eta - np.logaddexp(0.0, eta)) + 0.5 * logdet)
+
+    def fit(self, X, y):
+        Z = np.column_stack([np.ones(len(X)), np.asarray(X, dtype=float)])
+        y = np.asarray(y, dtype=float)
+        self.classes_ = np.array([0, 1])
+        beta = np.zeros(Z.shape[1])
+        current = self.penalised_loglik(beta, Z, y)
+        for it in range(self.max_iter + 1):
+            score, info = self.modified_score(beta, Z, y)
+            if np.max(np.abs(score)) < self.tol:
+                break
+            if it == self.max_iter:
+                raise FirthConvergenceError(
+                    f"Firth fit not converged after {self.max_iter} iterations "
+                    f"(max |modified score| {np.max(np.abs(score)):.2e}, tolerance {self.tol:g})")
+            step = np.linalg.solve(info, score)
+            # Cap any one coefficient's step at 5, as logistf does: under separation the first
+            # Newton steps can be enormous. The cap shapes the path, not the solution.
+            step *= min(1.0, 5.0 / np.max(np.abs(step)))
+            # Halve the step while it lowers the objective. The relative slack stops rounding
+            # noise near the optimum from being mistaken for a decrease.
+            for _ in range(30):
+                value = self.penalised_loglik(beta + step, Z, y)
+                if value >= current - 1e-12 * (1.0 + abs(current)):
+                    break
+                step /= 2
+            beta, current = beta + step, value
+        self.n_iter_ = it
+        self.intercept_ = beta[:1].copy()
+        self.coef_ = beta[1:].reshape(1, -1).copy()
+        return self
+
+    def decision_function(self, X) -> np.ndarray:
+        return np.asarray(X, dtype=float) @ self.coef_[0] + self.intercept_[0]
+
+    def predict_proba(self, X) -> np.ndarray:
+        p = expit(self.decision_function(X))
+        return np.column_stack([1.0 - p, p])
+
+    def predict(self, X) -> np.ndarray:
+        return (self.decision_function(X) > 0).astype(int)
+
+
+def make_firth_pipeline() -> Pipeline:
+    """As make_pipeline, scaler inside, with the Firth fit in place of the L2 one."""
+    return Pipeline([("scale", StandardScaler()), ("clf", FirthLogisticRegression())])
+
+
+def firth_cv(frame: pd.DataFrame, features: list[str]) -> dict:
+    """Cross-validated ROC-AUC of the Firth fit, on the same outer split as nested_cv.
+
+    No inner loop: Firth has no tuning parameter, so there is nothing to select.
+    """
+    X, y, groups = build_xy(frame, features)
+    outer = StratifiedGroupKFold(n_splits=N_OUTER, shuffle=True, random_state=RANDOM_STATE)
+    aucs = []
+    for tr, te in outer.split(X, y, groups):
+        pipe = make_firth_pipeline().fit(X.iloc[tr], y.iloc[tr])
+        aucs.append(roc_auc_score(y.iloc[te], pipe.predict_proba(X.iloc[te])[:, 1]))
+    return {"aucs": aucs, "mean": float(np.mean(aucs)), "sd": float(np.std(aucs, ddof=1))}
+
+
 def bootstrap_coefficients(frame: pd.DataFrame, features: list[str],
-                           n_boot: int = N_BOOT, c_grid=None) -> pd.DataFrame:
+                           n_boot: int = N_BOOT, c_grid=None,
+                           estimator: str = "l2") -> pd.DataFrame:
     """Resamples RESIDUE POSITIONS, not rows.
 
     Rows at one position share their position-level feature values, so a row bootstrap would
     treat duplicated information as independent and produce intervals that are too narrow.
     C is re-selected inside each resample so the intervals include that uncertainty.
+
+    estimator="firth" refits each resample with FirthLogisticRegression instead, which has no C
+    to select (sensitivity 4). The draws come from the same seeded generator whatever the
+    estimator, so every estimator sees the same resamples and any difference is its own.
     """
+    if estimator not in ("l2", "firth"):
+        raise ValueError(f"estimator must be 'l2' or 'firth', not {estimator!r}")
     c_grid = c_grid or C_GRID_EXTENDED
     X_full, y_full, g_full = build_xy(frame, features)
     positions = g_full.unique()
@@ -377,15 +504,20 @@ def bootstrap_coefficients(frame: pd.DataFrame, features: list[str],
         Xb = X_full.iloc[idx]
         gb = pd.Series(np.concatenate([[p] * len(idx_by_pos[p]) for p in drawn]), index=Xb.index)
         try:
+            if estimator == "firth":
+                fitted = make_firth_pipeline().fit(Xb, yb)
+                rows.append(fitted.named_steps["clf"].coef_[0])
+                continue
             inner = StratifiedGroupKFold(n_splits=N_INNER, shuffle=True, random_state=RANDOM_STATE)
             search = GridSearchCV(make_pipeline(), {"clf__C": c_grid},
                                   scoring="roc_auc", cv=inner, refit=True)
             search.fit(Xb, yb, groups=gb)
             rows.append(search.best_estimator_.named_steps["clf"].coef_[0])
         except ValueError:
-            # The one expected failure: a resample too unbalanced for the inner stratified
-            # folds. Catching Exception here once meant a genuine bug would have thinned the
-            # bootstrap silently instead of stopping it.
+            # The two expected failures: a resample too unbalanced for the inner stratified
+            # folds, and a Firth fit that did not converge (FirthConvergenceError). Catching
+            # Exception here once meant a genuine bug would have thinned the bootstrap silently
+            # instead of stopping it.
             continue
 
     boot = pd.DataFrame(rows, columns=features)
@@ -401,9 +533,29 @@ def bootstrap_coefficients(frame: pd.DataFrame, features: list[str],
     if len(boot) < n_boot:
         warnings.warn(
             f"bootstrap: {n_boot - len(boot)} of {n_boot} resamples were discarded "
-            f"(single-class draw or inner-search failure); intervals rest on {len(boot)}.",
+            f"(single-class draw, inner-search failure or non-converged fit); "
+            f"intervals rest on {len(boot)}.",
             RuntimeWarning, stacklevel=2)
     return summary
+
+
+def verdicts(summary: pd.DataFrame) -> dict[str, str]:
+    """Each feature's verdict against PREDICTED_SIGN, from a bootstrap summary.
+
+    CONFIRMED: the interval excludes zero on the predicted side. CONTRADICTED: it excludes zero
+    on the other side. Computed rather than typed: a verdict typed into a table is right only
+    for the cohort it was typed against, and the cohort was redefined on 2026-09-24.
+    """
+    out = {}
+    for f, r in summary.iterrows():
+        want = PREDICTED_SIGN.get(f)
+        if want is None:
+            out[f] = "no prediction"
+        elif not r["excludes_0"]:
+            out[f] = "not confirmed"
+        else:
+            out[f] = "CONFIRMED" if np.sign(r["mean"]) == want else "CONTRADICTED"
+    return out
 
 
 def permutation_null(frame: pd.DataFrame, features: list[str],
@@ -487,19 +639,26 @@ def circularity_asymmetry(frame: pd.DataFrame, features: list[str],
 
     groups = {k: (features if v is None else v) for k, v in CIRC_GROUPS.items()}
 
-    def asym(idx: np.ndarray, cols: list[str]) -> float:
+    def r2_pair(idx: np.ndarray, cols: list[str]) -> tuple[float, float]:
         d, n = df.iloc[idx], num.iloc[idx]
         z = lambda v: (v - v.mean()) / v.std(ddof=0)          # noqa: E731
         X = StandardScaler().fit_transform(n[cols])
         am, esm = z(d["am"]), z(-d["esm1b"])
-        return (LinearRegression().fit(X, am).score(X, am)
-                - LinearRegression().fit(X, esm).score(X, esm))
+        return (LinearRegression().fit(X, am).score(X, am),
+                LinearRegression().fit(X, esm).score(X, esm))
+
+    def asym(idx: np.ndarray, cols: list[str]) -> float:
+        r2_am, r2_esm = r2_pair(idx, cols)
+        return r2_am - r2_esm
 
     positions = df["position"].unique()
     idx_by_pos = {p: np.flatnonzero(df["position"].values == p) for p in positions}
     rng = np.random.default_rng(RANDOM_STATE)
 
-    point = {k: asym(np.arange(len(df)), c) for k, c in groups.items()}
+    # Each tool's own R^2, reported beside the asymmetry: a feature can explain both tools
+    # strongly and still contribute nothing directional, and the prose says so with numbers.
+    pairs = {k: r2_pair(np.arange(len(df)), c) for k, c in groups.items()}
+    point = {k: a - e for k, (a, e) in pairs.items()}
     draws: dict[str, list[float]] = {k: [] for k in groups}
     for _ in range(n_boot):
         drawn = rng.choice(positions, size=len(positions), replace=True)
@@ -508,6 +667,8 @@ def circularity_asymmetry(frame: pd.DataFrame, features: list[str],
             draws[k].append(asym(idx, cols))
 
     out = pd.DataFrame({
+        "r2_am": {k: a for k, (a, _) in pairs.items()},
+        "r2_esm": {k: e for k, (_, e) in pairs.items()},
         "asymmetry": pd.Series(point),
         "CI_2.5%": {k: float(np.percentile(v, 2.5)) for k, v in draws.items()},
         "CI_97.5%": {k: float(np.percentile(v, 97.5)) for k, v in draws.items()},

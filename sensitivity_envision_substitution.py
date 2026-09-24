@@ -6,9 +6,12 @@ before execution.
 
 Group 5 has no valid predicted sign, so this tests nothing about group 5. It is a robustness
 check on the other four features: `Envision_deltavolume` is the FIRST preference for the
-group and was displaced only by falling at VIF 5.4 against a 5.0 cutoff. If the confirmed
+group and was displaced only by falling marginally above the 5.0 VIF cutoff. If the confirmed
 coefficients are indifferent to which Envision delta occupies the slot, that marginal call
 did not determine the result.
+
+Re-run unchanged on the cohort redefined on 2026-09-24. The findings under test are whichever
+ones the primary confirms, read from its bootstrap rather than typed in.
 
     python sensitivity_envision_substitution.py
 """
@@ -22,7 +25,6 @@ import pandas as pd
 import abca4_core as core
 
 SWAP_OUT, SWAP_IN = "Envision_deltaPI", "Envision_deltavolume"
-PREDICTED = {"DDmut_score": -1, "HH:1.50": +1}   # declared before running
 
 
 def report() -> int:
@@ -43,7 +45,7 @@ def report() -> int:
     print("Pre-registered sensitivity 2: group-5 representative substituted\n")
     print(f"  out : {SWAP_OUT}")
     print(f"  in  : {SWAP_IN}")
-    print(f"  correlation between them: {a.corr(b):+.3f}  (near-independent, so a real swap)\n")
+    print(f"  correlation between them: {a.corr(b):+.3f}\n")
 
     out = {}
     for label, feats in [("primary", primary), ("substituted", substituted)]:
@@ -68,14 +70,22 @@ def report() -> int:
               f"{'excludes 0' if r['excludes_0'] else 'spans 0'}")
 
     print("\n3. Verdict against the rule declared before running\n")
+    # The findings under test are the ones the primary confirms, read from the primary bootstrap
+    # just computed — the cohort was redefined on 2026-09-24 after this was first written.
+    tested = {f: core.PREDICTED_SIGN[f] for f, v in core.verdicts(pb).items() if v == "CONFIRMED"}
+    if not tested:
+        print("  The primary confirms no feature, so the rule has nothing to test.")
+        print("  Sections 1 and 2 are descriptive.")
+        print("  RESULT: no confirmed finding to test")
+        return 0
     allheld = True
-    for f, want in PREDICTED.items():
+    for f, want in tested.items():
         r = sb.loc[f]
         held = (np.sign(r["mean"]) == want) and bool(r["excludes_0"])
         allheld &= held
         print(f"  {f:<20} {r['mean']:+.3f} [{r['CI_2.5%']:+.3f},{r['CI_97.5%']:+.3f}]   "
               f"{'HOLDS' if held else 'FAILS'}")
-    print(f"\n  Declared rule: both confirmed signs hold, intervals excluding zero,")
+    print(f"\n  Declared rule: every confirmed sign holds, interval excluding zero,")
     print(f"  under the substitution.")
     print(f"  RESULT: {'the confirmed findings survive the substitution' if allheld else 'the rule is not met'}")
     return 0

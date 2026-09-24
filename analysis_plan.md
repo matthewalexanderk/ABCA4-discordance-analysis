@@ -1503,6 +1503,9 @@ ESM_PATHOGENIC: -7.5      # ESM1b pathogenic cutoff, published
 EXCLUDED_SOURCES: ["COSMIC", "Cornelis et al., 2022"]   # literal Source strings; the paper is 2023
 C_GRID: [0.1, 0.3, 1.0, 3.0, 10.0]                      # original grid, kept for the boundary check
 C_GRID_EXTENDED: [0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0]   # grid used throughout
+C_GRID_SHRINK: [0.001, 0.003, 0.01, 0.03]               # sensitivity 3: strong shrinkage only
+FIRTH_TOL: 1.0e-8         # sensitivity 4: converged when max |modified score| is below this
+FIRTH_MAX_ITER: 100       # sensitivity 4: Newton-Raphson iteration limit
 N_OUTER: 5                # outer cross-validation folds
 N_INNER: 3                # inner folds, for choosing C
 N_BOOT: 1000              # bootstrap resamples, primary results
@@ -1513,4 +1516,5 @@ CORR_CUTOFF: 0.99         # near-duplicate feature removal
 VIF_CUTOFF: 5.0           # iterative VIF elimination
 PRIMARY_BUDGET: 5         # features in the confirmatory model
 SECONDARY_BUDGET: 8       # features in the exploratory model
+PREDICTED_SIGN: {"DDmut_score": -1, "Consurf_score": 1, "MTR_score": 1, "HH:1.50": 1}   # sign-corrected 2026-09-17; + = AM-direction
 ```

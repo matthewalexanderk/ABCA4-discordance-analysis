@@ -155,13 +155,19 @@ def check_prose_values(reference: dict) -> list[str]:
     if not DESCRIPTIONS.exists():
         return []
     spec = json.loads(DESCRIPTIONS.read_text())
+    # The panel is named by its cohort size, so the name comes from the reference, not from a
+    # typed string. A typed "n=301" would stop matching the day the cohort changed, and a missing
+    # panel used to return no problems at all — switching this check off without a word.
+    panel = f"without gnomAD (primary, n={reference.get('counts', {}).get('primary')})"
     rows = (spec.get("forest_primary_gnomad.png", {})
                 .get("values", {})
-                .get("without gnomAD (primary, n=301)", []))
+                .get(panel, []))
     means = reference.get("bootstrap_mean", {})
     excl = reference.get("bootstrap_excludes_0", {})
-    if not rows or not means:
-        return []
+    if not means:
+        return []           # a structural reference has no bootstrap to check against
+    if not rows:
+        return [f"PROSE     {DESCRIPTIONS}: no {panel!r} panel to check against the fingerprint"]
 
     problems = []
     for row in rows:

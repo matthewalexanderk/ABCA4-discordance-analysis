@@ -3,12 +3,14 @@
 
 Declared in analysis_plan.md as sensitivity 4 and never run. The design — grid, exclusions,
 fixed specification, decision rule, and a confound that limits what the test can show — was
-written into analysis_plan.md and committed BEFORE this was executed.
+written into analysis_plan.md and committed BEFORE this was executed. It is re-run unchanged on
+the cohort redefined on 2026-09-24; the findings under test are whichever ones the primary
+confirms, read from its bootstrap rather than typed in.
 
 Why it matters: -7.5 was chosen as the intersection of the pathogenic and benign ESM1b
 distributions on a cross-gene benchmark. On ABCA4 alone that intersection sits at -8.5, so
-the published cutoff lies inside this protein's benign tail, and the class ratio moves from
-roughly 4:1 to roughly 1:1 across the grid.
+the published cutoff lies inside this protein's benign tail, and the class balance changes
+substantially across the grid.
 
     python sensitivity_esm_threshold.py
 """
@@ -23,8 +25,6 @@ import abca4_core as core
 
 GRID = [-7.0, -7.5, -8.0, -8.5, -9.0]
 PUBLISHED, ABCA4_SPECIFIC = -7.5, -8.5
-# Declared before running. Positive = AM-direction.
-PREDICTED = {"DDmut_score": -1, "HH:1.50": +1}
 
 
 def cohort_at(threshold: float) -> tuple[pd.DataFrame, dict]:
@@ -70,19 +70,25 @@ def report() -> int:
     print("1. Cohort and performance at each threshold\n")
     print(flow.to_string(index=False), "\n")
 
-    print("2. Coefficients — the two confirmed predictions\n")
-    print(f"  {'threshold':>10}  " + "  ".join(f"{f:>34}" for f in PREDICTED))
-    verdicts = {f: [] for f in PREDICTED}
-    for thr in GRID:
-        b = boots[thr]
-        cells = []
-        for f in PREDICTED:
-            r = b.loc[f]
-            held = (np.sign(r["mean"]) == PREDICTED[f]) and bool(r["excludes_0"])
-            verdicts[f].append(held)
-            cells.append(f"{r['mean']:+.3f} [{r['CI_2.5%']:+.3f},{r['CI_97.5%']:+.3f}] "
-                          f"{'HOLDS' if held else 'fails'}")
-        print(f"  {thr:>10.1f}  " + "  ".join(f"{c:>34}" for c in cells))
+    # The findings under test are the ones the primary confirms. -7.5 IS the primary cohort and
+    # this is the headline bootstrap call, so these are the headline verdicts — read from the
+    # result, because the cohort was redefined on 2026-09-24 after this was first written.
+    tested = {f: core.PREDICTED_SIGN[f] for f, v in core.verdicts(boots[PUBLISHED]).items()
+              if v == "CONFIRMED"}
+    print(f"2. Coefficients — the findings the primary confirms: {list(tested) or 'none'}\n")
+    verdicts = {f: [] for f in tested}
+    if tested:
+        print(f"  {'threshold':>10}  " + "  ".join(f"{f:>34}" for f in tested))
+        for thr in GRID:
+            b = boots[thr]
+            cells = []
+            for f in tested:
+                r = b.loc[f]
+                held = (np.sign(r["mean"]) == tested[f]) and bool(r["excludes_0"])
+                verdicts[f].append(held)
+                cells.append(f"{r['mean']:+.3f} [{r['CI_2.5%']:+.3f},{r['CI_97.5%']:+.3f}] "
+                              f"{'HOLDS' if held else 'fails'}")
+            print(f"  {thr:>10.1f}  " + "  ".join(f"{c:>34}" for c in cells))
 
     print("\n3. All five features, sign and significance\n")
     grid_tbl = pd.DataFrame(
@@ -102,13 +108,18 @@ def report() -> int:
         print(f"  {f:<20} " + "  ".join(f"{s:+.2f}" for s in shifts) + "   SD from the -7.5 cohort")
 
     print("\n5. Verdict against the rule declared before running\n")
+    if not tested:
+        print("  The primary confirms no feature, so the rule has nothing to test.")
+        print("  Sections 1, 3 and 4 are descriptive.")
+        print("  RESULT: no confirmed finding to test")
+        return 0
     allheld = True
     for f, v in verdicts.items():
         ok = all(v)
         allheld &= ok
         print(f"  {f:<20} holds at {sum(v)}/{len(v)} thresholds   "
               f"{'SURVIVES' if ok else 'DOES NOT SURVIVE'}")
-    print(f"\n  Declared rule: both must hold, CI excluding zero, at all five thresholds.")
+    print(f"\n  Declared rule: every confirmed sign holds, CI excluding zero, at all five thresholds.")
     print(f"  RESULT: {'the confirmed findings survive' if allheld else 'the rule is not met'}")
     return 0
 

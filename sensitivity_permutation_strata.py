@@ -2,14 +2,16 @@
 """Sensitivity: a permutation null that keeps each position's label composition intact.
 
 The primary null (`abca4_core.permutation_null`) gives every position one label via
-`groupby("position").first()`, so the three mixed-direction positions are never mixed in a
-shuffle and the AM-direction row count drifts from 64. This null instead moves each position's
-whole label vector, intact, to another position with the same number of variants. That changes
-the null in two ways: mixed positions stay mixed, and shuffles are restricted to same-size
-positions (which is what keeps the 64 / 237 split exact).
+`groupby("position").first()`, so a mixed-direction position is never mixed in a shuffle and
+the AM-direction row count can drift from the observed one. This null instead moves each
+position's whole label vector, intact, to another position with the same number of variants.
+That changes the null in two ways: mixed positions stay mixed, and shuffles are restricted to
+same-size positions (which is what keeps the class totals exact).
 
 Design, options and decision rule were written into analysis_plan.md and committed BEFORE this
-was run ("Permutation null collapses mixed-direction positions" -> addendum 2026-09-22).
+was run ("Permutation null collapses mixed-direction positions" -> addendum 2026-09-22), and it
+is re-run unchanged on the cohort redefined on 2026-09-24. There, no position carries both
+directions, so only the size restriction distinguishes it from the primary null.
 It does not replace the primary null or touch the fingerprint.
 
     python sensitivity_permutation_strata.py
@@ -109,8 +111,13 @@ def report() -> int:
     print("Verdict against the rule declared before running\n")
     print(f"  p < {P_THRESHOLD}: {p < P_THRESHOLD}    null mean within {lo}-{hi}: {lo <= null.mean() <= hi}")
     print(f"  RESULT: {'recorded simplification confirmed; primary null stands' if confirmed else 'rule not met; respecify the primary null to option B'}")
-    print("  Deviation recorded in analysis_plan.md (Result 2026-09-22): primary null retained — "
-          "see there for reasons.")
+    if not confirmed:
+        # Printed only when it applies. The 2026-09-22 run met this outcome and the plan records
+        # why the rule was not followed: the band tests a null that ignores position size, and
+        # this one conditions on it. The cohort-redefinition entry carries that reading forward.
+        print("  Deviation recorded in analysis_plan.md (Result 2026-09-22, carried forward by the")
+        print("  2026-09-24 cohort redefinition): the band is the wrong test for this conditional")
+        print("  null, and the primary null is retained. See there for reasons.")
     return 0
 
 
