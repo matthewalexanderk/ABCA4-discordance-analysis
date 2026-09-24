@@ -9,6 +9,10 @@ is intended to make the Axis 4 coefficient predictions confirmatory rather than 
 > correction 1. Readers requiring a verifiable pre-registration should treat the confirmatory
 > results as exploratory.
 
+> **Cohort redefined 2026-09-24.** On supervisor instruction, Cornelis et al. is now included and
+> VUS are excluded from every cohort. Results recorded before that date use the superseded cohort.
+> See "Cohort redefinition — 2026-09-24" below.
+
 ## ⚠️ Post-review corrections (2026-09-18)
 
 An adversarial external review of this plan and the research notes produced seven findings
@@ -128,6 +132,9 @@ The primary modelling cohort (n = 301) is:
 That is arguably the most clinically interesting framing available and it appeared nowhere in
 the previous write-up. State it.
 
+> **Superseded 2026-09-24.** With VUS excluded, the primary cohort is 126 pathogenic and 5 benign.
+> See "Cohort redefinition — 2026-09-24" below.
+
 *(The external review claimed ~94% pathogenic. That figure is wrong — it conflates the §3.5
 ground-truth set with the discordant modelling cohort.)*
 
@@ -199,6 +206,10 @@ already in ABCA4-LOVD under their own modified ACMG/AMP framework, so those labe
 secondary reinterpretation under a different standard; excluding them keeps label provenance
 evidentially consistent.
 
+> **Superseded 2026-09-24.** On supervisor instruction, Cornelis et al. is now included and VUS
+> are excluded from every cohort, not only from ground truth. The table and rationale above are
+> kept as the original record. See "Cohort redefinition — 2026-09-24" below.
+
 ## Cohort sizes after exclusions
 
 Confirmed by `analysis.py` §5 (run 2026-09-17), not estimated:
@@ -209,6 +220,10 @@ Confirmed by `analysis.py` §5 (run 2026-09-17), not estimated:
 | **Without gnomAD** | **455** | **64** | 391 | 376 | **52** |
 
 The without-gnomAD arm is the binding constraint.
+
+> **Superseded 2026-09-24.** Under the redefined cohort the primary arm is 131 variants,
+> 40 AM-direction, 110 positions and 28 AM-direction positions (EPV 5.6). See
+> "Cohort redefinition — 2026-09-24" below.
 
 ### ⚠ The feature budget is set by residue positions, not rows
 
@@ -1224,6 +1239,242 @@ Sensitivity 1: confirmed findings survive across five ESM1b thresholds, with att
 Sensitivity 2: confirmed findings survive the group-5 substitution, with attenuation and a
 materially worse model. This section is not to be deleted.
 
+
+---
+
+## Cohort redefinition — 2026-09-24, design committed before running
+
+The dataset definition was changed on supervisor instruction. This section records the change,
+the counts it produces and the design of two new sensitivity analyses. It was committed **before**
+any model was fitted to the redefined cohort. The only computations run beforehand were cohort and
+position counts (including the per-threshold table below) and the outcome-blind feature selection.
+No model was fitted.
+
+Every result recorded above this section was computed on the superseded cohort (primary n = 301,
+52 AM-direction positions). Those sections are kept unchanged as the record of what was found at
+the time. New results are recorded below, dated, and are not written over the old ones.
+
+### The instruction
+
+From the supervisor, 2026-09-24:
+
+1. **Cornelis et al., 2022 is included.** *"These are expert curated and they are the
+   classifications we trust the most."* This reverses the supervisor-specified exclusion recorded
+   under "Fixed settings" above, and the rationale given there (secondary reinterpretation under a
+   different standard) no longer governs the analysis.
+2. **VUS are excluded from the entire analysis**, not only from the labelled comparison. *"VUS
+   isn't a reliable label. Which variant the tool calls pathogenic and benign only matters when we
+   have a frame of reference for the classification of these variants."*
+3. **COSMIC stays excluded**, for the reason given under "Fixed settings".
+
+Decided by the student, 2026-09-24:
+
+4. **gnomAD variants stay out of the primary cohort.** Including them would raise events per
+   variable from 5.6 to 13.0, but AlphaMissense is tuned on population frequency: in the
+   redefined analysis cohort it calls 18.8% of gnomAD variants pathogenic against 59.7% of the
+   rest. gnomAD membership also correlates with the modelled properties, so the extra events
+   would bring a non-biological path into the estimand. The with-gnomAD arm remains a robustness
+   check only, as specified in §9.
+5. **The five-feature budget is kept** although EPV falls to 5.6. Cutting to three features would
+   meet the EPV rule, but under the §6 priority order it would drop group 4, and with it
+   `HH:1.50`, one of the two findings confirmed on the superseded cohort. Dropping a feature
+   because of what it showed would be post hoc. The EPV shortfall is stated as a limitation, and
+   two sensitivities that reduce small-sample distortion without dropping features are
+   pre-committed below.
+
+### Implementation
+
+- `EXCLUDED_SOURCES = ["COSMIC"]`. The literal `Source` string `"Cornelis et al., 2022"` is no
+  longer matched; the paper remains Cornelis et al. **2023**.
+- New constant `EXCLUDED_SIGNIFICANCE = ["VUS"]`, applied in `build_cohorts` after the source
+  exclusion, so every cohort (`merged`, `labelled`, `discordant`, `with_gnomad`, `selection`)
+  excludes VUS. It matches the literal `Significance` string, like `EXCLUDED_SOURCES`.
+- The cohort flow gains one recorded step, `after_source_exclusion`, before `analysis_cohort`.
+- The sign-corrected predictions (§6, corrected 2026-09-17) move into `abca4_core` as
+  `PREDICTED_SIGN`, with a `verdicts()` helper, so the verdicts and the findings under test are
+  computed rather than transcribed.
+- New constants for the sensitivities below: `C_GRID_SHRINK`, `FIRTH_TOL = 1e-8` and
+  `FIRTH_MAX_ITER = 100`.
+- Every constant named here, `PREDICTED_SIGN` included, enters the Declared parameters block in the
+  same commit as the code that introduces or changes it, so the gate never sees them disagree.
+
+### Counts under the new definition — verified 2026-09-24
+
+Computed from `build_cohorts` with the new rules, not estimated.
+
+| Step | n |
+|---|---|
+| Annotated | 3,915 |
+| Scored by both tools | 3,911 |
+| After excluding COSMIC (455) | 3,456 |
+| **After excluding VUS (812) = analysis cohort** | **2,644** |
+| Labelled cohort | 2,644 (1,803 benign, 841 pathogenic) |
+| Discordant | 739 (657 ESM-direction, 82 AM-direction) |
+| AlphaMissense ambiguous band (all ESM-direction) | 262 |
+| With-gnomAD arm | 477 (82 AM-direction, 65 AM-direction positions) |
+| **Primary cohort** | **131 (40 AM-direction, 91 ESM-direction)** |
+| Primary unique positions | 110 |
+| **Primary AM-direction positions** | **28** |
+
+Primary composition: **126 pathogenic, 5 benign**. By source: ClinVar 93, LOVD 37, Cornelis 1.
+Of the 51 Cornelis variants, all are dual-scored and enter the labelled cohort; 10 are discordant,
+9 of those fall in the ambiguous band, and 1 reaches the primary cohort. No Cornelis variant
+duplicates a variant key from another source. As a consistency check, the superseded primary
+cohort of 301 held 130 non-VUS variants; adding the one Cornelis variant gives 131.
+
+**Events per variable.** 28 AM-direction positions over 5 features gives **EPV 5.6**, down from
+10.4. The eight-feature exploratory tier falls to EPV 3.5.
+
+**Outcome-blind selection is unchanged.** Run on the new primary cohort, `select_features` returns
+the same five representatives, in the same order: `DDmut_score`, `Consurf_score`, `MTR_score`,
+`HH:1.50`, `Envision_deltaPI`. Selection does not use the outcome, so running it before this
+commit does not compromise the design.
+
+### What the redefinition changes in interpretation
+
+Post-review correction 5 described the superseded cohort as "predominantly modelling disagreement
+among variants nobody has classified" (56.8% VUS). That description no longer applies: the primary
+cohort is now **96% labelled pathogenic**. The response variable is unchanged — direction of
+disagreement, not pathogenicity — but in this cohort an ESM-direction variant is almost always a
+labelled-pathogenic variant that AlphaMissense calls benign, and an AM-direction variant one that
+ESM1b calls benign. The results must be read with that in mind, and the existing circularity
+diagnostic applies with more force, since the labels now define the cohort as well as the
+comparison.
+
+### Analyses re-run on the redefined cohort, unchanged
+
+Everything below is re-run with its committed specification. None of it is re-designed in light of
+the new counts.
+
+- **Primary and secondary models** (§7–§9), fingerprint regenerated with `--update --full`. The
+  verdict rule is unchanged: a feature is **confirmed** if its 1,000-resample position-level
+  bootstrap interval excludes zero in the pre-registered, sign-corrected direction (`DDmut_score`
+  −, `Consurf_score` +, `MTR_score` +, `HH:1.50` +; `Envision_deltaPI` has no prediction).
+- **Sensitivity 1, ESM1b threshold.** Grid −7.0, −7.5, −8.0, −8.5, −9.0 and N_BOOT 1,000,
+  unchanged. For the record, the redefined cohort at each threshold, computed before running:
+
+  | Threshold | n | AM-dir | AM-dir positions | EPV (AM-dir positions ÷ 5) |
+  |---|---|---|---|---|
+  | −7.0 | 143 | 38 | 27 | 5.4 |
+  | **−7.5** | **131** | **40** | **28** | **5.6** |
+  | −8.0 | 128 | 47 | 35 | 7.0 |
+  | −8.5 | 133 | 63 | 49 | 9.8 |
+  | −9.0 | 139 | 79 | 61 | 12.2 |
+
+  EPV is given as the script reports it, from AM-direction positions. At −9.0 AM-direction becomes
+  the larger class, and the minority is ESM-direction (60 rows at 54 positions, EPV 10.8 on that
+  count); this is reported, not acted on. −6.5 remains excluded (now 21 AM-direction positions,
+  EPV 4.2).
+- **Sensitivity 2, `Envision_deltavolume` substituted.** Unchanged.
+- **Stratified permutation null.** Re-run as designed. In the redefined primary cohort **no position
+  carries both directions**, so the mixed-position concern that motivated it does not arise; the
+  size restriction remains (98 × 1, 8 × 2, 3 × 4, 1 × 5 variants per position; the five-variant
+  position is again fixed). The 0.48–0.52 band is still the wrong test for a conditional null, for
+  the reason recorded on 2026-09-22; the result is reported beside the primary null as before.
+- **Circularity diagnostic.** Unchanged in specification. It runs on every dual-scored variant in
+  the analysis cohort, which now excludes VUS: 2,644 variants at 1,587 positions (previously 3,405
+  at 1,808).
+- **Exploratory ECD1 analysis.** Re-run and reported as exploratory, as before.
+
+**For every sensitivity, the findings under test are those the redefined primary confirms**, not
+the two confirmed on the superseded cohort. A sensitivity cannot promote a feature: if a feature
+not confirmed in the primary has an interval excluding zero under a sensitivity, that is reported
+descriptively and confirms nothing. If the primary confirms no feature, every sensitivity is still
+run and reported descriptively.
+
+### New sensitivity 3 — stronger shrinkage (restricted `C` grid)
+
+**Why.** At EPV 5.6, resamples in which the inner search picks weak shrinkage can inflate
+coefficients and widen their spread. Restricting the grid to strong shrinkage asks whether the
+confirmed signs depend on those resamples.
+
+**Specification.** Identical to the primary — same cohort, five features, pipeline,
+`class_weight="balanced"`, nested CV, 1,000 position-level bootstrap resamples with `C`
+re-selected inside each, drawn with the primary's seed and so the same resamples — except that `C`
+is chosen from **`C_GRID_SHRINK = [0.001, 0.003, 0.01, 0.03]`** instead of `C_GRID_EXTENDED`.
+The upper bound, 0.03, is the value the primary selected on the superseded cohort and the value
+`PERM_C` fixes; no resample can therefore choose weaker shrinkage than the analysis has previously
+relied on. 0.001 extends the grid one step below `C_GRID_EXTENDED`'s floor. Chosen before any fit
+to the redefined cohort.
+
+### New sensitivity 4 — Firth penalised logistic regression
+
+**Why.** Firth's penalty (Jeffreys prior) removes the first-order small-sample bias of maximum
+likelihood coefficients and gives finite estimates under separation (Firth 1993; Heinze & Schemper
+2002). It is the standard alternative to relying on an EPV rule, whose support in simulation is
+weak (van Smeden et al. 2016). It needs no tuning parameter, so it also removes `C` selection as a
+source of variation.
+
+**Specification.**
+- Same cohort and five features; features standardised inside each fit, as in the primary.
+- **Unweighted.** Firth's correction is itself the small-sample remedy, and class weighting would
+  alter the penalty term. Imbalance biases Firth's predicted probabilities towards one half, but
+  not its coefficients (Puhr et al. 2017), and the coefficients are what is tested. The AUC is
+  rank-based and unaffected by the intercept.
+- Fitted by Newton–Raphson on Firth's modified score, implemented in `abca4_core`
+  (`FIRTH_TOL = 1e-8`, at most `FIRTH_MAX_ITER = 100` iterations; no new dependency). Before use
+  it is checked on synthetic data only: the modified score is zero at the solution; it agrees
+  with a direct numerical maximisation of the penalised log-likelihood by `scipy.optimize`; on a
+  large sample without separation it agrees with unpenalised `statsmodels` `Logit`; on a perfectly
+  separated sample it returns finite estimates.
+- Inference: **1,000 position-level bootstrap resamples**, `RANDOM_STATE = 42`, mean and 95%
+  percentile interval per coefficient. The seed is shared, so the primary, sensitivity 3 and
+  sensitivity 4 are fitted to the same 1,000 resamples, and differences between them come from the
+  estimator rather than the draws. Single-class resamples are skipped, and non-converged fits
+  discarded, as in the primary bootstrap; the number discarded is reported. Profile penalised-
+  likelihood intervals are not used, because they treat variants as independent and residue
+  positions are the independent unit here.
+- Cross-validated ROC-AUC on the primary's outer `StratifiedGroupKFold` split, reported
+  descriptively.
+
+### Decision rule for sensitivities 3 and 4, declared before running
+
+For each feature the redefined primary confirms:
+
+- **Survives** if the sign holds and the bootstrap interval excludes zero under **both**
+  sensitivities.
+- **Attenuated** if the sign holds but the interval spans zero under either.
+- **Reversed** if the point estimate changes sign under either.
+
+The outcome is reported as it falls, feature by feature. Neither sensitivity replaces the primary
+or changes the fingerprint.
+
+**Where they run.** A new standalone script, `sensitivity_small_sample.py`, exposing `report()`
+like the other sensitivities, run live in the publication edition as §6.9, after sensitivities 1
+and 2 in §6.7–6.8. The exploratory ECD1 section moves from §6.9 to §6.10.
+
+### Limitation to state in the write-up
+
+The primary model is fitted at EPV 5.6, below the EPV 10 this plan cited before the counts were
+known (decision 2, 2026-09-17). The budget was kept rather than cut because cutting it would drop
+a mechanism group whose feature produced a confirmed finding on the superseded cohort. Intervals
+will be wider than on the superseded cohort — 28 events instead of 52 — and a finding confirmed
+there may not be confirmed here. That would be the smaller cohort reporting its uncertainty
+honestly, and is to be reported as such.
+
+Citations (checked 2026-09-24: Heinze & Schemper, Puhr et al. and van Smeden et al. against PubMed;
+Firth, which PubMed does not index, against Crossref):
+- Firth D (1993) *Bias reduction of maximum likelihood estimates.* Biometrika 80:27–38.
+  doi:10.1093/biomet/80.1.27
+- Heinze G & Schemper M (2002) *A solution to the problem of separation in logistic regression.*
+  Stat Med 21:2409–2419. doi:10.1002/sim.1047
+- Puhr R, Heinze G, Nold M, Lusa L & Geroldinger A (2017) *Firth's logistic regression with rare
+  events: accurate effect estimates and predictions?* Stat Med 36:2302–2317. doi:10.1002/sim.7273
+- van Smeden M et al. (2016) *No rationale for 1 variable per 10 events criterion for binary
+  logistic regression analysis.* BMC Med Res Methodol 16:163. doi:10.1186/s12874-016-0267-3
+
+### Order of work
+
+1. This section, committed on its own.
+2. Infrastructure that leaves every current result unchanged: the Firth estimator, the restricted
+   grid, `PREDICTED_SIGN` and `verdicts()`, `sensitivity_small_sample.py`, and sensitivity scripts
+   that take the findings under test from the primary. Verified by the gate against the existing
+   reference before committing.
+3. The cohort switch: constants, `build_cohorts`, Declared parameters, regenerated fingerprint and
+   figure descriptions, committed together. This is the first fit to the redefined cohort.
+4. All three notebooks regenerated and executed sequentially; the dependent prose (README,
+   CLAUDE.md, sensitivity scripts, deck) updated from the executed output.
+5. Results recorded below, dated, and judged against the rules above.
 
 ---
 
