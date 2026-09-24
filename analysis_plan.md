@@ -1496,6 +1496,100 @@ columns as the change in the number of contacts, so that a loss is negative. `d_
 the same kind of Arpeggio change column and is scored the same way: expected −1, "interaction
 disruption → AM-direction". The secondary tier remains hypothesis-generating only.
 
+### Result 2026-09-25 — the redefined cohort
+
+Run after the design (096f6be) and its addendum (0eb08ef) were committed. The cohort switch and
+regenerated fingerprint are fc9ac50, and the executed notebooks 0548746; the numbers below are
+taken from those, and every rule applied is the one committed above.
+
+**Primary model** (5 features, 131 variants, 28 AM-direction positions, EPV 5.6). Cross-validated
+ROC-AUC 0.821 ± 0.075 (superseded cohort: 0.833 ± 0.025). Permutation null 0.493 ± 0.101,
+maximum 0.726; no shuffle reached the observed 0.821, so p < 0.005, the resolution floor.
+
+| Feature | Predicted | Bootstrap mean [95% CI] | Verdict | Superseded cohort |
+|---|---|---|---|---|
+| `DDmut_score` | − | −1.021 [−2.197, −0.079] | **CONFIRMED** | confirmed |
+| `HH:1.50` | + | +0.353 [−0.056, +1.151] | not confirmed | confirmed |
+| `Consurf_score` | + | −0.165 [−0.696, +0.179] | not confirmed | not confirmed |
+| `MTR_score` | + | +0.048 [−0.412, +0.526] | not confirmed | not confirmed |
+| `Envision_deltaPI` | none | +0.200 [−0.145, +0.849] | no prediction | interval excluded zero |
+
+One of the two findings confirmed on the superseded cohort holds. Burial keeps its predicted sign
+(sign stability 0.913) but its interval now reaches zero, so by the rule it is not confirmed. This
+is the outcome anticipated when the budget was kept at EPV 5.6, and it is reported as it fell.
+
+**Sensitivities — the rule for each, as committed, applied to the one confirmed finding.**
+
+| Analysis | `DDmut_score` | Rule |
+|---|---|---|
+| 1. ESM1b threshold, −7.0 to −9.0 | holds at 5 of 5 thresholds (means −0.886 to −1.054) | **survives** |
+| 2. `Envision_deltavolume` substituted | −1.032 [−2.181, −0.077] | **survives** |
+| 3. Restricted `C` grid (0.001–0.03) | −0.401 [−0.692, −0.028] | **survives** (both 3 and 4) |
+| 4. Firth, unweighted | −1.490 [−2.324, −0.774] | |
+
+- *Sensitivity 1.* ROC-AUC peaks at the published threshold (0.821) and is 0.746 to 0.791 at the
+  others. The cohort moves at most 0.21 SD along any feature across the grid. Burial's interval
+  excludes zero at −8.0 and −9.0; the primary did not confirm it, so that is descriptive only. At
+  −9.0 the outcome-blind selection would have chosen a different feature set (disclosure only;
+  the design fixes the published cohort's set).
+- *Sensitivity 2.* The other shared coefficients move by 0.054 or less and ROC-AUC is 0.818
+  against 0.821. Neither group-5 column's interval excludes zero. Unlike on the superseded
+  cohort, the substitution is close to benign.
+- *Sensitivities 3 and 4.* ROC-AUC 0.821 ± 0.080 under the restricted grid and 0.811 ± 0.084 under
+  Firth. All 1,000 resamples were used in each. No feature the primary did not confirm has an
+  interval excluding zero under either, so there is nothing to report descriptively.
+
+**Stratified permutation null** (option B, re-run as designed). Null mean 0.540 ± 0.108, maximum
+0.762; no shuffle reached the observed 0.821, so p < 0.005. The mean is again outside 0.48–0.52.
+As recorded on 2026-09-22 and carried forward above, that band is the wrong test for a null that
+conditions on position size, and the primary null is retained. No position carries both
+directions on this cohort, so the elevated mean reflects the size restriction alone (position 96,
+five variants, is fixed in every shuffle).
+
+**Secondary tier** (8 features, EPV 3.5; exploratory). ROC-AUC 0.764 ± 0.062. Only `DDmut_score`
+has an interval excluding zero (−0.863 [−2.298, −0.073]). `d_Hydrophobic`, scored per the
+addendum, is +0.104 [−0.431, +0.631] and not confirmed; `Demask_matrix` is −0.180
+[−0.927, +0.419] and not confirmed.
+
+**With gnomAD** (robustness arm, §9; 477 variants, 65 AM-direction positions). ROC-AUC
+0.820 ± 0.054, and no coefficient changes sign between the arms. In this arm burial's interval
+excludes zero (+0.418 [+0.067, +0.940]), `Consurf_score`'s excludes zero against its
+prediction (−0.348 [−0.795, −0.077]), and `Envision_deltaPI`'s, which carries no prediction,
+excludes zero too. The arm is a robustness check only, by decision 4, so none of this changes a
+verdict.
+
+**Circularity** (2,644 variants at 1,587 positions). `DDmut_score` asymmetry 0.088
+[0.054, 0.123] and burial 0.027 [0.006, 0.050] both exclude zero; the structural pair explains
+AlphaMissense's scores 0.099 [0.068, 0.134] better than ESM1b's. `Consurf_score` explains 35% of
+both tools' variance with asymmetry −0.001 [−0.029, +0.030]; `MTR_score` explains 0.2% and 0.1%.
+The exact correspondence reported on the superseded cohort — confirmed if and only if
+asymmetric — no longer holds: burial is asymmetric but not confirmed.
+
+**Exploratory ECD1** (post hoc, not fitted into any model). 23 of the 28 AM-direction positions
+(82%) lie in ECD1: 23 of 38 ECD1 positions (60.5%) against 5 of 72 elsewhere (6.9%), odds ratio
+20.5, Fisher p = 2.1 × 10⁻⁹. ECD2 has 2 of 17 (11.8%; ECD1 against ECD2, odds ratio 11.5,
+p = 0.001). An ECD1 term improves the log-likelihood by 7.9 alone and by 5.8 on top of pLDDT.
+
+**Descriptive** (§3–4, the 2,644 labelled variants). ESM1b: recall 0.813, specificity 0.581,
+MCC 0.368. AlphaMissense: recall 0.639, specificity 0.818, MCC 0.453. 1,743 of the 1,803 benign
+labels (97%) remain gnomAD-derived.
+
+**Disclosures, recorded and not acted on.**
+
+1. *`C` at the floor of the grid.* On the whole cohort the grid search chooses `C` = 0.003, the
+   lowest value in `C_GRID_EXTENDED`, for both tiers, though cross-validated ROC-AUC is nearly
+   flat across the grid (0.812 to 0.824 for the primary); on the original grid the primary would
+   choose 0.3. The whole-cohort point estimates are therefore heavily shrunk (`DDmut_score`
+   −0.100 against a bootstrap mean of −1.021). Every verdict rests on the bootstrap, which
+   re-selects `C` in each resample, as specified.
+2. *The VIF cutoff matters more on this cohort.* Re-run outcome-blind: at a cutoff of 10, or with
+   none, six of the eight representatives are unchanged (group 5 becomes
+   `Envision_deltavolume`, group 6 `d_Hbond`); at 2.5, five are unchanged and group 1 is
+   eliminated, so `DDmut_score` itself would leave the model. The cutoff stands at 5.0, as fixed
+   before any model was fitted.
+3. *`Envision_deltaPI` changes sign* between the whole-cohort fits and the bootstraps. It carries
+   no prediction, and all its intervals span zero.
+
 ---
 
 ## Declared parameters
