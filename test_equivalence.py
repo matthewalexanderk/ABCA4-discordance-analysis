@@ -54,16 +54,25 @@ REFERENCE = Path("reference_fingerprint.json")
 TOLERANCE = 1e-6
 
 # One family of fields needs more room. A bootstrap mean aggregates 1,000 independently
-# refitted models; lbfgs converges fractionally differently under a different BLAS and those
-# differences accumulate, whereas a deterministic field does not drift at all. Measured
-# between macOS/Accelerate and Linux/OpenBLAS (CI run 35523105269), the largest discrepancy
-# was 1.2e-5 against coefficients of order 0.2-0.8 — about one part in 1e5, with every
-# confidence-interval verdict in bootstrap_excludes_0 unchanged. 1e-4 absorbs that with
-# headroom while still catching anything that would move a third decimal place.
+# refitted models, each with C re-selected by an inner grid search, whereas a deterministic
+# field does not drift at all. Measured between macOS/Accelerate and Linux/OpenBLAS:
+#
+#   superseded cohort (CI run 35523105269): largest discrepancy 1.2e-5, from lbfgs converging
+#     fractionally differently under another BLAS.
+#   redefined cohort, 2026-09-24 (CI run 36067967095): 1.9e-4, on DDmut_score. The inner
+#     search scores C by ROC-AUC, which depends only on rankings, and with inner folds this
+#     small different C values often rank identically: in 75 of 1,000 resamples the best C
+#     ties exactly with another and in 4 more they differ by under 1e-12. A rounding difference
+#     between platforms can break such a tie the other way, so a few resamples refit with a
+#     different C.
+#
+# Every confidence-interval verdict in bootstrap_excludes_0 matched exactly both times, and
+# those are compared exactly. 1e-3 absorbs the tie mechanism with headroom; it is still far
+# below anything that would change a reported verdict or the second decimal of a coefficient.
 #
 # Keyed by the top-level fingerprint field. Raising TOLERANCE globally instead would weaken
 # the check on the deterministic fields, which currently match exactly on both platforms.
-FIELD_TOLERANCE = {"bootstrap_mean": 1e-4}
+FIELD_TOLERANCE = {"bootstrap_mean": 1e-3}
 
 
 def tolerance_for(key: str) -> float:

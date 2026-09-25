@@ -103,16 +103,19 @@ The result of that comparison:
 | Cross-validated ROC-AUC, mean and SD | identical |
 | Permutation null — observed, null mean, p-value | identical |
 | `bootstrap_excludes_0` — every confidence-interval verdict | identical |
-| `bootstrap_mean` — five coefficients | agree to `1.2e-5` |
+| `bootstrap_mean` — five coefficients | agree to `1.9e-4` |
 
-Only the bootstrap means move, and only in the fifth decimal place. They are the one quantity
-that aggregates 1,000 independently refitted models, so `lbfgs` converging fractionally
-differently under another BLAS accumulates there; nothing deterministic drifts at all. Against
-coefficients of order 0.2–0.8 that is about one part in 10⁵, and **no interpretation changes**.
+Only the bootstrap means move, and only in the fourth decimal place. They are the one quantity
+that aggregates 1,000 independently refitted models, each choosing its own `C` by an inner
+search scored on ROC-AUC. On the redefined cohort that search often finds exact ties between `C`
+values, because ROC-AUC depends only on rankings and the inner folds are small; a rounding
+difference between platforms can break a tie the other way, so a few resamples refit with a
+different `C`. Nothing deterministic drifts at all, and **no interpretation changes**. (On the
+superseded cohort, where ties were rare, the drift was `1.2e-5`.)
 
-`test_equivalence.py` therefore compares to `1e-6` everywhere, with `1e-4` for `bootstrap_mean`
-alone — roughly eight times the observed drift, still tight enough to catch anything that would
-move a third decimal place. Each notebook prints its own environment record and SHA-256 checksums of all three input
+`test_equivalence.py` therefore compares to `1e-6` everywhere, with `1e-3` for `bootstrap_mean`
+alone — about five times the observed drift, far below anything that would change a verdict or
+the second decimal of a coefficient. Each notebook prints its own environment record and SHA-256 checksums of all three input
 files at the top, so a mismatch is detectable rather than silent.
 
 ---

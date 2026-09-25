@@ -87,7 +87,7 @@ positions. Outcome coding is 1 = AM-direction, so a positive coefficient pushes 
 ## The verification layer — files that must change together
 
 - `reference_fingerprint.json` locks the headline numbers (plus a `_provenance` block). Tolerance is
-  `1e-6`, except `1e-4` for `bootstrap_mean`. `FULL_ONLY_FIELDS` in the core names the fields a fast
+  `1e-6`, except `1e-3` for `bootstrap_mean`. `FULL_ONLY_FIELDS` in the core names the fields a fast
   run omits; an assertion keeps it in sync with `results_fingerprint()`.
 - `analysis_plan.md` ends with a machine-readable **`## Declared parameters`** YAML block. The gate
   fails if a core constant differs from its declaration, or if an uppercase core constant is not
@@ -100,7 +100,8 @@ positions. Outcome coding is 1 = AM-direction, so a positive coefficient pushes 
 
 Reproduction is **not bit-identical across platforms**: Linux/OpenBLAS and macOS/Accelerate agree on
 every deterministic field and every confidence-interval verdict, but bootstrap means differ by up to
-1.2e-5. Do not describe it as bit-perfect.
+1.9e-4 (tied `C` choices in the inner search break differently; see `test_equivalence.py`). Do not
+describe it as bit-perfect.
 
 ## Constraints that are easy to break
 
