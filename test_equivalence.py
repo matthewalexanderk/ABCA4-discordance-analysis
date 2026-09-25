@@ -49,6 +49,8 @@ warnings.filterwarnings("error", message=r"bootstrap: .* discarded", category=Ru
 
 REFERENCE = Path("reference_fingerprint.json")
 
+import abca4_core as _core     # after the warning filters above, so they apply to its imports
+
 # Floating-point fields are compared to an absolute tolerance. Everything else must match
 # exactly. The tolerance exists for cross-platform arithmetic, not to excuse real drift.
 TOLERANCE = 1e-6
@@ -69,10 +71,12 @@ TOLERANCE = 1e-6
 # Every confidence-interval verdict in bootstrap_excludes_0 matched exactly both times, and
 # those are compared exactly. 1e-3 absorbs the tie mechanism with headroom; it is still far
 # below anything that would change a reported verdict or the second decimal of a coefficient.
+# The value lives in abca4_core as BOOTSTRAP_MEAN_TOLERANCE, because sensitivity_small_sample.py
+# makes the same comparison and a second copy here went stale once already.
 #
 # Keyed by the top-level fingerprint field. Raising TOLERANCE globally instead would weaken
 # the check on the deterministic fields, which currently match exactly on both platforms.
-FIELD_TOLERANCE = {"bootstrap_mean": 1e-3}
+FIELD_TOLERANCE = {"bootstrap_mean": _core.BOOTSTRAP_MEAN_TOLERANCE}
 
 
 def tolerance_for(key: str) -> float:
@@ -83,8 +87,10 @@ def tolerance_for(key: str) -> float:
 PLAN = Path("analysis_plan.md")
 
 # Uppercase list constants in abca4_core that are vocabularies or harness bookkeeping rather than
-# analysis parameters, so they are exempt from the must-be-declared rule.
-NOT_PARAMETERS = {"ARPEGGIO_TYPES", "PHARMACOPHORES", "FULL_ONLY_FIELDS"}
+# analysis parameters, so they are exempt from the must-be-declared rule. The tolerance governs
+# how results are compared, never how they are computed.
+NOT_PARAMETERS = {"ARPEGGIO_TYPES", "PHARMACOPHORES", "FULL_ONLY_FIELDS",
+                  "BOOTSTRAP_MEAN_TOLERANCE"}
 
 
 def check_declared_parameters(core_mod) -> list[str]:

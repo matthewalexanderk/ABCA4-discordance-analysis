@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import sys
 
-import numpy as np
 import pandas as pd
 
 import abca4_core as core
@@ -72,16 +71,17 @@ def report() -> int:
     print("\n3. Verdict against the rule declared before running\n")
     # The findings under test are the ones the primary confirms, read from the primary bootstrap
     # just computed — the cohort was redefined on 2026-09-24 after this was first written.
-    tested = {f: core.PREDICTED_SIGN[f] for f, v in core.verdicts(pb).items() if v == "CONFIRMED"}
+    tested = core.confirmed_signs(pb)
     if not tested:
         print("  The primary confirms no feature, so the rule has nothing to test.")
         print("  Sections 1 and 2 are descriptive.")
         print("  RESULT: no confirmed finding to test")
         return 0
     allheld = True
-    for f, want in tested.items():
+    substituted_verdicts = core.verdicts(sb)   # the same rule that confirmed it in the primary
+    for f in tested:
         r = sb.loc[f]
-        held = (np.sign(r["mean"]) == want) and bool(r["excludes_0"])
+        held = substituted_verdicts[f] == "CONFIRMED"
         allheld &= held
         print(f"  {f:<20} {r['mean']:+.3f} [{r['CI_2.5%']:+.3f},{r['CI_97.5%']:+.3f}]   "
               f"{'HOLDS' if held else 'FAILS'}")

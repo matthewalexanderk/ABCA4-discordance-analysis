@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import sys
 
-import numpy as np
 import pandas as pd
 
 import abca4_core as core
@@ -73,18 +72,18 @@ def report() -> int:
     # The findings under test are the ones the primary confirms. -7.5 IS the primary cohort and
     # this is the headline bootstrap call, so these are the headline verdicts — read from the
     # result, because the cohort was redefined on 2026-09-24 after this was first written.
-    tested = {f: core.PREDICTED_SIGN[f] for f, v in core.verdicts(boots[PUBLISHED]).items()
-              if v == "CONFIRMED"}
+    tested = core.confirmed_signs(boots[PUBLISHED])
     print(f"2. Coefficients — the findings the primary confirms: {list(tested) or 'none'}\n")
     verdicts = {f: [] for f in tested}
     if tested:
         print(f"  {'threshold':>10}  " + "  ".join(f"{f:>34}" for f in tested))
         for thr in GRID:
             b = boots[thr]
+            thr_verdicts = core.verdicts(b)     # the same rule that confirmed it in the primary
             cells = []
             for f in tested:
                 r = b.loc[f]
-                held = (np.sign(r["mean"]) == tested[f]) and bool(r["excludes_0"])
+                held = thr_verdicts[f] == "CONFIRMED"
                 verdicts[f].append(held)
                 cells.append(f"{r['mean']:+.3f} [{r['CI_2.5%']:+.3f},{r['CI_97.5%']:+.3f}] "
                               f"{'HOLDS' if held else 'fails'}")

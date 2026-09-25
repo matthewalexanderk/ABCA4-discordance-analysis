@@ -50,6 +50,12 @@ C_GRID = [0.1, 0.3, 1.0, 3.0, 10.0]                                # original, k
 C_GRID_EXTENDED = [0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0]    # used throughout
 C_GRID_SHRINK = [0.001, 0.003, 0.01, 0.03]                         # sensitivity 3: strong shrinkage only
 FIRTH_TOL, FIRTH_MAX_ITER = 1e-8, 100                              # sensitivity 4: Firth convergence
+
+# How far a bootstrap mean may move between platforms. One constant, read by the gate and by
+# sensitivity_small_sample.py's reproduction check, so the two cannot drift apart as they once
+# did. Verification bookkeeping rather than an analysis setting (exempt from the Declared
+# parameters check); test_equivalence.py records the measurement behind 1e-3.
+BOOTSTRAP_MEAN_TOLERANCE = 1e-3
 N_OUTER, N_INNER = 5, 3
 N_BOOT, N_BOOT_ROBUST = 1000, 500
 N_PERM, PERM_C = 200, 0.03
@@ -507,17 +513,19 @@ def bootstrap_coefficients(frame: pd.DataFrame, features: list[str],
         if yb.nunique() < 2:
             continue
         Xb = X_full.iloc[idx]
-        gb = pd.Series(np.concatenate([[p] * len(idx_by_pos[p]) for p in drawn]), index=Xb.index)
         try:
             if estimator == "firth":
+                # No C to choose, so no inner search and no group labels to build.
                 fitted = make_firth_pipeline().fit(Xb, yb)
-                rows.append(fitted.named_steps["clf"].coef_[0])
-                continue
-            inner = StratifiedGroupKFold(n_splits=N_INNER, shuffle=True, random_state=RANDOM_STATE)
-            search = GridSearchCV(make_pipeline(), {"clf__C": c_grid},
-                                  scoring="roc_auc", cv=inner, refit=True)
-            search.fit(Xb, yb, groups=gb)
-            rows.append(search.best_estimator_.named_steps["clf"].coef_[0])
+            else:
+                gb = pd.Series(np.concatenate([[p] * len(idx_by_pos[p]) for p in drawn]),
+                               index=Xb.index)
+                inner = StratifiedGroupKFold(n_splits=N_INNER, shuffle=True,
+                                             random_state=RANDOM_STATE)
+                search = GridSearchCV(make_pipeline(), {"clf__C": c_grid},
+                                      scoring="roc_auc", cv=inner, refit=True)
+                fitted = search.fit(Xb, yb, groups=gb).best_estimator_
+            rows.append(fitted.named_steps["clf"].coef_[0])
         except ValueError:
             # The two expected failures: a resample too unbalanced for the inner stratified
             # folds, and a Firth fit that did not converge (FirthConvergenceError). Catching
@@ -561,6 +569,15 @@ def verdicts(summary: pd.DataFrame) -> dict[str, str]:
         else:
             out[f] = "CONFIRMED" if np.sign(r["mean"]) == want else "CONTRADICTED"
     return out
+
+
+def confirmed_signs(summary: pd.DataFrame) -> dict[str, int]:
+    """The features a bootstrap summary confirms, each with its predicted sign.
+
+    Every sensitivity analysis tests exactly this set (analysis_plan.md, "Cohort redefinition"),
+    so it has one definition here rather than a copy in each script.
+    """
+    return {f: PREDICTED_SIGN[f] for f, v in verdicts(summary).items() if v == "CONFIRMED"}
 
 
 def permutation_null(frame: pd.DataFrame, features: list[str],

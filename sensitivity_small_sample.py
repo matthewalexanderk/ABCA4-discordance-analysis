@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -27,9 +28,9 @@ import pandas as pd
 import abca4_core as core
 
 # The recomputed primary bootstrap must reproduce the fingerprint, so the comparison below is
-# against the headline result rather than a near-copy of it. 1e-4 is the gate's own tolerance
-# for bootstrap means, which absorbs cross-platform BLAS drift and nothing larger.
-MEAN_TOLERANCE = 1e-4
+# against the headline result rather than a near-copy of it. The tolerance is the gate's own,
+# read from the core: a private copy of it here went stale when the gate was widened.
+MEAN_TOLERANCE = core.BOOTSTRAP_MEAN_TOLERANCE
 
 
 def fmt(r: pd.Series) -> str:
@@ -39,13 +40,13 @@ def fmt(r: pd.Series) -> str:
 
 
 def report() -> int:
-    cohort = core.build_cohorts(core.load_inputs())["selection"]
+    cohorts = core.build_cohorts(core.load_inputs())
+    cohort, counts = cohorts["selection"], cohorts["counts"]
     features = list(core.select_features(cohort)["primary"])
-    am = cohort["direction"] == "AM_direction"
-    am_pos = cohort.loc[am, "position"].nunique()
+    am_pos = counts["primary_am_positions"]          # the count EPV is defined on, from the core
     print("Pre-registered sensitivities 3 and 4: small-sample robustness\n")
-    print(f"  cohort   : {len(cohort)} variants, {int(am.sum())} AM-direction at {am_pos} "
-          f"positions -> EPV {am_pos / len(features):.1f} with {len(features)} features")
+    print(f"  cohort   : {len(cohort)} variants, {counts['primary_am_direction']} AM-direction at "
+          f"{am_pos} positions -> EPV {am_pos / len(features):.1f} with {len(features)} features")
     print(f"  features : {features}")
     print(f"  grids    : primary C in {core.C_GRID_EXTENDED}")
     print(f"             sensitivity 3 C in {core.C_GRID_SHRINK}")
@@ -72,10 +73,11 @@ def report() -> int:
 
     print("1. Discrimination — cross-validated ROC-AUC, the same outer split for all three\n")
     for label, cv in [("primary", prim_cv), ("restricted C (3)", shr_cv), ("Firth (4)", fir_cv)]:
-        chosen = cv.get("chosen_C")
-        counts = {float(k): int(n) for k, n in pd.Series(chosen).value_counts().sort_index().items()} \
-            if chosen else {}
-        extra = (f"   C chosen by outer fold: {counts}" if chosen else "   no C to choose")
+        if "chosen_C" in cv:                  # Firth's CV has no C, so no chosen_C entry
+            tally = dict(sorted(Counter(float(c) for c in cv["chosen_C"]).items()))
+            extra = f"   C chosen by outer fold: {tally}"
+        else:
+            extra = "   no C to choose"
         print(f"  {label:<18} {cv['mean']:.3f} +/- {cv['sd']:.3f}{extra}")
 
     print("\n2. Point estimates — one fit to the whole cohort\n")
@@ -96,17 +98,18 @@ def report() -> int:
 
     print("\n4. Verdict against the rule declared before running\n")
     primary_verdicts = core.verdicts(prim)
-    tested = {f: core.PREDICTED_SIGN[f] for f, v in primary_verdicts.items() if v == "CONFIRMED"}
+    tested = core.confirmed_signs(prim)
     if not tested:
         print("  The primary confirms no feature, so the rule has nothing to test.")
         print("  Sections 1-3 are descriptive.")
     for f, want in tested.items():
         # "Sign" is the sign of the bootstrap mean, the estimate every verdict in this project
         # uses; the whole-cohort fits in section 2 are checked against it below.
-        rows = [shr.loc[f], fir.loc[f]]
-        if any(np.sign(r["mean"]) != want for r in rows):
+        # SURVIVES is the project's CONFIRMED verdict under both sensitivities; REVERSED looks
+        # at the sign alone, interval or not, so it cannot reuse the verdict.
+        if any(np.sign(b.loc[f, "mean"]) != want for b in (shr, fir)):
             outcome = "REVERSED"
-        elif all(bool(r["excludes_0"]) for r in rows):
+        elif all(core.verdicts(b)[f] == "CONFIRMED" for b in (shr, fir)):
             outcome = "SURVIVES"
         else:
             outcome = "ATTENUATED"
@@ -116,10 +119,8 @@ def report() -> int:
         print("  excludes zero under both; ATTENUATED if the sign holds but either interval spans")
         print("  zero; REVERSED if either estimate changes sign.")
 
-    disagree = [f for f in features
-                if len({np.sign(prim_point[f]), np.sign(shr_point[f]), np.sign(fir_point[f]),
-                        np.sign(prim.loc[f, "mean"]), np.sign(shr.loc[f, "mean"]),
-                        np.sign(fir.loc[f, "mean"])}) > 1]
+    estimates = [prim_point, shr_point, fir_point, prim["mean"], shr["mean"], fir["mean"]]
+    disagree = [f for f in features if len({np.sign(e[f]) for e in estimates}) > 1]
     if disagree:
         print(f"\n  Estimates differ in sign across fits or bootstraps for: {disagree}")
 
