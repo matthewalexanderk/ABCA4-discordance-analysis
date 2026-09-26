@@ -21,3 +21,6 @@ derived/
 
 # LLM-export artefacts, regenerable with export_for_llms.py
 exports/
+
+# Written by the skills installer; tooling state, not part of the analysis.
+skills-lock.json
