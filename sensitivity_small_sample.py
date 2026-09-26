@@ -71,7 +71,7 @@ def report() -> int:
     firth_full = core.make_firth_pipeline().fit(X, y).named_steps["clf"]
     fir_point = pd.Series(firth_full.coef_[0], index=features)
 
-    print("1. Discrimination — cross-validated ROC-AUC, the same outer split for all three\n")
+    print("1. Discrimination: cross-validated ROC-AUC, the same outer split for all three\n")
     for label, cv in [("primary", prim_cv), ("restricted C (3)", shr_cv), ("Firth (4)", fir_cv)]:
         if "chosen_C" in cv:                  # Firth's CV has no C, so no chosen_C entry
             tally = dict(sorted(Counter(float(c) for c in cv["chosen_C"]).items()))
@@ -80,14 +80,14 @@ def report() -> int:
             extra = "   no C to choose"
         print(f"  {label:<18} {cv['mean']:.3f} +/- {cv['sd']:.3f}{extra}")
 
-    print("\n2. Point estimates — one fit to the whole cohort\n")
+    print("\n2. Point estimates: one fit to the whole cohort\n")
     notes = [f"(C = {prim_C:g})", f"(C = {shr_C:g})", f"({firth_full.n_iter_} iter)"]
     print(f"  {'feature':<18} {'primary':>14} {'restricted C':>14} {'Firth':>10}")
     print(f"  {'':<18} {notes[0]:>14} {notes[1]:>14} {notes[2]:>10}")
     for f in features:
         print(f"  {f:<18} {prim_point[f]:>+14.3f} {shr_point[f]:>+14.3f} {fir_point[f]:>+10.3f}")
 
-    print("\n3. Bootstrap — mean [95% interval], 1,000 position resamples, "
+    print("\n3. Bootstrap: mean [95% interval], 1,000 position resamples, "
           "* = interval excludes zero\n")
     boots = {"primary": prim, "restricted C (3)": shr, "Firth (4)": fir}
     print(f"  {'feature':<18}" + "".join(f"{k:>28}" for k in boots))

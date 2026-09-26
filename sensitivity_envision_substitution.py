@@ -53,7 +53,7 @@ def report() -> int:
         out[label] = {"cv": cv, "boot": boot}
         print(f"  {label:<12} ROC-AUC {cv['mean']:.3f} +/- {cv['sd']:.3f}")
 
-    print("\n1. The four shared features — do they move?\n")
+    print("\n1. Do the four shared features move?\n")
     pb, sb = out["primary"]["boot"], out["substituted"]["boot"]
     fmt = lambda r: f"{r['mean']:+.3f} [{r['CI_2.5%']:+.3f},{r['CI_97.5%']:+.3f}]"
     print(f"  {'feature':<20} {'primary':>26} {'substituted':>26} {'shift':>8}")
@@ -61,7 +61,7 @@ def report() -> int:
         r1, r2 = pb.loc[f], sb.loc[f]
         print(f"  {f:<20} {fmt(r1):>26} {fmt(r2):>26} {r2['mean'] - r1['mean']:>+8.3f}")
 
-    print("\n2. The group-5 slot itself — descriptive, tests nothing\n")
+    print("\n2. The group-5 slot itself (descriptive only; it tests nothing)\n")
     for lab, bt, f in [("primary", pb, SWAP_OUT), ("substituted", sb, SWAP_IN)]:
         r = bt.loc[f]
         print(f"  {lab:<12} {f:<22} {r['mean']:+.3f} "

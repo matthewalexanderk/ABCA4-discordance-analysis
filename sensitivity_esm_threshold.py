@@ -73,7 +73,7 @@ def report() -> int:
     # this is the headline bootstrap call, so these are the headline verdicts — read from the
     # result, because the cohort was redefined on 2026-09-24 after this was first written.
     tested = core.confirmed_signs(boots[PUBLISHED])
-    print(f"2. Coefficients — the findings the primary confirms: {list(tested) or 'none'}\n")
+    print(f"2. Coefficients of the findings the primary confirms: {list(tested) or 'none'}\n")
     verdicts = {f: [] for f in tested}
     if tested:
         print(f"  {'threshold':>10}  " + "  ".join(f"{f:>34}" for f in tested))

@@ -1881,7 +1881,7 @@ print(" ", list(am_raw.columns))
 print("\nFeature file columns:")
 print(f"  first 12 : {list(feat_raw.columns[:12])}")
 print(f"  last 12  : {list(feat_raw.columns[-12:])}")
-print(f"  ({feat_raw.shape[1]} columns total — full list withheld for readability)")
+print(f"  ({feat_raw.shape[1]} columns in total; the full list is left out to keep this short)")
 
 # %% [markdown]
 # ### Recap: what we have so far
@@ -1894,7 +1894,7 @@ Three files loaded.
   AlphaMissense   {am_raw.shape[0]:>6,} x {am_raw.shape[1]:>3}   pathogenicity scores + published class
   Features        {feat_raw.shape[0]:>6,} x {feat_raw.shape[1]:>3}   curated variants with biophysical annotation
 
-Two things to carry into section 2:
+Two things to carry forward:
   1. The AlphaMissense header line begins with '#', so its first column name
      is '{am_raw.columns[0]}' rather than 'Uniprot ACC'. Needs stripping.
   2. ESM1b has {esm_raw.shape[0] - am_raw.shape[0]:,} more rows than AlphaMissense.
@@ -1970,7 +1970,7 @@ for f in (ESM_FILE, AM_FILE, FEATURE_FILE):
 # categorical columns. Nothing is filtered or modelled here. We are only looking.
 
 # %%
-print("ESM1b — dtypes and ranges")
+print("ESM1b: dtypes and ranges")
 print(esm_raw.dtypes.to_string())
 print(esm_raw.describe().round(3).to_string())
 print(f"\n  duplicate variant keys : {esm_raw['variant'].duplicated().sum()}")
@@ -1981,7 +1981,7 @@ print(f"  position range         : {esm_raw['pos'].min()} – {esm_raw['pos'].ma
 am = am_raw.copy()
 am.columns = [c.lstrip("# ").strip() for c in am.columns]
 
-print("AlphaMissense — dtypes")
+print("AlphaMissense: dtypes")
 print(am.dtypes.to_string())
 print("\nMissingness by column:")
 miss = am.isna().sum()
@@ -1996,13 +1996,13 @@ print(f"  duplicate a.a.1+pos+a.a.2 : "
 print("\n  published class counts:")
 print(am["pathogenicity class"].value_counts(dropna=False).to_string())
 
-print("\n  REVEL columns — populated?")
+print("\n  REVEL columns: are they filled in?")
 for c in ["REVEL pathogenicity score", "REVEL pathogenicity class"]:
     n = am[c].notna().sum()
     print(f"    {c:<28} {n:,} / {len(am):,} non-null ({n / len(am):.1%})")
 
 # %%
-print("Feature file — column dtypes")
+print("Feature file: column dtypes")
 print(feat_raw.dtypes.value_counts().to_string())
 
 obj_cols = feat_raw.select_dtypes(include="object").columns.tolist()
@@ -2048,14 +2048,14 @@ print(f"""
 No missing values anywhere: ESM1b {esm_raw.isna().sum().sum()}, features {feat_raw.isna().sum().sum()}.
 No duplicate variant keys in any file.
 
-Carry into section 3:
+To carry forward:
   - AlphaMissense covers positions {am['position'].min()}–{am['position'].max()};
     ESM1b covers {esm_raw['pos'].min()}–{esm_raw['pos'].max()}. The initiator methionine
     is absent from AlphaMissense, which accounts for part of the row-count gap.
   - REVEL columns are present but must be checked for usable content before being
     ignored or used (see output above).
-  - Sign conventions for DDmut_score and Consurf_score remain UNRESOLVED; the ranges
-    above are evidence, not confirmation.
+  - The sign conventions for DDmut_score and Consurf_score come from the tools'
+    documentation (Part 2.4). The ranges above fit them, but they are not proof on their own.
 """)
 
 # %% [markdown]
@@ -2176,7 +2176,7 @@ am["key"] = am["a.a.1"] + am["position"].astype(str) + am["a.a.2"]   # "G" + "19
 am_slim = am.rename(columns={"pathogenicity score": "am"})[["key", "am"]]
 feat = feat_raw.rename(columns={"Variant": "key", "Position": "position"})
 
-print("BEFORE — three separate tables, first 3 rows of each\n")
+print("BEFORE: three separate tables, first 3 rows of each\n")
 print("features table (showing 4 of its 137 columns):")
 print(feat[["key", "Significance", "Source", "DDmut_score"]].head(3).to_string(index=False))
 print("\nESM1b table:")
@@ -2189,7 +2189,7 @@ df = (feat
       .merge(esm[["key", "esm1b"]], on="key", how="left")
       .merge(am_slim, on="key", how="left"))
 
-print("\n\nAFTER — one table, the score columns now attached\n")
+print("\n\nAFTER: one table, the score columns now attached\n")
 print(df[["key", "Significance", "Source", "DDmut_score", "esm1b", "am"]].head(3).to_string(index=False))
 print("\n  ^ notice the esm1b and am columns have 'snapped on' to the right-hand side.")
 
@@ -2224,8 +2224,8 @@ Reading those four lines:
 
   We started with {n_start:,} variants that have biophysical measurements.
   {n_start - n_dual} were dropped because AlphaMissense does not score position 1 of any protein.
-  {n_dual - n_src:,} more were dropped as COSMIC (cancer) - see above.
-  {n_src - n_incl:,} more were dropped as VUS (no reliable label) - see above.
+  {n_dual - n_src:,} more were dropped as COSMIC (cancer), as explained above.
+  {n_src - n_incl:,} more were dropped as VUS (no reliable label), as explained above.
 
   {n_incl:,} variants go forward.
 """)
@@ -2421,12 +2421,13 @@ The two tools occupy clearly separated operating points: AlphaMissense is the mo
 specific and less sensitive, ESM1b the reverse. Neither dominates.
 
 They disagree on {n_disc:,} of {len(df):,} variants ({n_disc / len(df):.1%}) in the
-post-exclusion cohort. Section 5 labels the direction of those disagreements, which is
+post-exclusion cohort. Section 3.6 labels the direction of those disagreements, which is
 the response variable for the model.
 
 Reminder: with {benign_src.get('gnomAD', 0) / benign_src.sum():.1%} of the benign class
-gnomAD-derived, specificity here partly measures agreement with population frequency —
-the exact signal AlphaMissense was trained on. Report as descriptive, not as arbitration.
+gnomAD-derived, specificity here partly measures agreement with population frequency,
+which is the signal AlphaMissense was trained on. These numbers describe the two tools; they
+cannot settle which one is right.
 """)
 
 # %% [markdown]
@@ -2558,7 +2559,7 @@ print(f"\n  union recall (either tool)  : {(both + only_esm + only_am) / len(pat
 # > guess which of these two labels it has?*
 
 # %%
-print("BEFORE — all variants, agreeing and disagreeing (first 3 rows)\n")
+print("BEFORE: all variants, agreeing and disagreeing (first 3 rows)\n")
 print(df[["key", "am", "esm1b", "am_pathogenic", "esm_pathogenic"]].head(3).to_string(index=False))
 print(f"\n  total rows: {len(df):,}")
 
@@ -2568,10 +2569,10 @@ disc = df[df["am_pathogenic"] != df["esm_pathogenic"]].copy()
 # Label which way each disagreement points.  np.where is an if/else for a whole column.
 disc["direction"] = np.where(disc["am_pathogenic"], "AM_direction", "ESM_direction")
 
-print("\n\nAFTER — only the disagreements, now labelled (first 3 rows)\n")
+print("\n\nAFTER: only the disagreements, now labelled (first 3 rows)\n")
 print(disc[["key", "am", "esm1b", "am_pathogenic", "esm_pathogenic", "direction"]].head(3).to_string(index=False))
 print(f"\n  rows kept: {len(disc):,}  ({len(disc)/len(df):.1%} of the {len(df):,} we started with)")
-print(f"  rows dropped: {len(df) - len(disc):,} - the variants where both tools agreed")
+print(f"  rows dropped: {len(df) - len(disc):,}, the variants where both tools agreed")
 
 print(f"Discordant variants: {len(disc):,} of {len(df):,} ({len(disc) / len(df):.1%})\n")
 print(disc["direction"].value_counts().to_string())
@@ -2673,7 +2674,10 @@ ev_rows = int((small["direction"] == "AM_direction").sum())
 ev_pos = small.loc[small["direction"] == "AM_direction", "position"].nunique()
 print(f"  by rows              : {ev_rows} events")
 print(f"  by residue position  : {ev_pos} independent units  <- the binding number")
-print(f"\n  At 10 events per variable, {ev_pos} units would allow ~{ev_pos // 10} features.")
+# Round to the nearest feature, as Part 2.8 does (28 / 10 = 2.8, so about 3); floor division
+# would print 2 and contradict the narration.
+print(f"\n  At 10 events per variable, {ev_pos} units would allow {ev_pos / 10:.1f}, "
+      f"so about {round(ev_pos / 10)} features.")
 print(f"  The analysis keeps {PRIMARY_BUDGET}, at EPV {ev_pos / PRIMARY_BUDGET:.1f}. Part 2.8 explains why, and")
 print(f"  which two checks, planned in advance, stand in for the rule.")
 
@@ -2687,8 +2691,8 @@ print(f"""
 
 {disc['am_ambiguous'].sum():,} ({disc['am_ambiguous'].mean():.1%}) sit in AlphaMissense's ambiguous band, all of them
 ESM-direction by construction. Cheng et al. flag scores in 0.2-0.8 as poorly calibrated,
-which covers the whole band -> pre-registered sensitivity analysis, and a defensible case
-for making exclusion the primary specification.
+which covers the whole band. So the band is left out of the primary cohort (decided on
+2026-09-17, below).
 
 Feature budget: {PRIMARY_BUDGET} features at EPV {ev_pos / PRIMARY_BUDGET:.1f}, counted by residue position in the
 without-gnomAD arm (Part 2.8).
@@ -2799,7 +2803,7 @@ candidates = [c for c in SELECTION_COHORT.columns if c not in NON_FEATURE]
 X_all = SELECTION_COHORT[candidates].apply(pd.to_numeric, errors="coerce")
 X_all = X_all.loc[:, X_all.notna().all() & (X_all.nunique() > 1)]
 
-print(f"Stage 1 — eligibility")
+print(f"Stage 1: eligibility")
 print(f"  columns in cohort            : {SELECTION_COHORT.shape[1]}")
 print(f"  after removing metadata      : {len(candidates)}")
 print(f"  numeric, non-constant        : {X_all.shape[1]}")
@@ -2814,7 +2818,7 @@ upper = corr.where(np.triu(np.ones(corr.shape), k=1).astype(bool))
 near_dupes = [c for c in upper.columns if (upper[c] >= CORR_CUTOFF).any()]
 X_dedup = X_all.drop(columns=near_dupes)
 
-print(f"Stage 2a — near-duplicate removal at |r| >= {CORR_CUTOFF}")
+print(f"Stage 2a: near-duplicate removal at |r| >= {CORR_CUTOFF}")
 print(f"  dropped                      : {len(near_dupes)}")
 print(f"  remaining                    : {X_dedup.shape[1]}")
 
@@ -2839,7 +2843,7 @@ while X_vif.shape[1] > 1:
     else:
         break
 
-print(f"\nStage 2b — iterative VIF elimination at {VIF_CUTOFF}")
+print(f"\nStage 2b: iterative VIF elimination at {VIF_CUTOFF}")
 print(f"  iterations / dropped         : {len(dropped_vif)}")
 print(f"  surviving features           : {X_vif.shape[1]}")
 final_vif = vif_series(X_vif).sort_values(ascending=False)
@@ -2872,11 +2876,11 @@ for c in survivors:
     if g:
         by_group[g].append(c)
 
-print(f"Stage 3 — mechanism assignment of the {X_vif.shape[1]} VIF survivors\n")
+print(f"Stage 3: mechanism assignment of the {X_vif.shape[1]} VIF survivors\n")
 for g, name in GROUP_NAMES.items():
     print(f"  {g}. {name:<28} {len(by_group[g]):>2} survivor(s)")
 
-print("\nStage 4 — representative selection\n")
+print("\nStage 4: representative selection\n")
 representatives: dict[int, str] = {}
 for g, name in GROUP_NAMES.items():
     prefs, reason = PREFERENCE[g]
@@ -2884,6 +2888,10 @@ for g, name in GROUP_NAMES.items():
     if chosen is None and by_group[g]:
         chosen = sorted(by_group[g])[0]
         reason = "no declared preference survived; alphabetical fallback"
+    elif chosen is not None and chosen != prefs[0]:
+        # The declared reason explains why the FIRST preference leads the list. When that one was
+        # removed earlier, printing the reason beside the runner-up would misattribute it.
+        reason = f"{prefs[0]} was removed at an earlier stage, so the next in the fixed order"
     if chosen:
         representatives[g] = chosen
         print(f"  {g}. {name:<28} -> {chosen:<22} ({reason})")
@@ -2897,11 +2905,11 @@ ordered = [representatives[g] for g in sorted(representatives)]
 PRIMARY_FEATURES = ordered[:PRIMARY_BUDGET]
 SECONDARY_FEATURES = ordered[:SECONDARY_BUDGET]
 
-print(f"\nStage 5 — budget truncation (whole groups, reverse priority order)\n")
-print(f"  PRIMARY  ({len(PRIMARY_FEATURES)} features, EPV ~{ev_pos / len(PRIMARY_FEATURES):.1f}) — confirmatory")
+print(f"\nStage 5: budget truncation (whole groups, reverse priority order)\n")
+print(f"  PRIMARY  ({len(PRIMARY_FEATURES)} features, EPV ~{ev_pos / len(PRIMARY_FEATURES):.1f}), confirmatory")
 for g in sorted(representatives)[:PRIMARY_BUDGET]:
     print(f"    {g}. {GROUP_NAMES[g]:<28} {representatives[g]}")
-print(f"\n  SECONDARY ({len(SECONDARY_FEATURES)} features, EPV ~{ev_pos / len(SECONDARY_FEATURES):.1f}) — exploratory")
+print(f"\n  SECONDARY ({len(SECONDARY_FEATURES)} features, EPV ~{ev_pos / len(SECONDARY_FEATURES):.1f}), exploratory")
 for g in sorted(representatives)[PRIMARY_BUDGET:SECONDARY_BUDGET]:
     print(f"    {g}. {GROUP_NAMES[g]:<28} {representatives[g]}   <- primary model does NOT test this")
 
@@ -2928,7 +2936,7 @@ if len(breaches):
     print("  DISCLOSE (do not re-select):")
     print(breaches.to_string())
 else:
-    print("  Redundancy structure is stable across cohorts — nothing to disclose.")
+    print("  Redundancy structure is stable across cohorts, so there is nothing to disclose.")
 
 # %% [markdown]
 # ### Recap: the five features, and how we got them
@@ -3090,7 +3098,7 @@ print(f"Unique residue positions : {groups.nunique()}")
 
 mixed = SELECTION_COHORT.groupby("position")["direction"].nunique()
 print(f"Positions holding both directions: {int((mixed > 1).sum())} "
-      f"({(mixed > 1).mean():.1%}) — these constrain stratified grouping")
+      f"({(mixed > 1).mean():.1%}); these constrain stratified grouping")
 
 # %%
 def nested_cv(frame: pd.DataFrame, features: list[str], label: str,
@@ -3165,7 +3173,7 @@ WALKTHROUGH_VARIANT = "I1100T"
 
 row = SELECTION_COHORT[SELECTION_COHORT["key"] == WALKTHROUGH_VARIANT]
 if row.empty:
-    print(f"{WALKTHROUGH_VARIANT} is not in the primary cohort — picking another AM-direction example.")
+    print(f"{WALKTHROUGH_VARIANT} is not in the primary cohort, so picking another AM-direction example.")
     row = SELECTION_COHORT[SELECTION_COHORT["direction"] == "AM_direction"].head(1)
     WALKTHROUGH_VARIANT = row.iloc[0]["key"]
 
@@ -3221,7 +3229,7 @@ dd = table.set_index("feature").loc["DDmut_score"]
 if dd["standardised"] < 0 and dd["x  weight"] < 0:
     mechanism = ("Watch the two minus signs cancel: this variant is more destabilising than average\n"
                  "  (a negative standardised DDmut_score), and the model's weight on destabilisation is\n"
-                 "  also negative. Negative times negative gives a POSITIVE push - toward the\n"
+                 "  also negative. Negative times negative gives a POSITIVE push, toward the\n"
                  "  AlphaMissense direction. That is the mechanism the pre-registered prediction points\n"
                  "  to, and you have just watched it act on one variant.")
 else:
@@ -3261,8 +3269,8 @@ Nested grouped CV, outer {N_OUTER}-fold / inner {N_INNER}-fold, C grid {C_GRID_E
   PRIMARY   (5 feat) outer ROC-AUC {np.mean(primary_cv['aucs']):.3f} +/- {np.std(primary_cv['aucs'], ddof=1):.3f}   final C = {primary_C}
   SECONDARY (8 feat) outer ROC-AUC {np.mean(secondary_cv['aucs']):.3f} +/- {np.std(secondary_cv['aucs'], ddof=1):.3f}   final C = {secondary_C}
 
-Coefficients above are point estimates. Sign claims must wait for the section 8 bootstrap
-intervals, and interpretation must wait for the DDmut/Consurf sign conventions to be confirmed.
+Coefficients above are point estimates. Claims about their signs wait for the bootstrap
+intervals in section 4.3.
 """)
 
 # %% [markdown]
@@ -3373,10 +3381,10 @@ def bootstrap_coefficients(frame: pd.DataFrame, features: list[str], label: str,
 # bound, and conditioning the intervals on a truncated grid would understate how much shrinkage
 # the data support. The boundary check above repeats the comparison on the current cohort.
 primary_boot = bootstrap_coefficients(SELECTION_COHORT, PRIMARY_FEATURES,
-                                      "PRIMARY (5 features) — 1,000 position-level resamples",
+                                      "PRIMARY (5 features): 1,000 position-level resamples",
                                       c_grid=C_GRID_EXTENDED)
 secondary_boot = bootstrap_coefficients(SELECTION_COHORT, SECONDARY_FEATURES,
-                                        "SECONDARY (8 features) — 1,000 position-level resamples",
+                                        "SECONDARY (8 features): 1,000 position-level resamples",
                                         c_grid=C_GRID_EXTENDED)
 
 # %% [markdown]
@@ -3418,10 +3426,10 @@ for f, row in primary_boot.iterrows():
                          "sign_stab": round(row["sign_stability"], 3),
                          "expected": {1: "+", -1: "-", None: "?"}[exp],
                          "verdict": v, "claim": claim})
-print("PRIMARY MODEL — confirmatory test of Axis 4\n")
+print("PRIMARY MODEL: confirmatory test of Axis 4\n")
 print(pd.DataFrame(verdict_rows).to_string(index=False))
 
-print("\n\nSECONDARY MODEL — exploratory, includes the third ESM-side prediction\n")
+print("\n\nSECONDARY MODEL: exploratory, includes the third ESM-side prediction\n")
 sec_rows = []
 for f, row in secondary_boot.iterrows():
     exp, claim = EXPECTED[f]
@@ -3464,7 +3472,7 @@ gnomad_cv = nested_cv(WITH_GNOMAD, PRIMARY_FEATURES, "PRIMARY features, WITH gno
 
 # %%
 gnomad_boot = bootstrap_coefficients(WITH_GNOMAD, PRIMARY_FEATURES,
-                                     "WITH gnomAD — 1,000 position-level resamples",
+                                     "WITH gnomAD: 1,000 position-level resamples",
                                      c_grid=C_GRID_EXTENDED)
 
 # %% [markdown]
@@ -3491,7 +3499,7 @@ if len(flips):
     print("  *** FLAGGED ***")
     print(flips.round(3).to_string())
 else:
-    print("  No sign flips — the direction of every effect is stable to gnomAD inclusion.")
+    print("  No sign flips. The direction of every effect is stable to gnomAD inclusion.")
 
 # %% [markdown]
 # ### Recap: gnomAD changes who, not why
@@ -3508,7 +3516,7 @@ Identical 5-feature specification fitted to both arms.
 
 Axis 2 predicted that gnomAD variants skew towards the ESM-direction because AlphaMissense's
 benign supervision is population observation. That prediction concerns cohort *composition*,
-already confirmed descriptively in section 3 (AM call rate {_am_rate['gnomAD']:.1%} on gnomAD vs {_am_rate['LOVD']:.1%} on LOVD).
+already shown descriptively in section 3.5 (AM call rate {_am_rate['gnomAD']:.1%} on gnomAD vs {_am_rate['LOVD']:.1%} on LOVD).
 This section tests something different: whether the *feature-direction relationship* itself
 changes when those variants are included.
 """)
@@ -3652,7 +3660,7 @@ print(pd.DataFrame(enc_rows).to_string(index=False))
 # %%
 def ablation(frame: pd.DataFrame, features: list[str], label: str) -> pd.DataFrame:
     base = nested_cv_quiet(frame, features)
-    rows = [{"removed": "(none — full model)", "n_features": len(features),
+    rows = [{"removed": "(none, full model)", "n_features": len(features),
              "AUC": np.mean(base), "SD": np.std(base, ddof=1), "delta_AUC": 0.0}]
     for f in features:
         reduced = [x for x in features if x != f]
@@ -3768,13 +3776,13 @@ print(primary_boot["mean"].abs().sort_values(ascending=False).round(4).to_string
 
 # %%
 print(f"""
-Ablation, forest plots and SHAP are secondary. None of them alters the section 7-8 result.
+Ablation, forest plots and SHAP are secondary. None of them alters the primary result from sections 4.2 and 4.3.
 
   Ablation  : the largest AUC loss on removal identifies the feature carrying unique signal.
   Forest    : {fp1.name}, {fp2.name}
   SHAP      : max deviation from the analytic linear form {max_diff:.1e};
-              ranking identical to |beta| = {same_rank}. SHAP is confirmatory here, not
-              independent evidence, exactly as anticipated for a linear model with
+              ranking identical to |beta| = {same_rank}. SHAP only restates what the
+              coefficients already show, as expected for a linear model with
               near-independent features (VIF {_vif5.min():.2f}-{_vif5.max():.2f}).
 """)
 
@@ -3806,20 +3814,20 @@ SENS["abs_deltaPI"] = SENS["Envision_deltaPI"].abs()
 
 BASE_FOUR = ["DDmut_score", "Consurf_score", "MTR_score", "HH:1.50"]
 signed_boot = bootstrap_coefficients(SENS, BASE_FOUR + ["Envision_deltaPI"],
-                                     "PRIMARY as fitted — signed deltaPI (pre-registered)",
+                                     "PRIMARY as fitted: signed deltaPI (pre-registered)",
                                      n_boot=N_BOOT_ROBUST, c_grid=C_GRID_EXTENDED)
 abs_boot = bootstrap_coefficients(SENS, BASE_FOUR + ["abs_deltaPI"],
-                                  "POST-HOC — |deltaPI| substituted",
+                                  "POST-HOC: |deltaPI| substituted",
                                   n_boot=N_BOOT_ROBUST, c_grid=C_GRID_EXTENDED)
 joint_boot = bootstrap_coefficients(SENS, BASE_FOUR + ["Envision_deltaPI", "abs_deltaPI"],
-                                    "POST-HOC — BOTH terms fitted jointly (the identified test)",
+                                    "POST-HOC: BOTH terms fitted jointly (the identified test)",
                                     n_boot=N_BOOT_ROBUST, c_grid=C_GRID_EXTENDED)
 
 # %%
 r = SENS["Envision_deltaPI"].corr(SENS["abs_deltaPI"])
 sgn, ab = signed_boot.loc["Envision_deltaPI"], abs_boot.loc["abs_deltaPI"]
 
-print("Head to head — the group 5 feature under both encodings\n")
+print("Head to head: the group 5 feature under both encodings\n")
 print(pd.DataFrame({
     "encoding": ["signed Envision_deltaPI (primary)", "|deltaPI| (post-hoc)"],
     "beta": [round(sgn["mean"], 3), round(ab["mean"], 3)],
@@ -3858,14 +3866,14 @@ Interpretation
 --------------
 Fitted ALONE, the signed encoding's interval {'excludes' if sgn['excludes_0'] else 'spans'} zero and the absolute
 encoding's {'excludes' if ab['excludes_0'] else 'spans'} zero. But separate models cannot tell us which carries the
-signal - only a model containing both can.
+signal. Only a model containing both can.
 
   Fitted jointly: {_JOINT_READING[(bool(js['excludes_0']), bool(ja['excludes_0']))]}
 
 RETRACTED: an earlier version of this analysis argued that the low correlation between the
 two encodings established a "substantive scientific distinction". That was wrong.
-corr(x, |x|) is near zero BY ALGEBRA for any near-symmetric variable - a symmetric normal
-gives about 0.01 - so the low correlation demonstrates nothing at all. The joint model above
+corr(x, |x|) is near zero BY ALGEBRA for any near-symmetric variable (a symmetric normal
+gives about 0.01), so the low correlation demonstrates nothing at all. The joint model above
 replaces that argument.
 
 The pre-registered (signed) specification is retained regardless of how this comparison
@@ -3873,7 +3881,7 @@ falls: fitted alone, the absolute version's coefficient is {ab['mean']:+.3f} aga
 version's {sgn['mean']:+.3f}.
 """)
 
-print("Side-effect to disclose - substituting |deltaPI| perturbs the other coefficients:\n")
+print("Side-effect to disclose: substituting |deltaPI| perturbs the other coefficients.\n")
 cmp_other = pd.DataFrame({
     "beta (signed)": signed_boot.loc[BASE_FOUR, "mean"],
     "beta (absolute)": abs_boot.loc[BASE_FOUR, "mean"],
@@ -3970,7 +3978,7 @@ null_aucs = np.array(null_aucs)
 n_exceed = int((null_aucs >= observed_auc).sum())
 p_value = (n_exceed + 1) / (len(null_aucs) + 1)
 
-print(f"Permutation null — {len(null_aucs)} position-level label shuffles, C fixed at {PERM_C}\n")
+print(f"Permutation null: {len(null_aucs)} position-level label shuffles, C fixed at {PERM_C}\n")
 print(f"  observed ROC-AUC       : {observed_auc:.3f}")
 print(f"  null mean +/- SD       : {null_aucs.mean():.3f} +/- {null_aucs.std(ddof=1):.3f}")
 print(f"  null 95th percentile   : {np.percentile(null_aucs, 95):.3f}")

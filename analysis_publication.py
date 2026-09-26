@@ -211,8 +211,8 @@ print(f"\nPRIMARY   ({len(sel['primary'])}): {', '.join(sel['primary'])}")
 print(f"SECONDARY ({len(sel['secondary'])}): {', '.join(sel['secondary'])}")
 
 vif_final = core.vif_series(sel_cohort[sel["secondary"]].apply(pd.to_numeric, errors="coerce"))
-print(f"\nVIF of the retained features: {vif_final.min():.2f} to {vif_final.max():.2f} — "
-      "effectively orthogonal.")
+print(f"\nVIF of the retained features: {vif_final.min():.2f} to {vif_final.max():.2f}, "
+      "so they are close to independent.")
 
 # %% [markdown]
 # ### Pre-registered predictions
@@ -347,7 +347,7 @@ cmp_g = pd.DataFrame({
     "sig (with gnomAD)": boot_g["excludes_0"],
 })
 cmp_g["SIGN FLIP"] = np.sign(cmp_g["beta (no gnomAD)"]) != np.sign(cmp_g["beta (with gnomAD)"])
-print("6.1 gnomAD inclusion — identical specification, both arms\n")
+print("6.1 gnomAD inclusion: identical specification, both arms\n")
 print(cmp_g.to_string())
 print(f"\n  AUC: {cv['mean']:.3f} without gnomAD, {cv_g['mean']:.3f} with.")
 
@@ -372,7 +372,7 @@ print(f"  wrote {path1}")
 
 _rates = cohorts["merged"].groupby("Source")["am_pathogenic"].mean()
 _flips = list(cmp_g.index[cmp_g["SIGN FLIP"]])
-print(f"  Sign flips: {len(_flips)}{' — ' + ', '.join(_flips) if _flips else ''}")
+print(f"  Sign flips: {len(_flips)}{' (' + ', '.join(_flips) + ')' if _flips else ''}")
 _flip_line = ("No coefficient changes sign between the two arms." if not _flips else
               "Those coefficients change sign between the arms, so the feature-direction\n"
               "  relationship is not the same in both.")
@@ -460,7 +460,7 @@ BASE = ["DDmut_score", "Consurf_score", "MTR_score", "HH:1.50"]
 joint = core.bootstrap_coefficients(SENS2, BASE + ["Envision_deltaPI", "abs_deltaPI"],
                                     n_boot=core.N_BOOT_ROBUST)
 
-print("6.4 Signed versus absolute delta-pI — both terms fitted jointly\n")
+print("6.4 Signed versus absolute delta-pI: both terms fitted jointly\n")
 print(joint.loc[["Envision_deltaPI", "abs_deltaPI"]].round(3).to_string())
 _signed, _absolute = (bool(joint.loc[k, "excludes_0"]) for k in ("Envision_deltaPI", "abs_deltaPI"))
 _reading = {
@@ -482,7 +482,7 @@ print(f"""
 
 # %%
 # --- 6.5 ablation ---------------------------------------------------------------------
-print("6.5 Ablation — leave one feature out\n")
+print("6.5 Ablation: leave one feature out\n")
 rows = [{"removed": "(none)", "AUC": round(cv["mean"], 4), "delta": 0.0}]
 for f in sel["primary"]:
     r = core.nested_cv(sel_cohort, [x for x in sel["primary"] if x != f])
@@ -537,11 +537,11 @@ else:
 _pair, _cs, _mtr = (circ.loc[k] for k in ("structural_pair", "Consurf_score", "MTR_score"))
 _largest = circ.loc[sel["primary"], ["r2_am", "r2_esm"]].min(axis=1).idxmax() == "Consurf_score"
 _cs_line = (f"Consurf_score explains {_cs['r2_am']:.0%} of AlphaMissense's variance and "
-            f"{_cs['r2_esm']:.0%} of ESM1b's{' - the largest single-feature R^2 here' if _largest else ''}"
-            + (" - and its asymmetry interval spans zero: it contributes nothing directional.\n"
+            f"{_cs['r2_esm']:.0%} of ESM1b's{', the largest single-feature R^2 here,' if _largest else ''}"
+            + (" and its asymmetry interval spans zero, so it contributes nothing to direction.\n"
                "  A model quietly measuring pathogenicity rather than disagreement would be dominated by it."
                if not _cs["excludes_0"] else
-               f" - and its asymmetry interval excludes zero ({_cs['asymmetry']:+.3f}): conservation\n"
+               f" and its asymmetry interval excludes zero ({_cs['asymmetry']:+.3f}): conservation\n"
                "  does move the two tools differently."))
 _mtr_line = (f"MTR_score, proposed as a route by which population signal could re-enter, explains\n"
              f"  {_mtr['r2_am']:.1%} of AlphaMissense and {_mtr['r2_esm']:.1%} of ESM1b"
@@ -557,7 +557,7 @@ print(f"""
 
     architectural - structural features track AlphaMissense's inputs, so a structural finding
                     restates its design;
-    biological    - structure genuinely drives pathogenicity, AlphaMissense captures it, and
+    biological    - structure really does drive pathogenicity, AlphaMissense captures it, and
                     ESM1b has a sequence-only blind spot the finding identifies.
 
   {_cs_line}

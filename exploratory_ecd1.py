@@ -75,7 +75,7 @@ def available() -> bool:
 def report() -> int:
     """Print the full exploratory ECD1 report. Callable from a notebook."""
     if not available():
-        print("external/ is not populated — this section needs the cached UniProt and\n"
+        print("external/ is not populated. This section needs the cached UniProt and\n"
               "AlphaFold data. Run:  python fetch_external.py\n"
               "Everything else in this notebook runs without it.")
         return 1
