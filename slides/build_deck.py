@@ -252,9 +252,9 @@ from pptx.enum.shapes import PP_PLACEHOLDER as PH
 # 1. Title
 # ======================================================================================
 t = placeholder(1, PH.CENTER_TITLE)
-fill(t.text_frame, [P(T("When two AI tools disagree: what decides which one calls an ABCA4 variant harmful?",
+fill(t.text_frame, [P(T("What decides which AI tool calls an ABCA4 variant harmful?",
                         34, True, DARK), after=0)], MSO_ANCHOR.BOTTOM)
-LAYOUT_BOXES.append((1, "title", 0.34, 0.81, 9.32, 2.24, [P(T("When two AI tools disagree: what decides which one calls an ABCA4 variant harmful?", 34, True))], 0.08, None))
+LAYOUT_BOXES.append((1, "title", 0.34, 0.81, 9.32, 2.24, [P(T("What decides which AI tool calls an ABCA4 variant harmful?", 34, True))], 0.08, None))
 # Subtitle text kept from the template; supervisor names bold (hand edit, v5).
 _sub = placeholder(1, PH.SUBTITLE).text_frame.paragraphs[2]
 _run = _sub.runs[0]
@@ -262,27 +262,27 @@ assert _run.text == "Supervisors: Prof. David Ascher, Ms. Diya Choudhary", _run.
 _run.text = "Supervisors: "
 _names = _sub.add_run(); _names.text = "Prof. David Ascher, Ms. Diya Choudhary"; _names.font.bold = True
 notes(1, """
-Hello, I'm Matthew Kabiotis. This is my BIOX7011 research project, supervised by Prof. David Ascher and Ms. Diya Choudhary.
+Hi, I'm Matthew Kabiotis. This is my BIOX7011 research project, supervised by Prof. David Ascher and Ms. Diya Choudhary.
 
-In one sentence: two widely used AI tools, AlphaMissense and ESM1b, often disagree about whether a change in the ABCA4 protein is harmful. I asked whether the physical properties of the change can predict WHICH of the two tools raises the alarm.
+AlphaMissense and ESM1b are two AI tools that predict whether a change in a protein is harmful. For the ABCA4 protein they often disagree. I looked at whether the physical properties of a change can predict which of the two tools calls it harmful.
 
-One thing to hold on to throughout: this project models which tool calls a variant harmful when they disagree. It does not say which tool is right — there isn't yet a large enough set of lab-tested ABCA4 variants to settle that.
+This project looks at which tool flags a variant when they disagree. It doesn't tell us which tool is right. For that we'd need a large set of lab-tested ABCA4 variants, and there isn't one yet.
 """)
 
 # ======================================================================================
 # 2. Background (divider)
 # ======================================================================================
 st = placeholder(2, PH.SUBTITLE)
-fill(st.text_frame, [P(T("An inherited eye disease, the protein behind it, and the AI tools used to judge its variants",
+fill(st.text_frame, [P(T("Stargardt disease, the ABCA4 protein and the two AI tools that judge its variants",
                          20, False, MID), after=0)])
 _t2 = placeholder(2, PH.CENTER_TITLE)                     # raised (hand edit, v5)
 _t2.left, _t2.top, _t2.width, _t2.height = Emu(311700), Emu(348343), Emu(8520600), Emu(913946)
 st.top = Emu(2175450)
-LAYOUT_BOXES.append((2, "subtitle", 0.34, 3.10, 9.32, 0.87, [P(T("An inherited eye disease, the protein behind it, and the AI tools used to judge its variants", 20))], 0.08, None))
+LAYOUT_BOXES.append((2, "subtitle", 0.34, 3.10, 9.32, 0.87, [P(T("Stargardt disease, the ABCA4 protein and the two AI tools that judge its variants", 20))], 0.08, None))
 notes(2, """
-First, some background, in three steps: the disease and the protein behind it; the kinds of genetic change we are dealing with; and the two AI tools that try to predict whether those changes are harmful.
+I'll start with some background on the disease and the protein behind it, the kinds of genetic change involved, and the two AI tools.
 
-No genetics or machine-learning knowledge is assumed — every technical term gets a plain explanation the first time it appears.
+I'm not assuming any genetics or machine learning background, so I'll explain each technical term when it first comes up.
 """)
 
 # ======================================================================================
@@ -323,13 +323,13 @@ textbox(3, 0.34, 3.24, 9.32, 0.6, [
 textbox(3, 0.34, 4.72, 9.32, 0.3, [P(T("Map of the ABCA4 chain, amino acid 1 to 2,273. Source: UniProt entry P78363.", 10, False, MID), after=0)],
         name="caption")
 notes(3, """
-ABCA4 is a protein — a molecular machine built as one long chain of 2,273 amino acids, which are the building blocks of every protein.
+ABCA4 is a protein, which is a long chain of building blocks called amino acids. ABCA4's chain is 2,273 amino acids long.
 
-It sits in the light-sensing cells of the retina, at the back of the eye, in the membranes of the stacked discs where light is captured. Each time light is detected, a vitamin A-derived molecule (all-trans-retinal) is released and combines with a membrane fat to form a compound called N-Ret-PE inside the disc. ABCA4's job is to flip that compound across the disc membrane so it can be cleared and the vitamin A re-used. When ABCA4 fails, N-Ret-PE lingers and reacts further into toxic by-products that build up as deposits (lipofuscin) in the retina's support layer, damaging it and then the light-sensing cells themselves.
+It sits in the light-sensing cells of the retina, in the membranes of the stacked discs where light is captured. Each time light is detected, a molecule made from vitamin A (all-trans-retinal) is released and combines with a membrane fat to form a compound called N-Ret-PE inside the disc. ABCA4 flips that compound across the disc membrane so it can be cleared and the vitamin A reused. When ABCA4 doesn't work, N-Ret-PE builds up and turns into toxic deposits (lipofuscin) in the retina's support layer. That damages the support layer first and then the light-sensing cells.
 
-Stargardt disease is inherited recessively: a person needs two faulty copies of the gene, one from each parent, to be affected. The result is a gradual loss of central vision.
+Stargardt disease is recessive, so a person needs two faulty copies of the gene, one from each parent. It causes a gradual loss of central vision.
 
-The strip along the bottom is a map of the protein, drawn from the UniProt database entry P78363. The teal blocks, ECD1 and ECD2, are two large loops on the far side of the membrane. In these cells that side faces into the discs — the flattened stacks of membrane inside the light-sensing cells where light is captured. (The UniProt database labels this side 'extracellular', but in the retina it faces into the discs, not out of the cell.) The amber blocks, NBD1 and NBD2, are the parts that use energy to drive transport. The dark ticks are the 12 segments that cross the membrane. ECD1 will come back in Result #2.
+The strip along the bottom is a map of the protein from UniProt entry P78363. The teal blocks, ECD1 and ECD2, are two large loops on the far side of the membrane. In these cells that side faces into the discs. UniProt calls it 'extracellular', but in the retina it faces into the discs rather than out of the cell. The amber blocks, NBD1 and NBD2, use energy to drive the transport, and the dark ticks are the 12 segments that cross the membrane. ECD1 comes up again in Result #2.
 """)
 
 # ======================================================================================
@@ -353,17 +353,17 @@ for i, col in enumerate([GREY, DARK, AMBER]):
 textbox(4, 5.1, 4.72, 4.56, 0.3, [P(T("3,456 curated variants; 812 VUS set aside; 2,644 analysed", 10, False, MID), after=0, align=PP_ALIGN.CENTER)],
         name="caption")
 notes(4, """
-A missense variant is a one-letter change in the DNA that swaps one amino acid for another in the protein chain.
+A missense variant is a one-letter change in the DNA that swaps one amino acid for another in the protein.
 
-Each variant can carry a clinical label: pathogenic, meaning experts judge it to cause disease; benign, meaning it is judged harmless; or VUS — a variant of uncertain significance — meaning nobody can yet say. These labels are expert and database judgements, not certainties, and they can change as evidence accumulates.
+Variants can have a clinical label. Pathogenic means experts think it causes disease, benign means they think it's harmless, and VUS, a variant of uncertain significance, means nobody can say yet. These labels are expert and database judgements, so they can change as more evidence comes in.
 
-Our dataset, curated by my supervisor, holds 3,456 ABCA4 missense variants after quality filters. 1,803 are labelled benign, 841 pathogenic, and 812 — about a quarter — are VUS. The variants come from four sources: gnomAD, a large catalogue of variants seen in the general population; ClinVar, a public clinical database; LOVD, a disease-variant database; and 51 variants classified by hand by expert curators (Cornelis et al.).
+The dataset was curated by my supervisor. After quality filters it has 3,456 ABCA4 missense variants. 1,803 are labelled benign, 841 pathogenic and 812 VUS, so about a quarter are VUS. They come from four sources. gnomAD is a large catalogue of variants seen in the general population, ClinVar is a public clinical database, LOVD is a disease-variant database, and 51 variants were classified by hand by expert curators (Cornelis et al.).
 
-The filters: we started from 3,915 variants with measured properties, kept the 3,911 scored by both AI tools, and removed 455 from a cancer database (COSMIC), because a cancer label means something different from an inherited-disease one.
+To get there I started from 3,915 variants with measured properties, kept the 3,911 that both tools had scored, and removed 455 from a cancer database (COSMIC), because a cancer label means something different from an inherited-disease label.
 
-Then we set the 812 VUS aside, on my supervisor's instruction. Asking which tool called a variant harmful only means something when we know what the variant actually is — and for a VUS we don't. So everything from here on uses the 2,644 variants that do have a label.
+Then, on my supervisor's instruction, I set the 812 VUS aside. Asking which tool called a variant harmful only makes sense if we know what the variant actually is, and for a VUS we don't. Everything from here on uses the 2,644 variants that have a label.
 
-The point of this slide: many variants are unresolved, lab testing is slow, so computer predictions matter — which is why it matters when they disagree.
+This slide matters because a lot of variants are still unresolved and lab testing is slow, so people rely on computer predictions. That's why it matters when the predictions disagree.
 """)
 
 # ======================================================================================
@@ -388,15 +388,15 @@ card(5, 0.34, 4.32, 9.32, 0.5, LIGHT, [
 textbox(5, 0.34, 4.9, 9.32, 0.3, [P(T("Cutoffs are the tools' published ones, not chosen for this project: ESM1b, Brandes et al. 2023 (Nature Genetics); AlphaMissense, Cheng et al. 2023 (Science).",
                                      9, False, MID), after=0)], name="footnote")
 notes(5, """
-A predictor is a computer program that looks at a variant and outputs a score for how likely it is to be harmful. Both tools here are AI models, trained on enormous amounts of biological data.
+A predictor is a program that takes a variant and gives a score for how likely it is to be harmful. Both of these are AI models trained on huge amounts of biological data.
 
-ESM1b is a protein language model. In the same way predictive text learns which word tends to come next, ESM1b learned which amino acids tend to appear where, from a vast number of natural protein sequences. If a variant puts an amino acid somewhere evolution rarely allows, ESM1b finds it 'unexpected' and gives it a very negative score. Its published cutoff, from Brandes et al. 2023 in Nature Genetics, calls a variant harmful at −7.5 or below; the authors placed it where the score distributions of known disease-causing and harmless variants cross on their cross-gene benchmark. One practical quirk: it reads at most 1,022 amino acids at a time, so a 2,273-long protein like ABCA4 is read in overlapping windows.
+ESM1b is a protein language model. Predictive text learns which word tends to come next, and in a similar way ESM1b learned which amino acids tend to appear where, from a very large number of natural protein sequences. If a variant puts an amino acid somewhere evolution rarely allows, ESM1b finds it unexpected and gives it a very negative score. Brandes et al. 2023 in Nature Genetics put its cutoff at −7.5 or below for harmful, where the scores of known disease-causing and harmless variants cross over on their benchmark. It can only read 1,022 amino acids at a time, so a 2,273-long protein like ABCA4 has to be read in overlapping windows.
 
-AlphaMissense also learns from sequences, but it additionally uses the protein's predicted 3D shape. It is then fine-tuned using how common variants are in people and in other primates: variants seen in human or primate populations serve as its examples of 'harmless'. It gives a score between 0 and 1; its authors, Cheng et al. 2023 in Science, call 0.564 and above likely harmful and 0.34 to 0.564 'ambiguous' — cutoffs they set to reach 90% precision on ClinVar.
+AlphaMissense also learns from sequences, but it uses the protein's predicted 3D shape as well. It's then tuned using how common variants are in people and other primates, with variants seen in human or primate populations used as examples of harmless ones. It gives a score from 0 to 1. Its authors, Cheng et al. 2023 in Science, call 0.564 and above likely harmful and 0.34 to 0.564 ambiguous, and they picked those cutoffs to reach 90% precision on ClinVar.
 
-Important: neither cutoff was chosen for this project. We use each tool exactly as its authors published it.
+I didn't choose either cutoff. I used each tool exactly as its authors published it.
 
-On our 2,644 labelled variants, using only those published cutoffs, ESM1b calls 54.5% harmful and AlphaMissense calls 32.7%. That gap is the first hint that they will disagree a lot.
+On the 2,644 labelled variants, with those cutoffs, ESM1b calls 54.5% harmful and AlphaMissense calls 32.7%. That gap already suggests they'll disagree a lot.
 """)
 
 # ======================================================================================
@@ -407,12 +407,12 @@ _t6.left, _t6.top = Emu(312504), Emu(609600)
 textbox(6, 0.34, 2068830 / 914400, 9.32, 1.1, [
     P(T("When AlphaMissense and ESM1b disagree about a variant, can the variant's physical properties predict which tool calls it harmful?",
         18, False, DARK), after=8),
-    P(T("We model which tool raises the alarm, not which tool is right.", 14, True, "00707C"), after=0)],
+    P(T("This looks at which tool flags a variant. It can't say which tool is right.", 14, True, "00707C"), after=0)],
     name="aim")
 notes(6, """
-The aim, in one sentence: when the two tools disagree about a variant, can the physical properties of that change — for example, whether it destabilises the protein, or sits buried in its core — predict which of the two tools is the one calling it harmful?
+The aim is to see whether, when the two tools disagree about a variant, the physical properties of the change can predict which tool is the one calling it harmful. For example, whether the change destabilises the protein or sits buried in its core.
 
-Please keep the second line in mind: we are explaining the pattern of disagreement, not refereeing it. Deciding which tool is right would need lab-tested variants, which don't yet exist in enough numbers for ABCA4.
+This explains the pattern of disagreement. Working out which tool is right would need lab-tested variants, and there aren't enough of those for ABCA4 yet.
 """)
 
 # ======================================================================================
@@ -424,7 +424,7 @@ card(7, 0.34, 1.95, 3.3, 2.1, TEAL_T, [
     P(T("of 2,644 variants (28%)", 14, True), after=4, align=PP_ALIGN.CENTER),
     P(T("exactly one tool says 'harmful'", 12, False, MID), after=0, align=PP_ALIGN.CENTER)], name="bigstat")
 textbox(7, 3.9, 1.95, 5.76, 1.95, [
-    P(T("Discordance", 14, True), T(" simply means disagreement: one tool says harmful, the other says harmless.", 14), bullet=True, after=8),
+    P(T("Discordance", 14, True), T(" means one tool says harmful and the other says harmless.", 14), bullet=True, after=8),
     P(T("Without lab results we can't say who is right, but we can ask what kind of change each tool reacts to.", 14), bullet=True, after=8),
     P(T("That shows where each tool's judgement comes from, and when a user should be cautious.", 14), bullet=True, after=0),
 ], name="bullets")
@@ -440,11 +440,11 @@ textbox(7, 5.66, 3.98, 4.0, 0.3, [P(T("AlphaMissense alone says harmful: 82 ↓"
 textbox(7, 0.34, 4.74, 9.32, 0.28, [P(T("How the 739 disagreements split: 657 one way, 82 the other.", 10, False, MID), after=0)],
         name="caption")
 notes(7, """
-Why ask this question at all? Because the disagreement is large. Of our 2,644 labelled variants, the two tools disagree on 739 — about 28%. That is 'discordance': one tool says harmful, the other says harmless.
+The disagreement is large. Of the 2,644 labelled variants, the two tools disagree on 739, about 28%. I'll call that discordance, where one tool says harmful and the other says harmless.
 
-And the disagreement is lopsided: in 657 of those 739 cases it is ESM1b saying harmful and AlphaMissense saying harmless; only 82 go the other way.
+It's also lopsided. In 657 of the 739 cases ESM1b says harmful and AlphaMissense says harmless, and only 82 go the other way.
 
-For someone using these tools on a variant nobody understands yet, that is a real problem: which one do you trust? We can't answer that without lab tests. But we can ask a question that is answerable: what kind of change makes each tool raise the alarm? That tells us where each tool's judgement comes from — and so when to be cautious about it.
+If you're using these tools on a variant nobody understands yet, that's a real problem, because you don't know which one to trust. We can't settle that without lab tests. What I can look at is what kind of change makes each tool flag a variant. That tells us where each tool's judgement comes from and when to be careful with it.
 """)
 
 # ======================================================================================
@@ -452,7 +452,7 @@ For someone using these tools on a variant nobody understands yet, that is a rea
 # ======================================================================================
 # no subtitle (hand edit, v5)
 notes(8, """
-The method in three moves: first, narrow the variants down to the clearest disagreements; second, write down — before fitting any model — which properties to use and what we expect them to do; third, test the result in several independent ways.
+The method has three parts. First I narrowed the variants down to the clearest disagreements. Then, before fitting any model, I wrote down which properties to use and what I expected them to do. Then I tested the result in several separate ways.
 """)
 
 # ======================================================================================
@@ -473,33 +473,33 @@ for i, (num, lab) in enumerate(flow):
 textbox(9, 0.34 + 3 * (bw + gapw) + bw - 3.2, fy + fh + 0.03, 3.2, 0.3,
         [P(T("40 AlphaMissense-only · 91 ESM1b-only", 10, True, "00707C"), after=0, align=PP_ALIGN.RIGHT)], name="split", inset=0)
 steps = [("1  Choose", "131 measured properties narrowed to 5, one per type of mechanism, without looking at the outcome."),
-         ("2  Predict", "Wrote down in advance which tool's alarms each property should be linked to."),
+         ("2  Predict", "Wrote down in advance which tool each property should be linked to."),
          ("3  Test", "A statistical model, checked on data it hadn't seen and against shuffled data.")]
 sw = (9.32 - 2 * 0.25) / 3
 for i, (h_, txt) in enumerate(steps):
     card(9, 0.34 + i * (sw + 0.25), 3.42, sw, 1.3, BLUE_T, [
         P(T(h_, 14, True, "1A56B8"), after=4), P(T(txt, 12), after=0)], anchor=MSO_ANCHOR.TOP, name=f"step{i}")
-textbox(9, 0.34, 4.8, 9.32, 0.3, [P(T("The unit throughout is the protein position, not the single variant: variants at one position share most of their properties.",
+textbox(9, 0.34, 4.8, 9.32, 0.3, [P(T("Each protein position counts once, because variants at the same position share most of their properties.",
                                      10, False, MID), after=0)], name="footnote")
 notes(9, """
-Top row: how we got from 2,644 labelled variants to the 131 we modelled.
+The top row shows how I got from 2,644 labelled variants to the 131 I modelled.
 
-Of the 2,644, the tools disagree on 739. Next we removed 262 variants that AlphaMissense itself labels 'ambiguous' — its own scores between 0.34 and 0.564 — because AlphaMissense's authors say those scores are less reliable, so treating them as a confident 'harmless' would be unfair. That leaves 477. Finally, we set aside 346 variants that come from gnomAD, the general-population database, leaving 131 for the main analysis.
+The tools disagree on 739 of the 2,644. I then removed 262 variants that AlphaMissense itself labels ambiguous, with scores between 0.34 and 0.564. Its authors say those scores are less reliable, so it wouldn't be fair to treat them as a confident 'harmless'. That leaves 477. Finally I set aside 346 variants from gnomAD, the general-population database, which leaves 131 for the main analysis.
 
-Why set the gnomAD variants aside? AlphaMissense learned what 'harmless' looks like partly from variants seen in human populations — exactly the kind of variant gnomAD collects. So for gnomAD variants, AlphaMissense has a built-in lean towards 'harmless', which would push them towards the ESM1b-only group for reasons unrelated to their physical properties. The data show that lean: AlphaMissense calls 18.8% of gnomAD variants harmful, against 59.0% of variants from the LOVD disease database. So the plan defined the main analysis without them, and treated 'with versus without gnomAD' as a robustness check. We re-ran everything with the gnomAD variants included, and no property changed direction.
+I set the gnomAD variants aside because AlphaMissense partly learned what 'harmless' looks like from variants seen in human populations, which is exactly what gnomAD collects. That gives AlphaMissense a built-in lean towards calling gnomAD variants harmless, which would push them into the ESM1b-only group for reasons that have nothing to do with their physical properties. You can see it in the data. AlphaMissense calls 18.8% of gnomAD variants harmful, compared with 59.0% of variants from the LOVD disease database. So the plan left them out of the main analysis and used them as a robustness check. When I re-ran everything with them included, no property changed direction.
 
-The 131 split into 40 where only AlphaMissense says harmful and 91 where only ESM1b does. They sit at 110 different positions in the protein, and 28 of those positions carry an AlphaMissense-only variant.
+The 131 split into 40 where only AlphaMissense says harmful and 91 where only ESM1b does. They sit at 110 positions in the protein, and 28 of those positions have an AlphaMissense-only variant.
 
-A note on size. These numbers are smaller than in earlier versions of this work because in September my supervisor redefined the dataset: the expert-curated Cornelis classifications were brought in, and the VUS were removed from everything. That left 28 positions for the rarer group, fewer than the usual rule of thumb asks for five properties. We kept all five anyway, because cutting to three would have dropped one of the properties that had shown an effect — deciding what to keep based on what it showed is exactly what pre-registration forbids. Instead we added two checks, written down before running, that guard against small-sample problems without dropping anything.
+These numbers are smaller than in earlier versions of this work. In September my supervisor redefined the dataset. The Cornelis classifications were brought in and the VUS were removed from everything. That left 28 positions for the rarer group, which is fewer than the usual rule of thumb for five properties. I kept all five anyway. Cutting to three would have dropped one of the properties that had shown an effect, and choosing what to keep based on the results is what pre-registration is meant to stop. Instead I added two extra checks, written down before running, that deal with small samples without dropping anything.
 
-The independent unit throughout is the protein position, not the individual variant. Several different variants can occur at the same position, and they share most of their measured properties — how buried that spot is, how conserved it is, and so on. Counting them as separate pieces of evidence would be like counting one witness several times: it would overstate how much evidence we have. So every test works on whole positions: cross-validation keeps all variants at a position together in the same split, the bootstrap resamples positions rather than variants, and the permutation test shuffles labels between whole positions.
+Each position counts as one unit, not each variant. Several variants can occur at the same position and they share most of their measured properties, like how buried or how conserved that spot is. Counting them separately would be like counting one witness several times, and it would overstate the evidence. So every test works on whole positions. Cross-validation keeps all variants at a position in the same split, the bootstrap resamples positions, and the permutation test shuffles labels between whole positions.
 
-Bottom row, the three steps:
-1. Choose. Our dataset has 131 usable measured properties per variant. We removed near-duplicates and overlapping ones, then kept one representative for each type of mechanism — stability, evolutionary conservation, tolerance to variation in the population, burial inside the protein, and change in chemical charge. Crucially, this was done without looking at which tool called what.
-2. Predict. Before fitting any model, we wrote down which tool's alarms each property should be linked to. Writing predictions down first is called pre-registration, and it stops us telling a story after the fact.
+The bottom row is the three steps.
+1. Choose. The dataset has 131 usable measured properties per variant. I removed near-duplicates and overlapping ones, then kept one for each type of mechanism: stability, evolutionary conservation, tolerance to variation in the population, burial inside the protein, and change in charge. I did this without looking at which tool called what.
+2. Predict. Before fitting any model, I wrote down which tool each property should be linked to. Writing predictions down first is called pre-registration, and it stops you making up a story afterwards.
 
-An honest caveat about that: the plan was written before any model was fitted, but the project was only put under version control (a dated, tamper-evident record of every change) after the analysis was complete. So nobody outside the project can independently verify that the predictions came first — you have to take our word for it, and a strict reader would treat the main results as exploratory. The exceptions are the checks added later — different ESM1b cutoffs, swapping one property, the dataset redefinition itself, and the two small-sample checks that came with it: their designs were committed to version control before they were run, so for those the order is verifiable.
-3. Test. The model was always scored on variants it had not been trained on (cross-validation), compared against deliberately shuffled data, and re-run on 1,000 resampled versions of the data to see how stable each result is. The next section explains each of these.
+There is one problem with that. The plan was written before any model was fitted, but I only started using version control, a dated record of every change, after the analysis was done. So nobody outside the project can check that the predictions came first, and a strict reader would treat the main results as exploratory. The later checks are different. The ESM1b cutoffs, the property swap, the dataset redefinition and the two small-sample checks were all committed to version control before they were run, so their order can be checked.
+3. Test. The model was always scored on variants it hadn't been trained on (cross-validation), compared against shuffled data, and re-run on 1,000 resampled versions of the data to see how stable each result is. I'll go through these in the next section.
 """)
 
 # ======================================================================================
@@ -510,7 +510,7 @@ _t10.top = Emu(615964)
 textbox(10, 0.34, 2205990 / 914400, 9.32, 0.8, [
     P(T("First each tool on its own, then what drives their disagreements", 18, False, DARK), after=0)], name="sub")
 notes(10, """
-Results come in two parts. First, how each tool performs on its own against the clinical labels we do have. Then the main analysis: what drives their disagreements.
+The results come in two parts. First, how each tool does on its own against the clinical labels. Then the main analysis of what drives their disagreements.
 """)
 
 # ======================================================================================
@@ -528,17 +528,17 @@ textbox(11, 4.75, 1.75, 4.91, 3.0, [
 textbox(11, 0.34, 4.72, 9.32, 0.3, [P(T("2,644 labelled variants (841 pathogenic, 1,803 benign). Published cutoff only (≤ −7.5); none of our measured properties.",
                                        10, False, MID), after=0)], name="caption")
 notes(11, """
-Before looking at disagreement, it's worth seeing how each tool does on its own. We used only the tool's published score and cutoff — for ESM1b, harmful at −7.5 or below — and none of our own measured properties. We compared its calls against the 2,644 variants that have a clinical label: 841 pathogenic and 1,803 benign. VUS are not part of the analysis, because they have no label to compare with. Remember these labels are clinical and database judgements, not certainties, so every measure here is agreement with the labels, not with the truth.
+Before looking at disagreement, it's useful to see how each tool does on its own. I used only the tool's published score and cutoff, which for ESM1b is harmful at −7.5 or below, and none of the measured properties. I compared its calls with the 2,644 variants that have a clinical label, 841 pathogenic and 1,803 benign. These labels are clinical and database judgements, so everything here measures agreement with the labels rather than with the truth.
 
-Four measures, each answering a plain question:
-- Recall: of the variants labelled pathogenic, what share did the tool flag? ESM1b flagged 684 of 841, so 0.81.
-- Specificity: of the variants labelled benign, what share did it leave unflagged? 1,047 of 1,803, so 0.58 — it flagged the other 756 as harmful, against their label.
-- Precision: when the tool says 'harmful', how often does the label agree? 684 of the 1,440 it flagged, so 0.48.
-- MCC, the Matthews correlation coefficient: a single overall score that balances all four kinds of outcome. It runs from −1 to 1; 0 means no better than chance, 1 means perfect agreement with the labels. ESM1b scores 0.37.
+There are four measures.
+- Recall is the share of variants labelled pathogenic that the tool flagged. ESM1b flagged 684 of 841, so 0.81.
+- Specificity is the share of variants labelled benign that it didn't flag. That's 1,047 of 1,803, so 0.58. It flagged the other 756 as harmful even though they're labelled benign.
+- Precision is how often the label agrees when the tool says harmful. That's 684 of the 1,440 it flagged, so 0.48.
+- MCC, the Matthews correlation coefficient, is one overall score that takes all four kinds of outcome into account. It runs from −1 to 1, where 0 is no better than chance and 1 is perfect agreement with the labels. ESM1b scores 0.37.
 
-So ESM1b is sensitive but trigger-happy: it rarely misses a variant labelled pathogenic, but it also flags many labelled benign.
+So ESM1b is sensitive but trigger-happy. It rarely misses a variant labelled pathogenic, but it also flags a lot of variants labelled benign.
 
-The template also asked for a Brier score. It is not included, because it is not computed anywhere in the analysis, and ESM1b's score is not a probability, so a Brier score would first need an extra calibration model.
+The template asked for a Brier score as well. I haven't included one because it isn't computed in the analysis, and ESM1b's score isn't a probability, so a Brier score would need an extra calibration model first.
 """)
 
 # ======================================================================================
@@ -554,20 +554,19 @@ textbox(12, 5.85, 1.9, 3.81, 2.2, [
     P(T("Higher overall score: MCC ", 13), T("0.45", 13, True), T(" vs 0.37.", 13), after=0),
 ], name="facts")
 card(12, 0.34, 4.18, 9.32, 0.82, AMBER_T, [
-    P(T("Handle with care: ", 12, True, "B26A00"),
-      T("1,743 of the 1,803 'benign' labels (97%) come from a population database, and AlphaMissense is tuned with population data. "
-        "That favours AlphaMissense here, so these scores describe the tools on this dataset; they don't settle which is better.", 12),
+    P(T("1,743 of the 1,803 'benign' labels (97%) come from a population database, and AlphaMissense is tuned with population data. "
+        "That favours AlphaMissense here, so these scores describe the tools on this dataset and don't show which is better.", 12),
       after=0)], name="caveat")
 notes(12, """
-Same test, same 2,644 labelled variants, using only AlphaMissense's published cutoff of 0.564.
+This is the same test on the same 2,644 labelled variants, using AlphaMissense's published cutoff of 0.564.
 
-AlphaMissense flagged 537 of the 841 variants labelled pathogenic — a recall of 0.64, so it missed 304. But it cleared 1,475 of the 1,803 labelled benign — a specificity of 0.82, flagging far fewer benign-labelled variants than ESM1b. When it says 'harmful', the label agrees 62% of the time (precision 0.62), and its overall MCC is 0.45 against ESM1b's 0.37.
+AlphaMissense flagged 537 of the 841 variants labelled pathogenic, a recall of 0.64, so it missed 304. It cleared 1,475 of the 1,803 labelled benign, a specificity of 0.82, so it flags far fewer benign-labelled variants than ESM1b. When it says harmful the label agrees 62% of the time (precision 0.62), and its MCC is 0.45 compared with 0.37 for ESM1b.
 
-So the two tools have opposite personalities: ESM1b is sensitive and trigger-happy; AlphaMissense is more cautious.
+So the two tools behave very differently. ESM1b is sensitive and trigger-happy, and AlphaMissense is more cautious.
 
-An important caution, shown in the box. 1,743 of the 1,803 benign labels — 97% — come from gnomAD, a database of variants seen in the general population, where a variant counts as benign largely because it is common. AlphaMissense is tuned partly using exactly that kind of population information. That gives AlphaMissense a built-in advantage on specificity here. These numbers describe how the tools behave on this dataset; they are not a verdict on which tool is better.
+The box at the bottom is an important caveat. 1,743 of the 1,803 benign labels, 97%, come from gnomAD, the general-population database, where a variant counts as benign largely because it's common. AlphaMissense is tuned partly on that same kind of population information, which gives it a built-in advantage on specificity here. So these numbers describe how the tools behave on this dataset. They don't tell us which tool is better.
 
-As on the previous slide, a Brier score is not included.
+As on the last slide, I haven't included a Brier score.
 """)
 
 # ======================================================================================
@@ -591,22 +590,22 @@ textbox(13, 5.75, 1.9, 3.91, 3.1, [
     P(T("The coloured squares are the 739 disagreements.", 13), after=8),
     P(T("In our focus set of 131: ", 13), T("91 ESM1b-only vs 40 AlphaMissense-only", 13, True), T(" (2.3 to 1).", 13), after=8),
     P(T("Our question: what makes a variant land in the rarer ", 13), T("AlphaMissense-only", 13, True, "00707C"), T(" group?", 13), after=8),
-    P(T("This tells us which tool raises the alarm, not which one is right.", 13, True), after=0),
+    P(T("This tells us which tool flags a variant. It doesn't say which one is right.", 13, True), after=0),
 ], name="text")
 notes(13, """
-This grid shows all 2,644 labelled variants sorted by what each tool says. In 783 both say harmful; in 1,122 both say harmless. The coloured squares are the disagreements: 657 where only ESM1b says harmful, and 82 where only AlphaMissense does.
+This grid sorts all 2,644 labelled variants by what each tool says. In 783 both say harmful and in 1,122 both say harmless. The coloured squares are the disagreements, 657 where only ESM1b says harmful and 82 where only AlphaMissense does.
 
-In our focused set of 131 clear-cut disagreements, it is 91 against 40 — about 2.3 to 1.
+In the focus set of 131 clear-cut disagreements it's 91 against 40, about 2.3 to 1.
 
-So the question becomes concrete. Call the rarer group 'AlphaMissense-direction' — only AlphaMissense says harmful — and the common group 'ESM1b-direction'. What properties of a variant make it more likely to fall in the AlphaMissense-direction group?
+I'll call the rarer group 'AlphaMissense-direction', where only AlphaMissense says harmful, and the common group 'ESM1b-direction'. The question is which properties make a variant more likely to end up in the AlphaMissense-direction group.
 
-Once more: this is a model of which tool raises the alarm. It is not a model of which tool is right.
+Again, this is a model of which tool flags a variant. It doesn't tell us which tool is right.
 """)
 
 # ======================================================================================
 # 14. Result #1 — AUC (FP), permutation (FP + NB), coefficients & CIs (NB; means = FP)
 # ======================================================================================
-takeaway(14, "Disagreement is predictable: changes that destabilise the protein are linked to AlphaMissense-only alarms.",
+takeaway(14, "Disagreement can be predicted, and changes that destabilise the protein go with AlphaMissense-only calls.",
          h=0.62)
 card(14, 0.34, 1.92, 3.25, 1.45, TEAL_T, [
     P(T("0.82", 30, True, "00707C"), T("  ROC-AUC", 13, True, "00707C"), after=3),
@@ -628,7 +627,7 @@ px0 = fx0 + lab_w
 lo_v, hi_v = -0.8, 2.4
 PX = lambda v: px0 + (v - lo_v) / (hi_v - lo_v) * plot_w
 ry0, rh = 2.25, 0.5
-textbox(14, fx0, 1.9, lab_w + plot_w + ver_w, 0.3, [P(T("Which tool's alarms is each property linked to?", 12, True), after=0)], name="fhdr", inset=0)
+textbox(14, fx0, 1.9, lab_w + plot_w + ver_w, 0.3, [P(T("Which tool is each property linked to?", 12, True), after=0)], name="fhdr", inset=0)
 line(14, PX(0), ry0 - 0.05, PX(0), ry0 + len(rows) * rh - 0.05, color=MID, width=1, dash=True)
 for i, (lab, pred, m_, lo, hi, ver, col) in enumerate(rows):
     yc = ry0 + i * rh + rh / 2 - 0.05
@@ -643,42 +642,45 @@ textbox(14, PX(0) - 1.25, axis_y, 1.2, 0.25, [P(T("← ESM1b-direction", 9, Fals
 textbox(14, PX(0) + 0.05, axis_y, 1.6, 0.25, [P(T("AlphaMissense-direction →", 9, False, "00707C"), after=0)], name="axr", inset=0)
 textbox(14, fx0, axis_y + 0.3, lab_w + plot_w + ver_w, 0.3, [P(T("Bar crossing the dashed line = direction unclear.", 11, False, MID), after=0)], name="fcap", inset=0)
 notes(14, """
-This is the main result — the one we made predictions for in advance. The takeaway: disagreement between the tools is not random. It can be predicted from the variant's physical properties, and the stability property we predicted in advance behaves as expected. Burial points the predicted way but, on the redefined and smaller dataset, is no longer clear-cut.
+This is the main result, the one I made predictions for in advance. Disagreement between the tools isn't random. It can be predicted from the variant's physical properties, and the stability property I predicted in advance behaves as expected. Burial points the predicted way, but on the redefined, smaller dataset it's no longer clear-cut.
 
-Left, top — ROC-AUC. (On the slide the explanations are cut short; the full versions are here.) Imagine picking one AlphaMissense-direction variant and one ESM1b-direction variant at random: the ROC-AUC is the chance the model ranks them the right way round. 0.5 is a coin toss, 1.0 is perfect. Our model scores 0.82 (plus or minus 0.075 across the five test splits), always measured on variants it was not trained on.
+At the top left is the ROC-AUC. If you pick one AlphaMissense-direction variant and one ESM1b-direction variant at random, the ROC-AUC is the chance the model ranks them the right way round. 0.5 is a coin toss and 1.0 is perfect. The model scores 0.82, plus or minus 0.075 across the five test splits, and it's always measured on variants it wasn't trained on.
 
-Left, bottom — permutation test: the card says the shuffled labels never matched the real result. In full: to check the method can't manufacture a good score out of nothing, we shuffled which variants were labelled AlphaMissense-direction — shuffling whole protein positions, not single variants — 200 times, and re-fitted and re-scored the model each time. The shuffled runs averaged 0.49 — chance, as they should — and the best of the 200 reached only 0.73. None reached the real model's 0.82, which gives p < 0.005: less than a 1-in-200 chance of a result this strong by luck.
+Below that is the permutation test. To check the method can't produce a good score out of nothing, I shuffled which variants were labelled AlphaMissense-direction 200 times, moving whole protein positions rather than single variants, and re-fitted and re-scored the model each time. The shuffled runs averaged 0.49, which is chance, and the best of the 200 reached 0.73. None reached the real model's 0.82, which gives p < 0.005, so less than a 1 in 200 chance of a result this strong by luck.
 
-For the shuffle test, the model's one tuning setting (how strongly it is held back from overfitting) was fixed at a single value, so all 201 runs were identical apart from the labels; in the main result that setting is chosen afresh inside each cross-validation split. On this dataset the two procedures happen to give the same real-data score, 0.821.
+For the shuffle test the model's tuning setting, which controls how strongly it's held back from overfitting, was fixed at one value so that all 201 runs only differed in the labels. In the main result that setting is chosen fresh inside each cross-validation split. On this dataset both give the same real-data score, 0.821.
 
-Right — which tool's alarms each property is linked to. In the model, a property on the right shifts the predicted direction toward AlphaMissense; one on the left, toward ESM1b. This is an association, not proof of cause. The slide carries only one reading instruction, so here is the rest. The dot is the best estimate of the property's effect; the bar is the 95% confidence interval, found by re-running the analysis on 1,000 resampled versions of the data (a bootstrap) and taking the middle 95% of results. If the bar crosses the dashed zero line, we can't tell which way that property leans.
+On the right is which tool each property is linked to. A property on the right shifts the prediction towards AlphaMissense and one on the left towards ESM1b. This is an association, not proof of cause. The dot is the best estimate of the property's effect. The bar is the 95% confidence interval, from re-running the analysis on 1,000 resampled versions of the data (a bootstrap) and taking the middle 95% of the results. If the bar crosses the dashed zero line, we can't tell which way that property leans.
 
-- Destabilising change (predicted stability change): predicted to be linked to AlphaMissense-only alarms — confirmed, the whole bar is on the right.
-- Buried inside the protein (packing density): predicted toward AlphaMissense — not confirmed on this dataset. The estimate still points toward AlphaMissense, but the bar just crosses zero. On the larger dataset used before the September redefinition it was confirmed; with fewer examples the evidence is weaker, which is the risk we flagged when we decided to keep all five properties.
-- Conserved in evolution: predicted toward ESM1b — not confirmed. Its bar crosses zero, so the data can't tell the direction. That is not the same as proving the prediction wrong.
-  If asked: the estimate actually leaned the opposite way to the prediction (toward AlphaMissense), and that reversal became statistically clear once the gnomAD variants were included (the interval then excludes zero) — both in the full five-property model and in smaller models with fewer properties, all fitted with gnomAD included. Other ways of measuring conservation pointed the same way. Because it did not reach significance in the main 131-variant analysis, by the rule set in advance it is reported as exploratory, not as a finding. (Publication notebook §6.2–6.3.)
-- Constrained in the human population: predicted toward ESM1b — also not confirmed; the bar crosses zero.
-- Charge change: no valid prediction was made in advance, so it confirms nothing, and its bar crosses zero.
+- Destabilising change (predicted stability change) was predicted to go with AlphaMissense-only calls and is confirmed. The whole bar is on the right.
+- Burial inside the protein (packing density) was also predicted towards AlphaMissense, but it isn't confirmed on this dataset. The estimate still points towards AlphaMissense, but the bar just crosses zero. It was confirmed on the larger dataset before the September redefinition. With fewer examples the evidence is weaker, and that was the risk when I decided to keep all five properties.
+- Conservation in evolution was predicted towards ESM1b and isn't confirmed. Its bar crosses zero, so the data can't tell the direction, which isn't the same as showing the prediction was wrong. If someone asks, the estimate actually leaned the other way, towards AlphaMissense, and that became statistically clear once the gnomAD variants were included, in the full model and in smaller models, all fitted with gnomAD included. Other ways of measuring conservation pointed the same way. It didn't reach significance in the main 131-variant analysis, so by the rule set in advance it's reported as exploratory rather than as a finding (publication notebook §6.2–6.3).
+- Constraint in the human population was predicted towards ESM1b and also isn't confirmed. The bar crosses zero.
+- Charge change had no valid prediction, so it doesn't confirm anything, and its bar crosses zero.
 
-Technical note for questions: the plotted values are standardised model coefficients, with signs oriented to the property as named — for example the raw stability score is negative when destabilising, so its coefficient of −1.02 is shown as +1.02 for 'destabilising change'.
+The plotted values are standardised model coefficients, with the sign set to match the property's name. For example, the raw stability score is negative when a change is destabilising, so its coefficient of −1.02 is shown as +1.02 for 'destabilising change'.
 
-Robustness: the confirmed stability result held under all four checks planned in advance — at all five ESM1b cutoffs (−7.0 to −9.0); with the charge property swapped for a volume-change property (the effect barely moved, −1.02 to −1.03); with a stronger penalty on the model (a smaller effect, −0.40, still clear of zero); and with Firth's small-sample correction (−1.49, further from zero). Including the gnomAD variants changed no directions.
+The stability result held under all four checks planned in advance. It held at all five ESM1b cutoffs from −7.0 to −9.0, and when the charge property was swapped for a volume-change property, where the effect barely moved (−1.02 to −1.03). It also held with a stronger penalty on the model, where the effect was smaller at −0.40 but still clear of zero, and with Firth's small-sample correction, where it was −1.49. Including the gnomAD variants didn't change any directions.
+
+Possible questions.
+If asked whether nearly all the variants being labelled pathogenic means we could say which tool is right: in the focus set all 40 AlphaMissense-only variants and 86 of the 91 ESM1b-only variants are labelled pathogenic. But the labels are clinical judgements, and some of them were made with the help of tools like these, so I model which tool flags a variant rather than accuracy.
+If asked how fragile the stability result is: it passed all four checks, but its size changes a lot, from −0.4 to −1.5 depending on the method. It also depends on the cut-off for removing overlapping properties. With a stricter cut-off the stability property would have been dropped before any fitting. The cut-off was set before anything was fitted, so it couldn't have been chosen to keep the result.
 """)
 
 # ======================================================================================
 # 15. Result #2 — ECD1 (NB §6.9, EXPLORATORY)
 # ======================================================================================
 card(15, 7.55, 0.1, 2.11, 0.4, AMBER, [P(T("EXPLORATORY", 13, True, DARK), after=0, align=PP_ALIGN.CENTER)], name="tag", inset=0.04)
-takeaway(15, "AlphaMissense-only alarms cluster in one region: ECD1, the first large loop on the far side of the membrane.", h=0.62)
+takeaway(15, "AlphaMissense-only calls cluster in ECD1, the first large loop on the far side of the membrane.", h=0.62)
 bar_chart(15, 0.34, 1.8, 4.7, 2.2, ["ECD1", "ECD2", "NBD1", "NBD2", "Membrane segments", "Small far-side loops", "Cell-interior side"],
           [("% positions", (60.5, 11.8, 11.1, 9.1, 0.0, 0.0, 0.0))], [GREY], horizontal=True, fmt='0.0"%"', maxv=74, gap=35, label_size=9)
 ch15 = S[14].shapes[-1].chart
 pt = ch15.plots[0].series[0].points[0]; pt.format.fill.solid(); pt.format.fill.fore_color.rgb = rgb(TEAL)
 textbox(15, 5.2, 1.8, 4.46, 2.25, [
-    P(T("60.5% of ECD1's positions", 12, True), T(" have an AlphaMissense-only variant, against 6.9% elsewhere: about 20 times the odds.", 12), after=5),
+    P(T("60.5% of ECD1's positions", 12, True), T(" have an AlphaMissense-only variant, compared with 6.9% elsewhere (about 20 times the odds).", 12), after=5),
     P(T("23 of the 28", 12, True), T(" AlphaMissense-only positions lie in ECD1.", 12), after=5),
     P(T("ECD2, a similar far-side loop, is only 11.8%. The 3D shape is less certain in ECD1, which explains part of the pattern, not all.", 12), after=5),
-    P(T("Spotted after the main analysis: needs confirming in a test designed in advance.", 12, True, "B26A00"), after=0),
+    P(T("I found this after the main analysis, so it needs testing again with a plan made in advance.", 12, True, "B26A00"), after=0),
 ], name="text")
 # Mini version of slide 3's map (same UniProt boundaries), ECD1 highlighted, ECD2 marked for contrast
 mL, mR = 0.6, 9.4
@@ -699,15 +701,15 @@ textbox(15, 0.34, 4.12, 9.32, 0.26, [P(T("Where ECD1 sits on the ABCA4 chain (th
 textbox(15, 0.34, 4.8, 9.32, 0.3, [P(T("% = share of that region's positions (110 in the focus set) with at least one AlphaMissense-only variant. Regions from UniProt P78363.",
                                      9, False, MID), after=0)], name="caption")
 notes(15, """
-Please note the label: this result is EXPLORATORY. We noticed it after the main analysis was finished; it was not predicted in advance, so it is a lead to follow up, not a confirmed finding.
+This result is exploratory. I noticed it after the main analysis was finished and didn't predict it in advance, so it's a lead to follow up rather than a confirmed finding.
 
-The chart shows, for each region of the protein, the share of positions in our focus set that carry at least one AlphaMissense-direction variant. ECD1 — the first large loop on the far side of the membrane, facing into the discs, shown highlighted on the same protein map as slide 3 — stands out: 23 of its 38 positions, 60.5%, carry an AlphaMissense-only variant, against 5 of 72 positions everywhere else, 6.9%. Put the other way round, 23 of the 28 positions with an AlphaMissense-only variant (82%) lie in ECD1. Careful with the wording: it is not that ECD1 'accounts for 60.5% of positions' — 60.5% is the share of ECD1's own positions affected. That is roughly twenty times the odds (odds ratio 20.5; Fisher's exact test p ≈ 2 × 10⁻⁹). Because we went looking after the fact, that p-value overstates the evidence somewhat, which is another reason to treat it as a lead.
+The chart shows, for each region of the protein, the share of positions in the focus set with at least one AlphaMissense-direction variant. ECD1 is the first large loop on the far side of the membrane, facing into the discs, and it's highlighted on the same map as slide 3. It stands out. 23 of its 38 positions, 60.5%, have an AlphaMissense-only variant, compared with 5 of 72 positions everywhere else, 6.9%. Looked at the other way, 23 of the 28 positions with an AlphaMissense-only variant (82%) are in ECD1. The 60.5% is the share of ECD1's own positions, not a share of all positions. That works out at roughly twenty times the odds (odds ratio 20.5, Fisher's exact test p ≈ 2 × 10⁻⁹). Because I went looking for this after the fact, that p-value overstates the evidence somewhat, which is another reason to treat it as a lead.
 
-It is not just about being on the far side of the membrane: ECD2, the other large far-side loop, is only 11.8% (2 of 17; odds ratio 11.5 comparing ECD1 with ECD2).
+It isn't just about being on the far side of the membrane. ECD2, the other large loop on that side, is only 11.8% (2 of 17, odds ratio 11.5 comparing ECD1 with ECD2).
 
-One possible explanation is technical. AlphaFold — the structure predictor AlphaMissense is built on — is less confident about ECD1's shape: 31.5% of its positions fall below AlphaFold's usual confidence threshold of 70, against 3.9% in NBD1. When we allow for that confidence in the model, the ECD1 effect shrinks but remains — in model-fit terms, adding ECD1 improves the fit by 7.9 log-likelihood units on its own and still by 5.8 after allowing for confidence.
+One possible explanation is technical. AlphaFold, the structure predictor AlphaMissense is built on, is less confident about ECD1's shape. 31.5% of ECD1's positions are below AlphaFold's usual confidence threshold of 70, compared with 3.9% in NBD1. When I allow for that confidence in the model, the ECD1 effect gets smaller but doesn't go away. Adding ECD1 improves the fit by 7.9 log-likelihood units on its own and still by 5.8 after allowing for confidence.
 
-So: a striking regional pattern, partly but not wholly explained by structural uncertainty, and in need of an independent, pre-planned test.
+So it's a strong regional pattern that structural uncertainty only partly explains, and it needs an independent test planned in advance.
 """)
 
 # ======================================================================================
@@ -719,41 +721,42 @@ bar_chart(16, 0.34, 1.82, 5.25, 2.9, ["Conserved in evolution", "Stability + bur
           [("AlphaMissense", (35.1, 30.3, 24.1, 11.4, 0.2)), ("ESM1b", (35.2, 20.3, 15.3, 8.7, 0.1))],
           [TEAL, AMBER], horizontal=True, fmt='0.0"%"', maxv=46, legend=True, gap=45, label_size=9)
 textbox(16, 5.8, 1.82, 3.86, 3.2, [
-    P(T("Circularity: ", 13, True), T("finding a pattern the tool was built to produce, then mistaking it for biology.", 13), after=8),
+    P(T("Circularity", 13, True), T(" means finding a pattern the tool was built to produce and mistaking it for biology.", 13), after=8),
     P(T("Stability + burial explain 9.9 percentage points more of AlphaMissense's scores (95% CI 6.8 to 13.4).", 13), after=8),
     P(T("Conservation explains both tools equally (35%), so it can't explain which way they disagree.", 13), after=8),
-    P(T("Design or biology? Only lab-tested variants can tell.", 13, True), after=0),
+    P(T("Only lab-tested variants can tell whether this comes from design or biology.", 13, True), after=0),
 ], name="text")
 textbox(16, 0.34, 4.72, 5.25, 0.3, [P(T("% of each tool's scores explained, across all 2,644 labelled variants.", 10, False, MID), after=0)],
         name="caption")
 notes(16, """
-The honest worry about Result #1 is circularity: AlphaMissense uses the protein's predicted 3D shape, and the confirmed property, stability, is itself structural — as is burial. So maybe we have simply rediscovered how AlphaMissense was built, and mistaken it for biology.
+The main worry about Result #1 is circularity. AlphaMissense uses the protein's predicted 3D shape, and stability, the confirmed property, is itself structural, as is burial. So I might just have rediscovered how AlphaMissense was built and mistaken it for biology.
 
-To check, we asked how much of each tool's raw scores each property can explain, across all 2,644 labelled variants — not just the disagreements, so the check is independent of the main analysis. (Statistically, this is R², the share of variation explained.)
+To check, I measured how much of each tool's raw scores each property can explain, across all 2,644 labelled variants and not only the disagreements, so this check doesn't depend on the main analysis. Statistically this is R², the share of variation explained.
 
-- Stability and burial together explain 30.3% of AlphaMissense's scores but only 20.3% of ESM1b's — a gap of 9.9 percentage points, with a 95% confidence interval of 6.8 to 13.4 from 1,000 resamples. So the structural properties do line up more with AlphaMissense.
-- The confirmed property, stability, shows such a gap on its own; so does burial, which the main model no longer confirms. The properties with no gap are all among those the model does not confirm.
+- Stability and burial together explain 30.3% of AlphaMissense's scores but only 20.3% of ESM1b's. That's a gap of 9.9 percentage points, with a 95% confidence interval of 6.8 to 13.4 from 1,000 resamples. So the structural properties do line up more with AlphaMissense.
+- Stability shows that gap on its own, and so does burial, even though the main model no longer confirms burial. The properties with no gap are all ones the model doesn't confirm.
 
-Two results point the other way, and they are reassuring:
-- Evolutionary conservation is the single strongest property — it explains 35% of both tools' scores — yet it explains them equally, so it carries no direction: it can't explain which way the tools disagree. Consistent with that, it contributed essentially nothing to the disagreement model's predictions. A model that was secretly just measuring 'harmfulness' would have been dominated by it.
-- Constraint in the human population, a possible back door for population data, explains almost nothing of either tool (0.2% and 0.1%).
+Two results go the other way, and they're reassuring.
+- Evolutionary conservation is the strongest single property. It explains 35% of both tools' scores, but it explains them equally, so it can't tell us which way the tools disagree. It also added almost nothing to the disagreement model's predictions. If the model were secretly just measuring how harmful a variant is, conservation would dominate it.
+- Constraint in the human population, a possible back door for population data, explains almost nothing for either tool (0.2% and 0.1%).
 
-So two readings remain open. Either the structural pattern restates AlphaMissense's design, or structure genuinely drives disease, AlphaMissense captures it, and ESM1b — which reads sequence only — has a blind spot. This analysis cannot separate the two; a large enough set of lab-tested ABCA4 variants could.
+So two explanations are still possible. Either the structural pattern reflects how AlphaMissense was designed, or structure really does drive disease, AlphaMissense picks that up, and ESM1b, which only reads sequence, misses it. This analysis can't tell them apart. A large enough set of lab-tested ABCA4 variants could.
 """)
 
 # ======================================================================================
 # 17. Conclusion and future work
 # ======================================================================================
-takeaway(17, "Where these tools disagree is not random, and knowing why helps show when each tool's call needs extra caution.", h=0.62)
+takeaway(17, "The disagreements follow a pattern, and that helps show when each tool's call needs a second look.", h=0.62)
 cols = [("What we found", TEAL_T, "00707C", [
             "Disagreement is predictable (ROC-AUC 0.82).",
-            "Destabilising changes are linked to AlphaMissense-only alarms.",
+            "Destabilising changes go with AlphaMissense-only calls.",
             "A hotspot in ECD1 (exploratory)."]),
         ("What it doesn't show", AMBER_T, "B26A00", [
-            "Which tool is right: there isn't yet a large set of lab-tested ABCA4 variants to check against.",
+            "Which tool is right. There are too few lab-tested ABCA4 variants.",
             "It may partly mirror AlphaMissense's design.",
+            "How big each effect is. It rests on only 28 positions.",
             "Anything beyond one protein.",
-            "Predictions were written down first, but that order can't be independently verified."]),
+            "That the predictions came first. It can't be checked independently."]),
         ("Next steps", BLUE_T, "1A56B8", [
             "Compare with lab-measured ABCA4 variants.",
             "Test the ECD1 pattern with a plan fixed in advance.",
@@ -763,17 +766,13 @@ for i, (hdr, bg, fc, items) in enumerate(cols):
     paras = [P(T(hdr, 15, True, fc), after=6)] + [P(T(it, 12), bullet=True, after=5) for it in items]
     card(17, 0.34 + i * (cw3 + 0.25), 1.95, cw3, 3.0, bg, paras, anchor=MSO_ANCHOR.TOP, name=f"col{i}")
 notes(17, """
-To wrap up.
+To finish.
 
-What we found: when AlphaMissense and ESM1b disagree about an ABCA4 variant, which one raises the alarm is predictable from the variant's properties (ROC-AUC 0.82, far above chance). Of the two structural predictions made in advance, stability was confirmed: changes that destabilise the protein are linked to AlphaMissense being the one to call them harmful, and that held under all four robustness checks planned in advance. Burial pointed the same way but was not confirmed on the redefined, smaller dataset. The two evolutionary predictions were not confirmed — the data could not tell their direction. And, as an exploratory lead, AlphaMissense-only alarms cluster in ECD1.
+When AlphaMissense and ESM1b disagree about an ABCA4 variant, which one flags it can be predicted from the variant's properties, with a ROC-AUC of 0.82, well above chance. Of the two structural predictions I made in advance, stability was confirmed. Changes that destabilise the protein are linked to AlphaMissense being the one to call them harmful, and that held under all four robustness checks. Burial pointed the same way but wasn't confirmed on the redefined, smaller dataset. The two evolutionary predictions weren't confirmed, because the data couldn't tell their direction. As an exploratory lead, AlphaMissense-only calls cluster in ECD1.
 
-What it doesn't show: which tool is right — there isn't yet a large set of lab-tested ABCA4 variants to check against. Part of the structural pattern may reflect how AlphaMissense is built rather than biology. And everything here is about one unusually long, highly structured protein. The predictions were written down before any model was fitted, but version control only began after the analysis was finished, so that order can't be independently verified — strictly, the main results should be read as exploratory; only the later checks — the robustness analyses and the September dataset redefinition — have a verifiable design-first record. It is also worth saying that the benign labels are mostly population-based, and that the tools that produced some of the measured properties are inferred from the data file rather than confirmed.
+There are several things this doesn't show. It doesn't say which tool is right, because there isn't a large set of lab-tested ABCA4 variants to check against. Part of the structural pattern may come from how AlphaMissense is built rather than from biology. The model rests on a small set, 28 positions for the rarer group, so the size of each effect is uncertain. Everything here is about one long, highly structured protein. The predictions were written down before any model was fitted, but version control only started after the analysis was finished, so that order can't be checked independently, and strictly the main results should be read as exploratory. Only the later checks, the robustness analyses and the September dataset redefinition, have a record showing the design came first. The benign labels are also mostly population-based, and the tools behind some of the measured properties are inferred from the data file rather than confirmed.
 
-Next steps:
-- Compare against variants whose effect has been measured in the lab, to find out which tool's alarms are more often correct in each situation.
-- Test the ECD1 pattern with an analysis designed in advance, ideally on independent data.
-- Repeat the approach in other proteins, to see whether the structural pattern is general.
-- Record the exact versions of the ClinVar, gnomAD and AlphaMissense data used, and obtain a proteome-wide ESM1b baseline, to tighten the comparison.
+For next steps, I'd compare against variants whose effect has been measured in the lab, to see which tool is more often right in each situation. I'd test the ECD1 pattern with an analysis designed in advance, ideally on independent data, and repeat the approach in other proteins to see if the structural pattern holds more generally. I'd also record the exact versions of the ClinVar, gnomAD and AlphaMissense data used, and get a proteome-wide ESM1b baseline, to make the comparison tighter.
 
 Thank you.
 """)
