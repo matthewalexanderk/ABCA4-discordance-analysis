@@ -7,14 +7,14 @@
 #
 # ## 0. How to use this notebook
 #
-# This notebook does two things at once. It **runs a complete research analysis**, and it
-# **teaches every concept that analysis depends on**.
+# This notebook runs a complete research analysis, and along the way it teaches every concept
+# the analysis depends on.
 #
-# **Assumed background: none.** You do not need to have written Python before, taken a
+# You don't need any background. You don't need to have written Python before, taken a
 # statistics course, or studied protein structure. Every term is defined the first time it
-# appears. Every formula has its symbols spelled out and then restated in ordinary words.
+# appears, and every formula has its symbols spelled out and then restated in ordinary words.
 #
-# **Two ways to read it:**
+# There are three ways to read it:
 #
 # | If you want to… | Read |
 # |---|---|
@@ -22,38 +22,38 @@
 # | See what we found | Part 1.5, then Part 5, then Part 6 |
 # | Reproduce the numbers | Run every cell top to bottom |
 #
-# **How the parts fit together:**
+# The parts fit together like this:
 #
 # - **Part 1** sets up the biological problem and the research question.
-# - **Part 2** teaches every concept used later. It is long and deliberately so — by the end
-#   of it, nothing in Parts 3–5 should contain an unexplained word.
+# - **Part 2** teaches every concept used later. It is long on purpose, so that by the end of it
+#   nothing in Parts 3–5 contains a word you haven't met.
 # - **Part 3** loads and prepares the data.
 # - **Part 4** builds and validates the model.
 # - **Part 5** reports what we found.
 # - **Part 6** discusses what it means and where it falls short.
-# - **Part 7** consolidates everything with a glossary and review questions.
+# - **Part 7** pulls everything together with a glossary and review questions.
 #
-# Each major part ends with **learning checkpoints**: two or three questions you should be
+# Each major part ends with a few **learning checkpoints**, two or three questions you should be
 # able to answer before moving on. If you can't, the answer is in the section you just read.
 #
 # ---
 #
-# ### A note on honesty in this notebook
+# ### Where things went wrong
 #
 # Research papers usually present results as though the analysis went smoothly. This one
 # doesn't. Where a decision was difficult, where a first attempt was wrong, or where a result
-# contradicts what we predicted, **that is stated plainly**. Several such moments are marked:
+# contradicts what we predicted, the notebook says so. These places are marked with a boxed note like this:
 #
-# > ⚠️ **Worth noticing** — a place where something went wrong, or where an easy mistake was
-# > avoided. These are often the most instructive parts.
+# > ⚠️ A place where something went wrong, or where an easy mistake was avoided. These are often
+# > the most instructive parts.
 #
-# The analysis also distinguishes throughout between **confirmatory** results (things we
-# predicted in advance and then tested) and **exploratory** ones (things we noticed afterwards).
-# Part 2.12 explains why that distinction matters enormously and is easy to get wrong.
+# The analysis also keeps **confirmatory** results (things we predicted in advance and then
+# tested) apart from **exploratory** ones (things we noticed afterwards). Part 2.12 explains why
+# that distinction matters so much and why it is easy to get wrong.
 
 # %% [markdown]
 # ---
-# # Part 1 — Introduction and Background
+# # Part 1: Introduction and Background
 #
 # ## 1.1 The clinical problem: ABCA4 and Stargardt disease
 #
@@ -61,79 +61,76 @@
 # **photoreceptors**. When light hits a photoreceptor, a molecule derived from vitamin A
 # changes shape, and that shape change is what your brain eventually interprets as vision.
 #
-# There's a by-product problem. After the light-detection step, a chemical called
+# This leaves a by-product. After the light-detection step, a chemical called
 # **all-*trans*-retinal** is left behind inside the photoreceptor. It is toxic if it
-# accumulates, so it has to be cleared out continuously — every photoreceptor, all day.
+# accumulates, so every photoreceptor has to clear it out continuously, all day.
 #
-# **ABCA4 is the pump that does the clearing.** It is a protein that sits in the membranes
-# inside photoreceptors and physically moves the waste product from one side of the membrane
-# to the other, so other enzymes can dispose of it. It uses ATP (the cell's energy currency)
-# to do this, which is why it belongs to a family called **ATP-binding cassette transporters**
-# — "ABC" transporters, hence the name ABCA4.
+# ABCA4 is the pump that does the clearing. It is a protein that sits in the membranes inside
+# photoreceptors and physically moves the waste product from one side of the membrane to the
+# other, so other enzymes can dispose of it. It uses ATP (the cell's energy currency) to do
+# this, which is why it belongs to a family called **ATP-binding cassette transporters**, or
+# "ABC" transporters. That is where the name ABCA4 comes from.
 #
-# **When ABCA4 doesn't work, the waste builds up.** It reacts with itself to form deposits
-# called **lipofuscin**, which accumulate in the cells that support the photoreceptors and
-# eventually kill them. The photoreceptors die next. The result is **Stargardt disease**:
-# progressive, irreversible loss of central vision, usually beginning in childhood or early
-# adulthood.
+# When ABCA4 doesn't work, the waste builds up. It reacts with itself to form deposits called
+# **lipofuscin**, which accumulate in the cells that support the photoreceptors and eventually
+# kill them. The photoreceptors die next. The result is **Stargardt disease**: progressive,
+# irreversible loss of central vision, usually beginning in childhood or early adulthood.
 #
 # Stargardt disease affects roughly **1 in 8,000 to 1 in 10,000 people** and is the most
 # common inherited form of juvenile macular degeneration. There is no cure, though gene
-# therapy trials are underway — and those trials need to know precisely which patients carry
-# genuinely disease-causing changes in ABCA4.
+# therapy trials are underway, and those trials need to know precisely which patients carry
+# disease-causing changes in ABCA4.
 #
-# **That last sentence is the reason this analysis exists.**
+# That last sentence is the reason this analysis exists.
 
 # %% [markdown]
 # ## 1.2 What a missense variant is
 #
-# Some vocabulary, built up from the start.
+# This section builds up the vocabulary from the start.
 #
-# **DNA is an instruction sequence.** A gene is a stretch of DNA that instructs the cell how
-# to build one protein. The instructions are read three letters at a time; each triplet
+# DNA is an instruction sequence. A **gene** is a stretch of DNA that instructs the cell how to
+# build one protein. The instructions are read three letters at a time, and each triplet
 # specifies one **amino acid**.
 #
-# **A protein is a chain of amino acids.** There are 20 different amino acids, each with
-# different chemical properties — some are oily and water-repelling, some carry electrical
-# charge, some are large, some are tiny. ABCA4's chain is **2,273 amino acids long**.
+# A protein is a chain of amino acids. There are 20 different amino acids, each with different
+# chemical properties. Some are oily and water-repelling, some carry electrical charge, some
+# are large and some are tiny. ABCA4's chain is **2,273 amino acids long**.
 #
 # The chain doesn't stay a chain. It **folds** into a specific three-dimensional shape, and
 # that shape is what lets it work as a pump. Change the shape and you break the pump.
 #
-# **A variant is a difference in the DNA** between one person and another. Most are harmless.
+# A **variant** is a difference in the DNA between one person and another. Most are harmless.
 # Some are not.
 #
 # A **missense variant** is one specific kind: a single DNA letter changes, and as a result
 # **one amino acid in the protein is swapped for a different one**. One position out of 2,273.
 #
-# > **Notation.** Variants are written like `p.Gly1961Glu`, or `G1961E` for short. Read it as:
-# > *at position 1961, the amino acid glycine (G) has been replaced by glutamate (E)*.
-# > The first letter is what should be there; the number is the position; the last letter is
-# > what is there instead.
+# > Variants are written like `p.Gly1961Glu`, or `G1961E` for short. Read it as *at position
+# > 1961, the amino acid glycine (G) has been replaced by glutamate (E)*. The first letter is
+# > what should be there, the number is the position, and the last letter is what is there
+# > instead.
 #
 # Whether a single swap matters depends entirely on **where** it happens and **what** it
-# swaps. Replacing a buried, tightly-packed amino acid with a much larger one can wreck the
+# swaps. Replacing a buried, tightly packed amino acid with a much larger one can wreck the
 # fold. Replacing an exposed one on the surface with something chemically similar often does
 # nothing at all.
 #
-# Two more terms used constantly below:
-#
-# - **Pathogenic** — this variant causes disease.
-# - **Benign** — this variant does not cause disease.
+# Two more terms come up constantly below. A **pathogenic** variant causes disease. A
+# **benign** variant does not.
 
 # %% [markdown]
 # ## 1.3 The VUS problem
 #
-# Here is the difficulty that motivates everything else.
+# This is the difficulty that motivates everything else.
 #
 # A patient with vision loss gets their ABCA4 gene sequenced. The lab finds a missense
-# variant. The clinical question is simple: **is this the cause of their disease, or an
-# irrelevant difference?**
+# variant. The clinical question is simple: is this the cause of their disease, or an
+# irrelevant difference?
 #
-# Often, nobody knows. The variant gets labelled **VUS — a Variant of Uncertain
+# Often, nobody knows. The variant gets labelled **VUS, a Variant of Uncertain
 # Significance**. It is the genetic equivalent of "inconclusive".
 #
-# The scale of this for ABCA4:
+# For ABCA4 the scale of this is large:
 #
 # | | |
 # |---|---|
@@ -143,18 +140,18 @@
 # | Missense variants ever tested in a laboratory | **under 8%** |
 #
 # So roughly **half** of the known variants in this gene cannot be interpreted, and fewer than
-# one in twelve missense variants has ever been experimentally characterised.
+# one in twelve missense variants has ever been characterised in a laboratory.
 #
-# **Why not just test them?** Because laboratory characterisation of a single variant means
-# expressing the protein in cultured cells and measuring whether it still functions — weeks of
-# work per variant, for a protein that is notoriously difficult to work with. There are
+# You might ask why they aren't simply tested. Testing a single variant in the lab means
+# expressing the protein in cultured cells and measuring whether it still works. That is weeks
+# of work per variant, for a protein that is notoriously difficult to handle, and there are
 # thousands of variants. The arithmetic doesn't work.
 #
-# **Consequences of a VUS:**
+# A VUS has real consequences for the patient:
 #
-# - The patient gets no genetic diagnosis
-# - Their relatives can't be told whether they're at risk
-# - They may be excluded from a gene therapy trial that requires a confirmed genotype
+# - They get no genetic diagnosis.
+# - Their relatives can't be told whether they're at risk.
+# - They may be excluded from a gene therapy trial that requires a confirmed genotype.
 #
 # This is why computational prediction matters. If a computer can classify variants
 # accurately, it fills a gap that laboratory work cannot fill at scale.
@@ -162,62 +159,61 @@
 # %% [markdown]
 # ## 1.4 Two ways a computer can guess
 #
-# This analysis concerns two prediction tools. They were built by different groups, using
-# fundamentally different ideas about what makes a variant harmful. Understanding *how they
-# differ* is the whole point, so here is the intuition now; the mechanics come in Part 2.
+# This analysis concerns two prediction tools. Different groups built them, using very
+# different ideas about what makes a variant harmful. How they differ is the whole point, so
+# here is the intuition now. The mechanics come in Part 2.
 #
 # ---
 #
-# ### AlphaMissense — "does this break the structure, and have we seen it in healthy people?"
+# ### AlphaMissense: "does this break the structure, and have we seen it in healthy people?"
 #
-# Built by Google DeepMind in 2023, on top of **AlphaFold**, the system that predicts protein
-# 3D shapes from sequence.
+# Google DeepMind built AlphaMissense in 2023, on top of **AlphaFold**, the system that
+# predicts protein 3D shapes from sequence.
 #
 # It combines two ideas:
 #
-# 1. **Structural context.** It knows, approximately, what the folded protein looks like — so
-#    it knows whether a position is buried in the core or exposed on the surface, and what its
+# 1. It uses **structural context**. It knows, approximately, what the folded protein looks
+#    like. So it knows whether a position is buried in the core or exposed on the surface, and what its
 #    neighbours in 3D space are.
-# 2. **Population frequency.** It was trained using a shortcut: variants **commonly seen in
-#    healthy humans and other primates** were labelled benign; variants **never seen** were
+# 2. It uses **population frequency**. It was trained using a shortcut. Variants **commonly seen in
+#    healthy humans and other primates** were labelled benign, and variants **never seen** were
 #    labelled pathogenic.
 #
-# That second idea is clever and, as we'll see, consequential. It means AlphaMissense has
+# That second idea is clever, and as we'll see it has consequences. It means AlphaMissense has
 # absorbed a rule of thumb: *if people walk around with it, it's probably fine.*
 #
-# **Output:** a number between 0 and 1, interpretable as a probability of being pathogenic.
-# Above **0.564** is its published "likely pathogenic" cutoff.
+# It outputs a number between 0 and 1, which can be read as a probability of being
+# pathogenic. Its published "likely pathogenic" cutoff is **0.564**.
 #
 # ---
 #
-# ### ESM1b — "does this look like a real protein?"
+# ### ESM1b: "does this look like a real protein?"
 #
-# Built by Meta AI. It is a **protein language model**, and the analogy to text is close
+# Meta AI built ESM1b. It is a **protein language model**, and the analogy to text is close
 # enough to be useful.
 #
 # A language model trained on English learns that "the cat sat on the ___" is very likely to
-# end in "mat" and very unlikely to end in "democracy". It never learned grammar rules; it
+# end in "mat" and very unlikely to end in "democracy". It never learned grammar rules. It
 # absorbed patterns from vast quantities of text.
 #
 # ESM1b did the same thing with **250 million protein sequences** from across all living
 # organisms. It learned which amino acids tend to appear in which contexts. Ask it about a
 # position in ABCA4 and it will tell you which amino acids "belong" there.
 #
-# Crucially, **it never saw a single human patient record, disease label, or population
-# frequency.** It knows only what evolution has produced.
+# It never saw a single human patient record, disease label or population frequency. It knows
+# only what evolution has produced.
 #
-# **Output:** a **log-likelihood ratio** (explained fully in Part 2.3) — a number that is
-# negative when the substitution looks wrong. Below **−7.5** is its published "pathogenic"
-# cutoff.
+# It outputs a **log-likelihood ratio** (explained fully in Part 2.3), a number that is
+# negative when the substitution looks wrong. Its published "pathogenic" cutoff is **−7.5**.
 #
 # ---
 #
-# ### The essential contrast
+# ### How the two compare
 #
 # | | AlphaMissense | ESM1b |
 # |---|---|---|
 # | Sees 3D structure? | **Yes** | No |
-# | Sees human population data? | **Yes** — it's the training signal | **No** |
+# | Sees human population data? | **Yes**, it's the training signal | **No** |
 # | Trained on disease labels? | No | No |
 # | Score | 0 to 1, calibrated | Unbounded, negative = damaging |
 # | Pathogenic cutoff | ≥ 0.564 | ≤ −7.5 |
@@ -227,22 +223,20 @@
 # %% [markdown]
 # ## 1.5 The puzzle: they disagree about one variant in four
 #
-# Here is the observation this project is built on.
+# This project is built on one observation.
 #
 # Run both tools over every ABCA4 missense variant in our dataset, apply each tool's own
-# published cutoff, and ask how often they agree.
+# published cutoff, and ask how often they agree. **They disagree about 28% of the time.**
 #
-# **They disagree about 28% of the time.**
-#
-# The usual reaction is to treat this as a nuisance — take a majority vote, or pick whichever
+# The usual reaction is to treat this as a nuisance: take a majority vote, or pick whichever
 # tool you trust more, and move on. Published work on ABCA4 has done exactly that.
 #
-# **This analysis does the opposite.** The disagreements are treated as the data.
+# This analysis does the opposite and treats the disagreements as the data.
 #
-# The reasoning: these two tools look at genuinely different evidence. One sees 3D shape and
-# population frequency; the other sees evolutionary sequence patterns. When they disagree,
-# something about that specific variant must be pulling them apart. If we can work out *what*,
-# we learn something about both tools and about the protein.
+# The reasoning goes like this. The two tools look at different evidence. One sees 3D shape
+# and population frequency, the other sees evolutionary sequence patterns. When they disagree,
+# something about that specific variant must be pulling them apart. If we can work out what it
+# is, we learn something about both tools and about the protein.
 #
 # ### The research question
 #
@@ -259,25 +253,25 @@
 # The thing we are predicting is **which of these two a variant is**.
 
 # %% [markdown]
-# ## 1.6 What this notebook claims — and what it does not
+# ## 1.6 What this notebook claims, and what it does not
 #
-# This distinction is easy to blur, so it is stated bluntly.
+# This distinction is easy to blur, so here it is stated bluntly.
 #
-# ### ❌ What we are NOT doing
+# ### What we are NOT doing
 #
-# **We are not predicting whether variants are pathogenic.** Not once, anywhere.
+# We are **not predicting whether variants are pathogenic**. Not once, anywhere.
 #
-# **We are not determining which tool is correct.** When they disagree, we have no way to
-# adjudicate — there is no experimental ground truth for ABCA4 (no laboratory has done the
-# large-scale measurements that would settle it).
+# We are **not determining which tool is correct**. When they disagree we have no way to decide
+# between them, because there is no experimental ground truth for ABCA4. No laboratory has done
+# the large-scale measurements that would settle it.
 #
-# **We are not building a clinical tool.** Nothing here should influence a patient's care.
+# We are **not building a clinical tool**. Nothing here should influence a patient's care.
 #
-# ### ✅ What we ARE doing
+# ### What we ARE doing
 #
-# **We are predicting the direction of disagreement** from biophysical properties of the
-# variant — things like how much it destabilises the protein, how buried the position is, how
-# conserved it is across species.
+# We are **predicting the direction of disagreement** from biophysical properties of the
+# variant: how much it destabilises the protein, how buried the position is, how conserved it
+# is across species, and so on.
 #
 # If that turns out to be predictable, it tells us the disagreements are **systematic** rather
 # than random, and the features that predict the direction tell us **what each tool is
@@ -285,48 +279,48 @@
 #
 # > ### Why this framing is defensible
 # >
-# > Because the two tools perform equally well on benchmarks, when they disagree neither is
-# > presumptively right. That makes "which tool says pathogenic" a legitimate property of the
+# > Because the two tools perform equally well on benchmarks, neither is presumed right when
+# > they disagree. That makes "which tool says pathogenic" a legitimate property of the
 # > **variant** to study, rather than an error by one tool to explain away.
 #
 # ### One thing we predicted in advance
 #
-# Before fitting anything, we wrote down what we expected — derived from how each tool works:
+# Before fitting anything, we wrote down what we expected, based on how each tool works:
 #
 # - **AlphaMissense sees structure**, so variants that are damaging *for structural reasons*
 #   (destabilising, buried) should be **AM-direction**.
 # - **ESM1b sees evolution**, so variants at positions *evolution has protected* should be
 #   **ESM-direction**.
 #
-# Part 5 tests both. **One holds up. One does not.**
+# Part 5 tests both. **One holds up and one does not.**
 
 # %% [markdown]
-# ### 📝 Learning checkpoints — Part 1
+# ### Learning checkpoints for Part 1
 #
 # You should be able to answer these before continuing.
 #
-# 1. **In your own words, why does a broken ABCA4 protein eventually cause blindness?**
-#    Trace the chain from "pump doesn't work" to "photoreceptors die".
+# 1. In your own words, why does a broken ABCA4 protein eventually cause blindness? Trace the
+#    chain from "pump doesn't work" to "photoreceptors die".
 #
-# 2. **A variant is labelled VUS. What does that mean for the patient, and why can't the lab
-#    simply test it?**
+# 2. A variant is labelled VUS. What does that mean for the patient, and why can't the lab
+#    simply test it?
 #
-# 3. **AlphaMissense and ESM1b both output a score, but they were trained on completely
-#    different information. What does each one "know" that the other does not?**
+# 3. AlphaMissense and ESM1b both output a score, but they were trained on completely different
+#    information. What does each one "know" that the other does not?
 #
-# 4. **This analysis predicts the *direction of disagreement* rather than pathogenicity.
-#    Why? What would go wrong if we tried to predict pathogenicity instead?**
+# 4. This analysis predicts the *direction of disagreement* rather than pathogenicity. Why?
+#    What would go wrong if we tried to predict pathogenicity instead?
 #
 # *(Hint for 4: think about where "correct" labels for ABCA4 variants would have to come from.)*
 
 # %% [markdown]
 # ---
-# # Part 2 — Concepts and Methods
+# # Part 2: Concepts and Methods
 #
 # This part teaches every concept the analysis uses. **No results appear here.**
 #
-# It is long — twelve sections — and that is deliberate. The aim is that when you reach
-# Part 3, there is nothing in the code or the output you cannot follow.
+# It runs to twelve sections, which is on purpose. The aim is that when you reach Part 3,
+# there is nothing in the code or the output you cannot follow.
 #
 # | Section | Concept |
 # |---|---|
@@ -346,26 +340,27 @@
 # %% [markdown]
 # ## 2.1 Proteins have parts: reading ABCA4's architecture
 #
-# A protein is not a featureless string. Different stretches do different jobs, and a variant's
-# consequences depend on which stretch it lands in.
+# A protein is not a featureless string. Different stretches do different jobs, and what a
+# variant does depends on which stretch it lands in.
 #
 # ### The vocabulary
 #
-# **Domain** — a region that folds up into its own unit and performs a specific function.
+# A **domain** is a region that folds up into its own unit and performs a specific function.
 # Think of a Swiss Army knife: the blade, the corkscrew and the screwdriver are separate
-# functional parts of one object.
+# working parts of one object.
 #
-# **Transmembrane helix** — a stretch that passes through the greasy interior of a cell
+# A **transmembrane helix** is a stretch that passes through the greasy interior of a cell
 # membrane. Because the membrane interior repels water, these stretches are made almost
 # entirely of water-repelling ("hydrophobic") amino acids.
 #
-# **Binding pocket** — a cavity where the protein grips the molecule it acts on. Pockets are
+# A **binding pocket** is a cavity where the protein grips the molecule it acts on. Pockets are
 # formed by amino acids that may be **far apart in the chain but close together in 3D** once
 # folded. This will turn out to matter a great deal.
 #
 # ### ABCA4 specifically
 #
-# 2,273 amino acids, arranged as two similar halves. Real boundaries, from the UniProt database:
+# ABCA4 has 2,273 amino acids, arranged as two similar halves. These are the real boundaries,
+# from the UniProt database:
 #
 # | Region | Positions | What it does |
 # |---|---|---|
@@ -376,8 +371,8 @@
 # | **ECD2** | **1398–1727** | Second external domain |
 # | **NBD2** | **1938–2170** | Second ATP-binding site |
 #
-# Note that **ECD1 and ECD2 together are ~41% of the protein**. That is a lot of ABCA4 sitting
-# outside the membrane.
+# **ECD1 and ECD2 together make up about 41% of the protein**, so a lot of ABCA4 sits outside
+# the membrane.
 #
 # ### The binding pocket, and why it matters later
 #
@@ -385,7 +380,7 @@
 #
 # ```
 # L42 ......... in transmembrane helix 1
-# W339, Y340, Y345, F348 ... in ECD1  (an "aromatic cage" — flat ring-shaped
+# W339, Y340, Y345, F348 ... in ECD1  (an "aromatic cage": flat ring-shaped
 #                                      amino acids that sandwich the target)
 # R587 ........ in ECD1   (positively charged, grips a negative charge)
 # I649, I650, R653 ........ in transmembrane helix 2
@@ -397,14 +392,14 @@
 # Look at the spread. Position **42** and position **1815** are both in the pocket. In the
 # folded protein they are **touching**. Along the chain they are **1,773 amino acids apart**.
 #
-# > ### 🔑 Remember this
+# > ### Remember this
 # >
-# > **Positions can be neighbours in space while being enormously distant in sequence.**
+# > Positions can be neighbours in space while being enormously far apart in sequence.
 # >
 # > A tool that reads the protein as a *string* will struggle to see that L42 and L1815 have
 # > anything to do with each other. A tool that reads it as a *shape* sees it immediately.
 # >
-# > This is the single most important structural fact in the notebook. Section 2.3 shows why.
+# > This is the most important structural fact in the notebook, and Section 2.3 shows why.
 
 # %% [markdown]
 # ## 2.2 How AlphaMissense works
@@ -413,74 +408,72 @@
 #
 # AlphaMissense is built on **AlphaFold**, which solved a decades-old problem: predicting a
 # protein's 3D shape from its amino acid sequence alone. AlphaMissense reuses that machinery
-# and repurposes it to score variants.
+# to score variants.
 #
 # ### Training, in two stages
 #
-# **Stage 1 — learn protein structure and sequence patterns.**
-# The model is trained as AlphaFold is, plus a second task: hide random amino acids in the
-# sequence and predict what they were. (The same "fill in the blank" idea ESM1b uses — see 2.3.)
+# In **stage 1** it learns protein structure and sequence patterns. The model is trained as
+# AlphaFold is, plus a second task: hide random amino acids in the sequence and predict what
+# they were. This is the same "fill in the blank" idea ESM1b uses (see 2.3).
 #
-# **Stage 2 — learn what "pathogenic" looks like, using a shortcut.**
+# In **stage 2** it learns what "pathogenic" looks like, using a shortcut.
 #
-# Here is the clever and consequential part. Proper training would need thousands of variants
-# labelled pathogenic or benign by experts — and those labels are scarce, expensive and biased.
-#
-# So AlphaMissense used a **proxy**:
+# This is the clever part, and it has consequences. Proper training would need thousands of
+# variants labelled pathogenic or benign by experts, and those labels are scarce, expensive and
+# biased. So AlphaMissense used a **proxy**:
 #
 # | Proxy label | How it was assigned |
 # |---|---|
 # | **"Benign"** | Variants **commonly observed** in healthy humans or other primates |
 # | **"Pathogenic"** | Variants **never observed** in those populations |
 #
-# The logic is evolutionary: if a variant is common in living people, it probably isn't
+# The logic is evolutionary. If a variant is common in living people, it probably isn't
 # severely harmful, or natural selection would have removed it.
 #
-# ### Why the shortcut has a sting in it
+# ### The catch in the shortcut
 #
-# The rule *"common in people ⇒ benign"* is usually right. But some genuinely disease-causing
-# variants are **common anyway** — because they only cause disease in certain combinations, or
-# cause mild disease late in life.
+# The rule *"common in people ⇒ benign"* is usually right. Some disease-causing variants are
+# **common anyway**, though, because they only cause disease in certain combinations, or cause
+# mild disease late in life.
 #
-# ABCA4 has several of these, called **hypomorphic** variants: they partially reduce the
-# pump's function rather than abolishing it. One, `p.Asn1868Ile`, is present in about **7% of
-# people** — and is genuinely disease-causing in the right genetic context.
+# ABCA4 has several of these, called **hypomorphic** variants. They partially reduce the pump's
+# function rather than abolishing it. One, `p.Asn1868Ile`, is present in about **7% of
+# people**, and it does cause disease in the right genetic context.
 #
 # AlphaMissense's training rule pushes such variants firmly toward "benign".
 #
-# > ⚠️ **Worth noticing**
-# >
-# > This is not a bug — it is an unavoidable consequence of the training shortcut, and the
-# > AlphaMissense authors are explicit about it. But it means AlphaMissense's benign calls
-# > and human population frequency are **not independent pieces of evidence**. They are close
-# > to the same evidence twice.
+# > ⚠️ This isn't a bug. It follows unavoidably from the training shortcut, and the
+# > AlphaMissense authors say so explicitly. It does mean AlphaMissense's benign calls and
+# > human population frequency are **not independent pieces of evidence**. They are close to
+# > the same evidence counted twice.
 # >
 # > Part 5 shows this effect directly in our data.
 #
 # ### Cropping: what AlphaMissense actually looks at
 #
-# It does not process all 2,273 amino acids at once. It selects a subset — and *how* it
-# selects is critical:
+# It does not process all 2,273 amino acids at once. It selects a subset, and the way it
+# selects matters a lot:
 #
 # - **If a 3D structure is available** (it is, for ABCA4), it keeps the amino acids
 #   **physically closest in space** to the variant, regardless of sequence position.
 # - If no structure is available, it falls back to a contiguous stretch of sequence.
 #
-# **So AlphaMissense's window is defined by 3D distance.** Take a variant at position 339 in
-# the binding pocket: the crop includes position 1815, because they are touching, even though
+# So AlphaMissense's window is defined by 3D distance. Take a variant at position 339 in the
+# binding pocket. The crop includes position 1815, because the two are touching, even though
 # they are 1,476 apart in the chain.
 #
 # ### Output
 #
-# A calibrated score from 0 to 1, read as the probability of being pathogenic:
+# AlphaMissense gives a calibrated score from 0 to 1, read as the probability of being
+# pathogenic:
 #
 # | Score | Published label |
 # |---|---|
 # | below 0.34 | likely benign |
-# | 0.34 – 0.564 | **ambiguous** |
+# | 0.34 to 0.564 | **ambiguous** |
 # | 0.564 and above | likely pathogenic |
 #
-# We use **≥ 0.564** as the pathogenic cutoff. The middle band matters later — Part 3.8.
+# We use **≥ 0.564** as the pathogenic cutoff. The middle band matters later, in Part 3.8.
 
 # %% [markdown]
 # ## 2.3 How ESM1b works
@@ -490,34 +483,34 @@
 # Consider how your phone predicts your next word. It was never taught grammar. It read an
 # enormous amount of text and learned which words follow which.
 #
-# ESM1b is the same idea applied to proteins. It read **250 million protein sequences** from
-# bacteria, plants, animals, fungi — everything. It was given one task, over and over: hide
-# an amino acid, predict what it was.
+# ESM1b applies the same idea to proteins. It read **250 million protein sequences** from
+# bacteria, plants, animals, fungi and everything else. It was given one task, over and over:
+# hide an amino acid, predict what it was.
 #
-# To do that well it had to implicitly learn a great deal of biology: which amino acids sit in
-# membranes, which pair up, which positions tolerate change. **Nobody taught it any of this.**
-# It emerged from pattern-learning at scale.
+# To do that well it had to pick up a great deal of biology along the way: which amino acids
+# sit in membranes, which pair up, which positions tolerate change. Nobody taught it any of
+# this. It came out of pattern-learning at scale.
 #
 # ### Scoring a variant: the log-likelihood ratio
 #
 # Ask ESM1b about position 1961 in ABCA4. It returns a probability for each of the 20 amino
-# acids — how well each "fits" that slot.
+# acids, which says how well each one "fits" that slot.
 #
 # The variant's score is the **log-likelihood ratio (LLR)**:
 #
 # $$\text{LLR} = \log P(\text{mutant amino acid}) - \log P(\text{original amino acid})$$
 #
-# **Every symbol:**
+# The symbols mean:
 #
 # | Symbol | Meaning |
 # |---|---|
 # | $P(\text{mutant})$ | How likely the model thinks the *new* amino acid is here |
 # | $P(\text{original})$ | How likely it thinks the amino acid that *should* be here is |
-# | $\log$ | The logarithm — turns ratios into differences, making them easier to compare |
+# | $\log$ | The logarithm, which turns ratios into differences so they are easier to compare |
 #
-# **In everyday terms:** *how much worse does this position look after the swap?*
+# In everyday terms, the LLR asks *how much worse this position looks after the swap*.
 #
-# **A worked example.** Suppose at some position the model says glycine fits with probability
+# As a worked example, suppose at some position the model says glycine fits with probability
 # 0.60, and glutamate fits with probability 0.01.
 #
 # ```
@@ -526,20 +519,20 @@
 #     = −4.10
 # ```
 #
-# Negative, so the swap makes the position look worse. The **more negative, the more
+# It is negative, so the swap makes the position look worse. The **more negative, the more
 # suspicious**. ESM1b's published pathogenic cutoff is **≤ −7.5**.
 #
-# > **If logarithms are unfamiliar:** you only need one intuition. The log of a small number
-# > is a large negative number; the log of a number near 1 is near zero. Subtracting two logs
-# > is the same as dividing the original numbers — so the LLR is really asking "how many times
-# > less likely is the mutant?", expressed on a scale where differences are easy to read.
+# > If logarithms are unfamiliar, you only need one intuition. The log of a small number is a
+# > large negative number, and the log of a number near 1 is near zero. Subtracting two logs is
+# > the same as dividing the original numbers, so the LLR is asking "how many times less likely
+# > is the mutant?" on a scale where differences are easy to read.
 #
-# ### The window limit — and why it matters enormously here
+# ### The window limit, and why it matters so much here
 #
-# ESM1b can only consider **1,022 amino acids at a time**. This is a hard architectural
-# constraint.
+# ESM1b can only consider **1,022 amino acids at a time**. This is a hard limit of how the
+# model is built.
 #
-# **ABCA4 is 2,273 amino acids — more than twice that.**
+# ABCA4 is 2,273 amino acids long, **more than twice that**.
 #
 # So the protein is cut into overlapping windows. Following the published method, ABCA4 gets
 # four:
@@ -553,154 +546,151 @@
 #
 # Each variant is scored in whichever windows contain it, and the scores are averaged.
 #
-# **Now the critical consequence.** These windows are **contiguous stretches of sequence**.
-# So two positions more than 1,021 apart in the chain can *never* be seen together — however
-# close they are in 3D.
+# These windows are **contiguous stretches of sequence**. So two positions more than 1,021
+# apart in the chain can *never* be seen together, however close they are in 3D.
 #
-# **That rule only runs one way.** Being *within* 1,021 does not guarantee a pair is ever
-# co-visible — it also depends on where the four windows happen to fall. The `NBD1 ↔ NBD2`
-# row below is exactly that case: the two domain centres are 1,009 apart, inside the limit,
-# and still no single window contains both.
+# That rule only runs one way. Being *within* 1,021 of each other does not guarantee a pair is
+# ever seen together, because it also depends on where the four windows happen to fall. The
+# `NBD1 ↔ NBD2` row below is that case: the two domain centres are 1,009 apart, inside the
+# limit, and still no single window contains both.
 #
 # Apply that to the binding pocket:
 #
 # | Pocket contact | Distance in sequence | Ever in one window? |
 # |---|---|---|
-# | L42 ↔ L1815 | 1,773 | ❌ **No** |
-# | W339 ↔ L1815 | 1,476 | ❌ **No** |
-# | F348 ↔ L1674 | 1,326 | ❌ **No** |
-# | NBD1 ↔ NBD2 | 1,009 | ❌ **No** |
-# | C641 ↔ C1490 | 849 | ✅ Yes |
+# | L42 ↔ L1815 | 1,773 | **No** |
+# | W339 ↔ L1815 | 1,476 | **No** |
+# | F348 ↔ L1674 | 1,326 | **No** |
+# | NBD1 ↔ NBD2 | 1,009 | **No** |
+# | C641 ↔ C1490 | 849 | Yes |
 #
-# > ### 🔑 The central asymmetry
+# > ### The central asymmetry
 # >
-# > **Both tools crop. They crop by different rules.**
+# > Both tools crop the protein, and they crop by different rules.
 # >
 # > | | Crop chosen by | Can it see the whole binding pocket? |
 # > |---|---|---|
 # > | **ESM1b** | **position in the chain** | **No** |
 # > | **AlphaMissense** | **distance in 3D space** | **Yes** |
 # >
-# > This is not speculation. It was confirmed by reading AlphaMissense's published source
-# > code, which explicitly selects the nearest residues in 3D whenever a structure exists.
+# > This was checked in AlphaMissense's published source code, which selects the nearest
+# > residues in 3D whenever a structure exists.
 # >
-# > **This asymmetry generates a testable prediction**, examined in Part 5: variants whose
+# > The asymmetry gives a prediction we can test, and Part 5 tests it: variants whose
 # > importance depends on long-range 3D contacts should land in the **AM-direction**.
 
 # %% [markdown]
 # ## 2.4 The biophysical features, one at a time
 #
 # These are the measurements we use to predict the direction of disagreement. Each describes
-# something physical or evolutionary about a variant — **none of them is a prediction of
+# something physical or evolutionary about a variant. **None of them is a prediction of
 # pathogenicity**, and none comes from either tool under study.
 #
 # > ### ⚠️ Why the tools' own scores are banned as features
 # >
 # > The thing we predict is *defined* by the AlphaMissense and ESM1b scores. Using those scores
-# > as inputs would let the model reconstruct the answer from the question — perfect accuracy,
-# > zero meaning. This is called **leakage**, and the code checks explicitly that it hasn't
+# > as inputs would let the model rebuild the answer from the question, giving perfect accuracy
+# > and zero meaning. This is called **leakage**, and the code checks explicitly that it hasn't
 # > happened.
 #
 # ---
 #
 # ### Stability: `DDmut_score`
 #
-# **Measures:** how much the substitution destabilises the folded protein, in kcal/mol
-# (a unit of energy). Written **ΔΔG**, spoken "delta delta G".
+# This measures how much the substitution destabilises the folded protein, in kcal/mol (a unit
+# of energy). It is written **ΔΔG** and spoken "delta delta G".
 #
-# **Analogy:** removing one brick from a wall. Some bricks are structural; pull one and the
-# wall sags. Others are decorative.
+# Think of removing one brick from a wall. Some bricks are structural, and pulling one makes
+# the wall sag. Others are decorative.
 #
-# **⚠️ Sign convention — verified from the DDMut paper:**
-#
-# ```
-# NEGATIVE  =  destabilising   (makes the protein less stable)  ← the damaging direction
-# POSITIVE  =  stabilising
-# ```
-#
-# This is the opposite of what many people assume, and getting it backwards inverts every
-# conclusion drawn from it. We checked the source.
+# > ⚠️ The sign convention, checked in the DDMut paper, runs like this:
+# >
+# > ```
+# > NEGATIVE  =  destabilising   (makes the protein less stable)  ← the damaging direction
+# > POSITIVE  =  stabilising
+# > ```
+# >
+# > Many people assume the opposite, and getting it backwards inverts every conclusion drawn
+# > from it. We checked the source.
 #
 # ---
 #
 # ### Packing and burial: `HH:1.50`
 #
-# **Measures:** how many water-repelling (hydrophobic) atoms are packed closely around this
+# This counts how many water-repelling (hydrophobic) atoms are packed closely around this
 # position. High values mean the position is **buried in the protein's core**.
 #
-# **Why it matters:** buried positions are crowded. There is no spare room, so substitutions
-# there are more likely to be disruptive. Surface positions have space and tolerate change.
+# Buried positions are crowded. There is no spare room, so substitutions there are more likely
+# to be disruptive. Surface positions have space and tolerate change.
 #
-# **Sign:** higher = more buried. Unambiguous, since it is a count.
+# Higher means more buried. Because it is a count, there is no ambiguity about the sign.
 #
 # ---
 #
 # ### Evolutionary conservation: `Consurf_score`
 #
-# **Measures:** how unchanged this position has stayed across species over evolutionary time.
+# This measures how unchanged the position has stayed across species over evolutionary time.
 #
-# **The reasoning:** compare ABCA4 across humans, mice, fish, flies. If a position is *always*
-# the same amino acid in every species, evolution has been preventing change there — which
-# implies the position is important. If it differs freely between species, it probably doesn't
-# matter much.
+# Compare ABCA4 across humans, mice, fish and flies. If a position is *always* the same amino
+# acid in every species, evolution has been preventing change there, which suggests the
+# position is important. If it differs freely between species, it probably doesn't matter much.
 #
-# **⚠️ Sign convention — verified from the ConSurf documentation:**
-#
-# ```
-# NEGATIVE  =  MORE conserved    (evolution protected this position)
-# POSITIVE  =  MORE variable
-# ```
-#
-# Again counterintuitive, again checked. The documentation states: *"The lowest score
-# represents the most conserved position."*
+# > ⚠️ The sign convention, checked in the ConSurf documentation, is again counterintuitive:
+# >
+# > ```
+# > NEGATIVE  =  MORE conserved    (evolution protected this position)
+# > POSITIVE  =  MORE variable
+# > ```
+# >
+# > The documentation states: *"The lowest score represents the most conserved position."*
 #
 # ---
 #
 # ### Regional constraint: `MTR_score`
 #
-# **Measures:** the Missense Tolerance Ratio — within *living humans*, does this region of the
-# protein carry fewer amino-acid changes than chance would predict?
+# This is the Missense Tolerance Ratio. It asks whether, within *living humans*, this region of
+# the protein carries fewer amino-acid changes than chance would predict.
 #
-# **How it differs from ConSurf:** ConSurf looks across *species over millions of years*. MTR
-# looks across *humans alive now*. A region can be conserved across species yet tolerant within
-# humans, or vice versa.
+# ConSurf looks across *species over millions of years*. MTR looks across *humans alive now*. A
+# region can be conserved across species yet tolerant within humans, or the other way round.
 #
-# **Sign:** high = tolerant; low = constrained.
+# High means tolerant and low means constrained.
 #
-# > ⚠️ **Worth noticing.** MTR is computed from human population data — the same kind of
-# > evidence AlphaMissense was trained on. That's a potential circularity, so the analysis
+# > ⚠️ MTR is computed from human population data, which is the same kind of evidence
+# > AlphaMissense was trained on. That could make the reasoning circular, so the analysis
 # > includes a check with MTR removed.
 #
 # ---
 #
 # ### Chemical change: `Envision_deltaPI`
 #
-# **Measures:** the change in **isoelectric point** — a measure of electrical charge behaviour
-# — between the original and replacement amino acid.
+# This is the change in **isoelectric point**, a measure of how the amino acid carries
+# electrical charge, between the original and the replacement.
 #
-# **Sign:** positive means the replacement is more basic (more positively charged).
+# Positive means the replacement is more basic (more positively charged).
 #
-# > ⚠️ **Worth noticing — a specification problem, and how it was resolved**
+# > ### ⚠️ A specification problem, and how it was resolved
 # >
-# > We originally grouped this feature under "physicochemical **severity**". But it is a
-# > **signed** value: it records the *direction* of the chemical change, not how *big* it is.
-# > Swapping a neutral amino acid for a basic one gives about +4.2; swapping it for an acidic
-# > one gives about −2.8. Both are large chemical changes, yet they sit on opposite sides of
-# > zero. A severity measure would use the **absolute** value.
+# > We originally grouped this feature under "physicochemical **severity**". It is a **signed**
+# > value, though. It records the *direction* of the chemical change, and says nothing about
+# > how *big* it is. Swapping a neutral amino acid for a basic one gives about +4.2, and
+# > swapping it for an acidic one gives about −2.8. Both are large chemical changes, yet they
+# > sit on opposite sides of zero. A severity measure would use the **absolute** value.
 # >
 # > We noticed only after seeing the coefficient. Changing the measurement at that point would
 # > be improper (Part 2.12 explains why), so we did two other things:
 # >
-# > 1. **Corrected the label.** Group 5 is now "physicochemical change (directional)".
-# > 2. **Ran the absolute version as an explicitly post-hoc sensitivity**, reporting both.
+# > 1. We corrected the label. Group 5 is now "physicochemical change (directional)".
+# > 2. We ran the absolute version as a sensitivity check, labelled as decided after the fact,
+# >    and report both.
 # >
 # > | Version | β | 95% CI |
 # > |---|---|---|
 # > | **Signed (pre-registered, primary)** | **+0.19** | [−0.15, 0.82] |
 # > | Absolute (post-hoc) | +0.02 | [−0.37, 0.35] |
 # >
-# > **On the current cohort neither version is distinguishable from zero.** They correlate only
-# > −0.06, but that says nothing by itself: a value and its size are nearly uncorrelated by
+# > On the current cohort **neither version can be told apart from zero**. They correlate only
+# > −0.06, but that says nothing by itself. A value and its size are nearly uncorrelated by
 # > algebra whenever the value is roughly symmetric around zero. (On the larger cohort used
 # > before the dataset was redefined, both versions were significant and direction carried about
 # > twice the signal.)
@@ -711,61 +701,61 @@
 #
 # ### Hydrophobic contacts: `d_Hydrophobic`
 #
-# **Measures:** the change in the number of hydrophobic contacts this position makes — the
+# This is the change in the number of hydrophobic contacts the position makes. These are the
 # oily side chains that pack together in the protein's core, away from water.
 #
-# **Analogy:** hydrophobic contacts are like the tight packing in a well-stacked suitcase. Swap
-# one bulky item for a smaller or differently shaped one and the packing around it loosens.
+# Hydrophobic contacts are like the tight packing in a well-stacked suitcase. Swap one bulky
+# item for a smaller or differently shaped one and the packing around it loosens.
 #
-# **Why this one, and not hydrogen bonds.** The slot belongs to "interaction disruption", and the
-# pre-set list tries hydrogen bonds (`d_Hbond`) first. On the current cohort `d_Hbond` narrowly
-# failed the redundancy filter (the variance inflation check, 5.09 against a limit of 5.0), so the
-# next feature on the list took its place. The list was fixed before any model was fitted; the
-# swap is recorded in `analysis_plan.md` (addendum of 2026-09-24).
+# The slot belongs to "interaction disruption", and the pre-set list tries hydrogen bonds
+# (`d_Hbond`) first. On the current cohort `d_Hbond` narrowly failed the redundancy filter (the
+# variance inflation check, 5.09 against a limit of 5.0), so the next feature on the list took
+# its place. The list was fixed before any model was fitted, and the swap is recorded in
+# `analysis_plan.md` (addendum of 2026-09-24).
 #
 # ---
 #
 # ### Disorder: `IUPRED_score`
 #
-# **Measures:** how likely this region is to have **no fixed shape**.
+# This measures how likely the region is to have **no fixed shape**.
 #
 # Not all protein regions fold. Some stay floppy, like a loose shoelace on a rigid boot. These
-# "intrinsically disordered" regions are functional but shapeless — and a substitution in a
-# floppy region has no structure to disrupt.
+# "intrinsically disordered" regions still do a job, but they have no shape, so a substitution
+# in a floppy region has no structure to disrupt.
 #
-# **Sign:** high = more likely disordered.
+# High means more likely to be disordered.
 #
 # ---
 #
 # ### Evolutionary substitution preference: `Demask_matrix`
 #
-# **Measures:** derived from large-scale mutation experiments across many proteins — how
-# damaging this *type* of amino acid swap usually is.
+# This comes from large-scale mutation experiments across many proteins, and says how damaging
+# this *type* of amino acid swap usually is.
 #
-# **Sign:** more negative = more damaging. This feature is **always negative** in our data,
-# so interpret it as *more versus less* extreme rather than by which side of zero it sits.
+# More negative means more damaging. This feature is **always negative** in our data, so read
+# it as *more versus less* extreme rather than by which side of zero it sits.
 
 # %% [markdown]
 # ## 2.5 Logistic regression, built up from scratch
 #
-# This is the statistical model at the centre of the analysis. It is worth understanding
-# properly rather than treating as a black box.
+# This is the statistical model at the centre of the analysis, and you should understand it
+# properly rather than treat it as a black box.
 #
 # ### The problem it solves
 #
-# We want to predict a **yes/no outcome** — is this variant AM-direction or ESM-direction? —
-# from several numerical measurements.
+# We want to predict a **yes/no outcome** (is this variant AM-direction or ESM-direction?) from
+# several numerical measurements.
 #
-# You might think: just fit a straight line. The problem is that a straight line produces any
-# number at all, including 1.7 and −0.4. Probabilities have to live between 0 and 1.
+# You might think of fitting a straight line. The trouble is that a straight line produces any
+# number at all, including 1.7 and −0.4, and probabilities have to live between 0 and 1.
 #
-# Logistic regression solves this in three steps.
+# Logistic regression gets round this in three steps.
 #
 # ---
 #
-# ### Step 1 — Probability → odds
+# ### Step 1: probability to odds
 #
-# **Odds** are a way of expressing a probability as a ratio:
+# **Odds** express a probability as a ratio:
 #
 # $$\text{odds} = \frac{p}{1-p}$$
 #
@@ -778,14 +768,14 @@
 # | 0.25 | 0.33 | "3 to 1 against" |
 # | 0.9 | 9.0 | "9 to 1 on" |
 #
-# Probabilities are squashed into 0–1. **Odds run from 0 to infinity** — which frees one end.
+# Probabilities are squashed into 0 to 1. **Odds run from 0 to infinity**, which frees one end.
 #
 # ---
 #
-# ### Step 2 — Odds → log-odds
+# ### Step 2: odds to log-odds
 #
-# Odds are still awkward: they are asymmetric. "Twice as likely" is 2.0, "half as likely" is
-# 0.5 — the same strength of effect, wildly different numbers.
+# Odds are still awkward because they are lopsided. "Twice as likely" is 2.0 and "half as
+# likely" is 0.5. The effect is the same strength, but the numbers look very different.
 #
 # Taking the logarithm fixes this:
 #
@@ -799,31 +789,31 @@
 # | 0.9 | 9.0 | **+2.2** |
 # | 0.1 | 0.11 | **−2.2** |
 #
-# Now it's symmetric around zero, and runs from −∞ to +∞. **This is a scale a straight line
-# can safely live on.**
+# Now it is symmetric around zero and runs from −∞ to +∞. **A straight line can safely live on
+# this scale.**
 #
 # ---
 #
-# ### Step 3 — Predict the log-odds with a straight line
+# ### Step 3: predict the log-odds with a straight line
 #
 # $$\text{log-odds} = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \dots + \beta_k x_k$$
 #
 # | Symbol | Meaning |
 # |---|---|
 # | $x_1, x_2, \dots$ | the features (stability, burial, conservation …) |
-# | $\beta_1, \beta_2, \dots$ | **coefficients** — one per feature, learned from the data |
-# | $\beta_0$ | the intercept — the baseline when all features are zero |
+# | $\beta_1, \beta_2, \dots$ | the **coefficients**, one per feature, learned from the data |
+# | $\beta_0$ | the intercept, the baseline when all features are zero |
 # | $k$ | how many features |
 #
-# **In everyday terms:** each feature gets a weight. Multiply each measurement by its weight,
-# add them up, and you get a number on the log-odds scale. Convert back and you have a
-# probability.
+# In everyday terms, each feature gets a weight. Multiply each measurement by its weight, add
+# them up, and you get a number on the log-odds scale. Convert back and you have a probability.
 #
 # ---
 #
-# ### 🔑 How to read a coefficient — the part that matters most
+# ### How to read a coefficient
 #
-# In this analysis the outcome is coded so that **1 = AM-direction**. Therefore:
+# This matters more than anything else in this section. The outcome is coded so that
+# **1 = AM-direction**, which gives:
 #
 # | Coefficient | Means |
 # |---|---|
@@ -831,21 +821,21 @@
 # | **Negative** | higher values push toward **ESM-direction** |
 # | **Near zero** | this feature doesn't separate the two |
 #
-# **Size** matters too — but only because we **standardise** the features first (Part 2.7), so
-# they're on a common scale and their coefficients are directly comparable.
+# **Size** matters too, but only because we **standardise** the features first (Part 2.7), so
+# they are on a common scale and their coefficients can be compared directly.
 #
 # > ### ⚠️ The trap that nearly caught this analysis
 # >
 # > A coefficient's meaning depends on the **feature's sign convention**.
 # >
 # > `DDmut_score` is negative when destabilising. So a *negative coefficient* on it means
-# > *"more negative DDmut → more AM-direction"* — which is *"more destabilising → AM-direction"*.
+# > *"more negative DDmut → more AM-direction"*, which is *"more destabilising → AM-direction"*.
 # >
 # > We originally predicted a **positive** coefficient for this, having assumed the convention
-# > ran the other way. The biological prediction was right; the written-down sign was wrong.
-# > We only caught it by checking the tool's documentation.
+# > ran the other way. The biological prediction was right and the written-down sign was
+# > wrong. We only caught it by checking the tool's documentation.
 # >
-# > **Always verify the sign convention of a feature before interpreting its coefficient.**
+# > Always check the sign convention of a feature before interpreting its coefficient.
 
 # %%
 # Worked example: probability -> odds -> log-odds, and back again.
@@ -874,39 +864,38 @@ print("  The last column converts back, confirming nothing is lost.")
 #   AM-direction:    40 variants      <-- the minority
 # ```
 #
-# Roughly **2.3 to 1**.
+# That is roughly **2.3 to 1**.
 #
 # ### Why that is a problem
 #
-# A model is trained to get as many predictions right as possible. With this split, there is a
-# lazy strategy available: **always guess ESM-direction**. That scores 91/131 ≈ 69% correct,
+# A model is trained to get as many predictions right as possible. With this split there is a
+# lazy strategy available: **always guess ESM-direction**. That scores 91/131 ≈ 69% correct
 # without learning anything at all.
 #
-# **Analogy.** Train a model to spot a rare disease affecting 1 person in 1,000. "Nobody has
+# Imagine training a model to spot a rare disease that affects 1 person in 1,000. "Nobody has
 # it" is 99.9% accurate and completely useless.
 #
 # ### The fix: `class_weight="balanced"`
 #
-# We tell the model that **mistakes on the small group cost more**. Concretely, each
+# We tell the model that **mistakes on the small group cost more**. In practice each
 # AM-direction example is treated as worth about 2.3 ordinary examples.
 #
-# Now the lazy strategy stops paying: getting all the AM-direction cases wrong incurs a large
-# penalty. The model is forced to find features that genuinely separate the groups.
+# Now the lazy strategy stops paying, because getting all the AM-direction cases wrong carries
+# a large penalty. The model has to find features that really do separate the groups.
 #
-# **The trade-off:** it will predict AM-direction more readily, so it makes more false
-# positives on that class. For our purpose — understanding *which features separate the
-# groups* — that is the right trade.
+# There is a trade-off. The model will predict AM-direction more readily, so it makes more
+# false positives on that class. Our purpose is to understand *which features separate the
+# groups*, and for that the trade is worth it.
 
 # %% [markdown]
 # ## 2.7 Overfitting, standardisation, and regularisation
 #
 # ### Overfitting: memorising instead of learning
 #
-# **Analogy.** A student preparing for an exam can either learn the material, or memorise the
-# answers to last year's paper. Both score well on last year's paper. Only one survives a new
-# paper.
+# A student preparing for an exam can either learn the material or memorise the answers to last
+# year's paper. Both score well on last year's paper, and only one survives a new paper.
 #
-# A model with too much freedom does the second thing: it fits the noise in the specific data
+# A model with too much freedom does the second thing. It fits the noise in the specific data
 # it was shown, and fails on anything new.
 #
 # With only **40 examples in our smaller group**, this risk is serious.
@@ -915,20 +904,20 @@ print("  The last column converts back, confirming nothing is lost.")
 #
 # ### Standardisation: putting features on a common scale
 #
-# Our features have wildly different units. `DDmut_score` runs roughly −3.5 to +2.3. `HH:1.50` is
-# a count running 0 to 61. Raw coefficients would be incomparable.
+# Our features have very different units. `DDmut_score` runs roughly −3.5 to +2.3, while
+# `HH:1.50` is a count running 0 to 61. Raw coefficients could not be compared.
 #
 # **Standardising** converts each feature to "how many standard deviations from its average":
 #
 # $$z = \frac{x - \text{mean}}{\text{standard deviation}}$$
 #
-# After this, every feature has average 0 and spread 1, and coefficients can be compared
+# After this every feature has average 0 and spread 1, and coefficients can be compared
 # directly.
 #
-# > **Critical detail:** the standardisation must be computed **inside** each
-# > cross-validation fold, using only that fold's training data. Computing it once on
-# > everything leaks information about the test set into training. Our code enforces this by
-# > putting the scaler inside a scikit-learn `Pipeline`.
+# > The standardisation must be computed **inside** each cross-validation fold, using only
+# > that fold's training data. Computing it once on everything leaks information about the
+# > test set into training. Our code enforces this by putting the scaler inside a scikit-learn
+# > `Pipeline`.
 #
 # ---
 #
@@ -945,18 +934,18 @@ print("  The last column converts back, confirming nothing is lost.")
 # | $\sum_j \beta_j^2$ | add up all the squared coefficients |
 # | $C$ | how much freedom the model is allowed |
 #
-# **In everyday terms:** the model is told *"fit the data, but don't get carried away."* Large
-# coefficients must earn their size.
+# In everyday terms, the model is told to fit the data without getting carried away. Large
+# coefficients have to earn their size.
 #
-# **How `C` behaves — note it is inverted:**
+# `C` works backwards from what you might expect:
 #
 # | `C` | Penalty | Effect |
 # |---|---|---|
 # | **Small** (0.01) | **Strong** | coefficients shrunk hard, model kept simple |
 # | **Large** (10) | **Weak** | model nearly free to do as it likes |
 #
-# We don't guess `C` — we let cross-validation choose it (Part 2.10). Our data consistently
-# picks **small** values — on the whole cohort, the smallest on offer — meaning it wants heavy
+# We don't guess `C`. Cross-validation chooses it (Part 2.10). Our data consistently picks
+# **small** values, and on the whole cohort it picks the smallest on offer, so it wants heavy
 # shrinkage. That is what you'd expect with only 40 minority examples.
 
 # %% [markdown]
@@ -964,13 +953,12 @@ print("  The last column converts back, confirming nothing is lost.")
 #
 # ### The rule
 #
-# A widely-used guideline says you need about **10 examples of your rarer outcome for every
-# feature** you put in the model. It's called **events per variable (EPV)**, and comes from
+# A widely used guideline says you need about **10 examples of your rarer outcome for every
+# feature** you put in the model. It is called **events per variable (EPV)**, and it comes from
 # simulation work by Peduzzi and colleagues in 1996.
 #
-# **Analogy.** Fitting a line through 2 points is pointless — it always fits perfectly and
-# tells you nothing. Fitting it through 100 points is informative. More parameters demand more
-# data.
+# Fitting a line through 2 points is pointless, because it always fits perfectly and tells you
+# nothing. Fitting it through 100 points is informative. More parameters need more data.
 #
 # ### Our arithmetic
 #
@@ -979,16 +967,16 @@ print("  The last column converts back, confirming nothing is lost.")
 #   40 / 10  =  4  ->  about 4 features
 # ```
 #
-# But there's a complication that tightens it further.
+# There is a complication that tightens it further.
 #
 # ### Why the real number is smaller than 40
 #
-# Several of our features — conservation, burial, disorder — are properties of a **position**,
-# not of a specific substitution. Every variant at position 1961 has the **same** ConSurf
-# score, the same burial, the same disorder value.
+# Several of our features (conservation, burial, disorder) are properties of a **position**
+# rather than of a specific substitution. Every variant at position 1961 has the **same**
+# ConSurf score, the same burial and the same disorder value.
 #
 # So if three different variants at position 1961 are all in our dataset, they are not three
-# independent observations. They're closer to one observation counted three times.
+# independent observations. They are closer to one observation counted three times.
 #
 # The 40 AM-direction variants sit at only **28 distinct positions**.
 #
@@ -996,62 +984,63 @@ print("  The last column converts back, confirming nothing is lost.")
 #   28 / 10  =  2.8  ->  about 3 features
 # ```
 #
-# **We still use five — fewer examples per feature than the rule asks for, and on purpose.**
+# **We still use five**, which is fewer examples per feature than the rule asks for, and we do
+# it on purpose.
 #
 # The five were fixed when the dataset held 52 such positions, and the rule then allowed five.
 # On 2026-09-24 the supervisor redefined the dataset: variants of uncertain significance (VUS)
 # were removed everywhere, and the Cornelis et al. classifications were brought in. The count fell
 # to 28. Obeying the rule would now mean cutting to three features, and the priority order fixed
-# in advance would then drop burial (`HH:1.50`) — one of the two features that had shown an
-# effect. Dropping a feature *because of what it showed* is exactly the kind of after-the-fact
-# choice this analysis exists to avoid (Part 2.12).
+# in advance would then drop burial (`HH:1.50`), one of the two features that had shown an
+# effect. Dropping a feature *because of what it showed* is the kind of after-the-fact choice
+# this analysis is designed to avoid (Part 2.12).
 #
-# So we kept five, at about **5.6 examples per feature**, and treat that honestly:
+# So we kept five, at about **5.6 examples per feature**, and handled it openly:
 #
-# - it is stated as a limitation, not hidden;
-# - the rule of ten was worked out for models *without* a penalty, and L2 regularisation (Part
-#   2.7) exists precisely to cope with fewer examples per feature;
-# - two extra checks, written down before any model saw the new data, test whether the results
-#   are small-sample artefacts without dropping anything: a **stronger penalty** (only small
-#   values of `C` allowed) and a **different fitting method** (Firth's correction, which is
-#   designed for small samples). Part 6 reports what they found.
+# - It is stated as a limitation.
+# - The rule of ten was worked out for models *without* a penalty, and L2 regularisation (Part
+#   2.7) exists to cope with fewer examples per feature.
+# - Two extra checks, written down before any model saw the new data, test whether the results
+#   are small-sample artefacts without dropping anything. One uses a **stronger penalty** (only
+#   small values of `C` allowed) and the other a **different fitting method** (Firth's
+#   correction, which is designed for small samples). Part 6 reports what they found.
 #
-# The thing we claim is the **sign** of each coefficient, and overfitting makes signs unstable,
-# so the resampling in Part 2.11 and those two checks are what stand behind every claim.
+# What we claim is the **sign** of each coefficient, and overfitting makes signs unstable. The
+# resampling in Part 2.11 and those two checks are what stand behind every claim.
 #
 # ### The cost of being strict
 #
-# We had eight candidate mechanisms and room for five. **Three had to be dropped** — including
-# one that was part of our stated hypothesis.
+# We had eight candidate mechanisms and room for five, so **three had to be dropped**. One of
+# them was part of our stated hypothesis.
 #
-# Rather than quietly rearranging our priorities to keep it, we dropped it as the pre-declared
-# ordering required, and report that finding in an explicitly exploratory 8-feature model.
-# Part 2.12 explains why that discipline matters.
+# We could have quietly rearranged our priorities to keep it. We dropped it as the order
+# declared in advance required, and report that finding in a separate 8-feature model that is
+# labelled exploratory. Part 2.12 explains why that discipline matters.
 
 # %% [markdown]
 # ## 2.9 Multicollinearity and VIF
 #
 # ### The problem
 #
-# **Analogy.** You want to know whether temperature affects ice-cream sales, so you record the
-# temperature with two thermometers — one in Celsius, one in Fahrenheit — and put both in your
-# model.
+# Say you want to know whether temperature affects ice-cream sales, so you record the
+# temperature with two thermometers, one in Celsius and one in Fahrenheit, and put both in
+# your model.
 #
-# The model now cannot decide which one deserves the credit. It might assign +50 to one and
-# −49 to the other, and the sum still fits. The coefficients become **unstable and
-# uninterpretable**, even though predictions look fine.
+# The model now cannot decide which one deserves the credit. It might give +50 to one and −49
+# to the other, and the sum still fits. The coefficients become **unstable and impossible to
+# interpret**, even though the predictions look fine.
 #
 # This is **multicollinearity**: features carrying the same information.
 #
 # ### Our data has it badly
 #
 # We started with **131 candidate features**. Among them were **494 pairs correlated above
-# 0.95**, and 48 pairs at 0.999 or higher — literally the same information twice.
+# 0.95**, and 48 pairs at 0.999 or higher, which is the same information twice.
 #
 # ### VIF: measuring it
 #
-# The **Variance Inflation Factor** asks, for each feature: *how well can the other features
-# predict this one?*
+# The **Variance Inflation Factor** asks, for each feature, how well the other features can
+# predict it.
 #
 # $$\text{VIF}_j = \frac{1}{1 - R^2_j}$$
 #
@@ -1059,46 +1048,47 @@ print("  The last column converts back, confirming nothing is lost.")
 #
 # | $R^2$ | VIF | Interpretation |
 # |---|---|---|
-# | 0 | 1 | independent — ideal |
+# | 0 | 1 | independent, the ideal |
 # | 0.5 | 2 | mild overlap |
-# | 0.8 | **5** | substantial — **our cutoff** |
+# | 0.8 | **5** | substantial, and **our cutoff** |
 # | 0.9 | 10 | the more common textbook cutoff |
 # | 1.0 | ∞ | perfectly redundant |
 #
 # We use **5**, which is stricter than the usual 10. VIF cutoffs are conventions without deep
 # theoretical justification (O'Brien 2007), so we fixed ours in advance and then checked how
 # much it mattered. Six of the eight chosen features are unaffected if the cutoff is loosened to
-# 10 or dropped altogether; tightening it to 2.5 changes three, one of them by removing the
-# stability feature `DDmut_score` entirely. So the choice matters, which is exactly why it had
-# to be fixed before any model was fitted.
+# 10 or dropped altogether. Tightening it to 2.5 changes three, and one of those changes removes
+# the stability feature `DDmut_score` entirely. So the choice matters, which is why it had to be
+# fixed before any model was fitted.
 #
-# > ### ⚠️ Worth noticing — a bug this caught
+# > ### ⚠️ A bug this caught
 # >
 # > Our first VIF implementation used a fast shortcut based on inverting the correlation
 # > matrix. It returned values like **−1.6 × 10¹⁵**.
 # >
-# > VIF cannot be negative — it's at minimum 1. The nonsense was a symptom: three features were
-# > **exactly** linearly related (`Envision_deltaWeight` = `AA2_weight` − `AA1_weight`), which
-# > makes the matrix impossible to invert, and the shortcut returned garbage instead of failing.
+# > VIF cannot be negative, since its minimum is 1, so the nonsense was a symptom. Three
+# > features were **exactly** linearly related (`Envision_deltaWeight` = `AA2_weight` −
+# > `AA1_weight`), which makes the matrix impossible to invert, and the shortcut returned
+# > garbage instead of failing.
 # >
-# > Two lessons. **First**, checking pairs of features isn't enough — a three-way relationship
-# > can hide when no single pair looks suspicious. **Second**, when a number is impossible,
-# > investigate rather than round it off. We switched to the slower definition, which correctly
-# > returns infinity and eliminates the offender.
+# > There are two lessons here. Checking pairs of features isn't enough, because a three-way
+# > relationship can hide when no single pair looks suspicious. And when a number is
+# > impossible, investigate it rather than round it off. We switched to the slower definition,
+# > which correctly returns infinity and removes the offender.
 
 # %% [markdown]
-# ## 2.10 Cross-validation — and the trap specific to this data
+# ## 2.10 Cross-validation, and the trap specific to this data
 #
 # ### The basic idea
 #
 # How do you know your model works on data it hasn't seen? You hide some.
 #
-# **k-fold cross-validation:**
+# **k-fold cross-validation** works like this:
 #
-# 1. Split the data into `k` equal parts (we use 5)
-# 2. Train on 4 parts, test on the 5th
-# 3. Repeat so every part is the test set exactly once
-# 4. Average the five scores
+# 1. Split the data into `k` equal parts (we use 5).
+# 2. Train on 4 parts and test on the 5th.
+# 3. Repeat so every part is the test set exactly once.
+# 4. Average the five scores.
 #
 # ```
 #   Round 1:  [TEST ][train][train][train][train]
@@ -1108,28 +1098,28 @@ print("  The last column converts back, confirming nothing is lost.")
 #   Round 5:  [train][train][train][train][TEST ]
 # ```
 #
-# ### 🔑 The trap: grouping by residue position
+# ### The trap: grouping by residue position
 #
-# Recall from 2.8 that several features are properties of a **position**. Now suppose
-# variants `G1961E` and `G1961A` — same position, different substitutions — end up in
+# Recall from 2.8 that several features are properties of a **position**. Now suppose variants
+# `G1961E` and `G1961A`, at the same position with different substitutions, end up in
 # different folds.
 #
-# The model trains on one and is tested on the other. But they share nearly all their feature
-# values. **That is not a fair test.** It is close to testing on the training data, and it
+# The model trains on one and is tested on the other, but they share nearly all their feature
+# values. That is close to testing on the training data, so it isn't a fair test, and it
 # inflates the score.
 #
-# **The fix:** split by **position**, not by variant. All variants at position 1961 go into
-# the same fold together. In scikit-learn this is `StratifiedGroupKFold` with position as the
-# group.
+# The fix is to split by **position** instead of by variant. All variants at position 1961 go
+# into the same fold together. In scikit-learn this is `StratifiedGroupKFold` with position as
+# the group.
 #
 # In our data no position holds both directions (0 of 110), so the grouping is clean.
 #
 # ### Nested cross-validation: two loops
 #
-# We also need to choose `C` (Part 2.7). Choosing it using all the data would leak — the
+# We also need to choose `C` (Part 2.7). Choosing it using all the data would leak, and the
 # reported score would be optimistic.
 #
-# So we nest:
+# So we nest one loop inside another:
 #
 # ```
 #   OUTER loop (5 folds) - measures performance
@@ -1143,19 +1133,19 @@ print("  The last column converts back, confirming nothing is lost.")
 #           +-- refit with that C, then score on fold i
 # ```
 #
-# **The inner loop never sees the outer test fold.** That is what makes the reported number
-# honest.
+# The inner loop **never sees the outer test fold**, which is why the reported number can be
+# trusted.
 #
 # ### Reading a ROC-AUC
 #
-# Performance is reported as **ROC-AUC**. Its interpretation is pleasingly concrete:
+# Performance is reported as **ROC-AUC**, which has a pleasingly concrete meaning:
 #
 # > Pick one AM-direction variant and one ESM-direction variant at random. **ROC-AUC is the
 # > probability the model gives the AM-direction one a higher score.**
 #
 # | AUC | Meaning |
 # |---|---|
-# | 0.5 | coin flip — useless |
+# | 0.5 | coin flip, useless |
 # | 0.7 | modest |
 # | **0.8–0.9** | **strong** |
 # | 1.0 | perfect (suspect a bug) |
@@ -1172,49 +1162,49 @@ print("  The last column converts back, confirming nothing is lost.")
 #
 # ### The trick
 #
-# We can't collect more data. So we **simulate** collecting it, by resampling what we have.
+# We can't collect more data, so we **simulate** collecting it by resampling what we have.
 #
-# **The procedure, 1,000 times:**
+# We repeat this 1,000 times:
 #
-# 1. Draw a new dataset the same size, sampling **with replacement** — some variants appear
-#    twice or more, some not at all
-# 2. Refit the whole model on it
-# 3. Record the coefficients
+# 1. Draw a new dataset the same size, sampling **with replacement**, so some variants appear
+#    twice or more and some not at all.
+# 2. Refit the whole model on it.
+# 3. Record the coefficients.
 #
-# Then look at the spread of the 1,000 answers.
+# Then we look at the spread of the 1,000 answers.
 #
-# **Why "with replacement" isn't cheating:** each resample is a slightly different plausible
+# Sampling "with replacement" isn't cheating. Each resample is a slightly different plausible
 # dataset drawn from the same underlying population. The variation between them estimates how
 # much your answer depends on the luck of which variants you happened to collect.
 #
 # ### Reading the output
 #
-# **95% confidence interval** — the middle 95% of the 1,000 answers.
+# The **95% confidence interval** is the middle 95% of the 1,000 answers.
 #
 # > If the interval **excludes zero**, the effect's direction is reliable.
 # > If it **includes zero**, we cannot rule out no effect at all.
 #
-# **Sign stability** — what fraction of the 1,000 fits gave the same sign. 1.000 means all
+# **Sign stability** is the fraction of the 1,000 fits that gave the same sign. 1.000 means all
 # 1,000 agreed.
 #
 # ### One more grouping detail
 #
-# For the same reason as cross-validation, we resample **positions**, not variants. Resampling
-# variants would treat several rows at one position as independent observations and produce
-# intervals that are too narrow — overconfident.
+# For the same reason as in cross-validation, we resample **positions** rather than variants.
+# Resampling variants would treat several rows at one position as independent observations and
+# produce intervals that are too narrow, which means overconfident.
 
 # %% [markdown]
 # ## 2.12 Confirmatory versus exploratory: why writing things down first matters
 #
-# This is a scientific-method point rather than a technical one, and it may be the most
+# This is a point about scientific method rather than a technical one, and it may be the most
 # important section in Part 2.
 #
 # ### The problem it solves
 #
-# Give a flexible analyst a dataset and enough choices — which variants to include, which
-# features, which cutoffs — and they can usually produce an interesting-looking result. Not by
-# dishonesty, but because each small decision gets made in the direction that "looks better",
-# and there are dozens of them.
+# Give a flexible analyst a dataset and enough choices (which variants to include, which
+# features, which cutoffs) and they can usually produce an interesting-looking result. They
+# don't need to be dishonest. Each small decision gets made in the direction that "looks
+# better", and there are dozens of them.
 #
 # ### The fix: decide in advance, in writing
 #
@@ -1226,7 +1216,7 @@ print("  The last column converts back, confirming nothing is lost.")
 # - **what we predicted each coefficient's sign would be**
 # - which analyses are primary, and which are secondary
 #
-# With that fixed, a result either matches the prediction or it doesn't — and we cannot quietly
+# With that fixed, a result either matches the prediction or it doesn't, and we cannot quietly
 # change the prediction afterwards.
 #
 # ### Two grades of result, used throughout Part 5
@@ -1236,70 +1226,72 @@ print("  The last column converts back, confirming nothing is lost.")
 # | **Confirmatory** | Predicted in advance, then tested | Strong |
 # | **Exploratory** | Noticed afterwards | Suggestive; needs independent testing |
 #
-# Exploratory findings are not worthless — many discoveries start there. But they are
-# **hypotheses**, not conclusions.
+# Exploratory findings still have value, and many discoveries start there. They are
+# **hypotheses**, though, and should not be read as conclusions.
 #
 # ### Two places this discipline cost us something
 #
-# **1. We lost a feature we wanted.** Our priority ordering, fixed in advance, meant that with
-# only five slots one of our own hypothesis's features got dropped. Re-ordering to keep it
-# would have been choosing the rule to suit the result.
+# 1. We lost a feature we wanted. Our priority order, fixed in advance, meant that with only
+#    five slots one of our own hypothesis's features got dropped. Re-ordering to keep it would
+#    have been choosing the rule to suit the result.
 #
-# **2. We had to report a mis-labelled feature rather than fix it.** `Envision_deltaPI` turned
-# out to measure direction of charge change, not severity (Part 2.4). We noticed *after* seeing
-# its coefficient. Swapping in the absolute value would have been a change triggered by having
-# seen the answer — so we corrected the *claim* instead of the *measurement*.
+# 2. We had to report a mislabelled feature instead of fixing it. `Envision_deltaPI` turned
+#    out to measure the direction of charge change rather than its severity (Part 2.4). We
+#    noticed *after* seeing its coefficient. Swapping in the absolute value would have been a
+#    change triggered by having seen the answer, so we corrected the *claim* and left the
+#    *measurement* alone.
 #
 # > ### The test to apply
 # >
-# > Ask: **"Would I have made this change if the result had come out differently?"**
+# > Ask yourself: **"Would I have made this change if the result had come out differently?"**
 # >
-# > If no, the change is being driven by the result, and it belongs in a clearly-labelled
-# > exploratory analysis rather than the main one.
+# > If not, the change is being driven by the result, and it belongs in a clearly labelled
+# > exploratory analysis instead of the main one.
 
 # %% [markdown]
-# ### 📝 Learning checkpoints — Part 2
+# ### Learning checkpoints for Part 2
 #
-# 1. **A coefficient for `Consurf_score` comes out negative. ConSurf is negative when a
-#    position is *more* conserved. Does this mean conserved positions go AM-direction or
-#    ESM-direction?** *(Work through it slowly — this is the trap from 2.5.)*
+# 1. A coefficient for `Consurf_score` comes out negative. ConSurf is negative when a position
+#    is *more* conserved. Does this mean conserved positions go AM-direction or ESM-direction?
+#    *(Work through it slowly. This is the trap from 2.5.)*
 #
-# 2. **Why do we split cross-validation folds by residue position rather than by variant?
-#    What specifically would go wrong otherwise?**
+# 2. Why do we split cross-validation folds by residue position rather than by variant? What
+#    specifically would go wrong otherwise?
 #
-# 3. **A bootstrap gives a coefficient of +0.4 with a 95% interval of [−0.1, 0.9]. Can we
-#    claim the effect is positive? Why not?**
+# 3. A bootstrap gives a coefficient of +0.4 with a 95% interval of [−0.1, 0.9]. Can we claim
+#    the effect is positive? Why not?
 #
-# 4. **We have 28 independent minority-class observations. At ten per feature that allows about
+# 4. We have 28 independent minority-class observations. At ten per feature that allows about
 #    three features, yet we use five. Explain the rule, what could go wrong with fifteen, and why
-#    we still chose five.**
+#    we still chose five.
 #
-# 5. **A colleague finds a surprising result, then changes one of their inclusion criteria and
-#    the result gets stronger. What should they do, and why?**
+# 5. A colleague finds a surprising result, then changes one of their inclusion criteria and
+#    the result gets stronger. What should they do, and why?
 #
 # ---
 #
-# **Answers to check yourself against:**
+# #### Answers to check yourself against
 #
-# 1. Negative coefficient = higher ConSurf pushes toward ESM-direction. Higher ConSurf =
-#    *more variable*. So variable → ESM-direction, therefore **conserved → AM-direction**.
+# 1. A negative coefficient means higher ConSurf pushes toward ESM-direction. Higher ConSurf
+#    means *more variable*. So variable → ESM-direction, and therefore **conserved →
+#    AM-direction**.
 # 2. Position-level features are identical across substitutions at one position, so splitting
-#    by variant puts near-identical rows in both train and test, inflating the score.
-# 3. No. The interval includes zero, so a true effect of zero — or a negative one — is
-#    compatible with the data.
-# 4. At ~10 events per feature, 28 supports ~3. With fifteen the model would fit noise, and
-#    coefficient signs would flip between resamples. We kept five because cutting to three would
-#    have dropped a feature because of what it had shown (Part 2.8); the price is wider
-#    intervals, checked by two extra analyses planned in advance.
+#    by variant puts near-identical rows in both train and test, which inflates the score.
+# 3. No. The interval includes zero, so a true effect of zero, or even a negative one, fits the
+#    data.
+# 4. At about 10 events per feature, 28 supports about 3. With fifteen the model would fit
+#    noise, and coefficient signs would flip between resamples. We kept five because cutting to
+#    three would have dropped a feature because of what it had shown (Part 2.8). The price is
+#    wider intervals, checked by two extra analyses planned in advance.
 # 5. Report both, label the changed version exploratory, and state that the change came after
 #    seeing the result.
 
 # %% [markdown]
 # ---
-# # Part 3 — Data and Preprocessing
+# # Part 3: Data and Preprocessing
 #
-# From here on, every section runs real code. Each code cell is preceded by an explanation of
-# what it is about to do, and followed by an explanation of how it did it.
+# From here on, every section runs real code. Each code cell comes with an explanation before
+# it of what it is about to do, and one after it of how it did it.
 #
 # ## 3.1 Setup, and what makes an analysis reproducible
 
@@ -1362,41 +1354,42 @@ for f in (ESM_FILE, AM_FILE, FEATURE_FILE):
 # %% [markdown]
 # ### What that cell did
 #
-# **`import` statements** bring in pre-written code libraries so we don't rebuild everything:
+# The **`import` statements** bring in pre-written code libraries so we don't rebuild
+# everything:
 #
 # | Library | What it gives us |
 # |---|---|
-# | `pandas` | tables of data — think a spreadsheet you can command in code |
+# | `pandas` | tables of data, like a spreadsheet you can command in code |
 # | `numpy` | fast maths on lists of numbers |
 # | `scikit-learn` | the machine-learning tools (models, cross-validation) |
 # | `hashlib` | checksums, for the reproducibility record below |
-# | `pathlib` | file locations, written portably |
+# | `pathlib` | file locations, written so they work on any computer |
 #
-# **`RANDOM_STATE = 42`** fixes the *random seed*. Several steps here involve randomness —
-# shuffling data into folds, drawing bootstrap resamples. Computers generate random numbers
-# from a starting value; fix that value and you get the same "random" sequence every time.
-# **Without this, re-running the notebook would give slightly different numbers each time.**
-# The choice of 42 is arbitrary and conventional; any fixed number works.
+# `RANDOM_STATE = 42` fixes the *random seed*. Several steps here involve randomness, such as
+# shuffling data into folds and drawing bootstrap resamples. Computers generate random numbers
+# from a starting value, and if you fix that value you get the same "random" sequence every
+# time. **Without this, re-running the notebook would give slightly different numbers each
+# time.** The choice of 42 is arbitrary and conventional, and any fixed number works.
 #
-# **The three threshold constants** are written once, at the top, with their sources in
-# comments. Burying `0.564` somewhere in the middle of the code would make it easy to change
-# accidentally and hard to audit.
+# The three threshold constants are written once, at the top, with their sources in comments.
+# Burying `0.564` somewhere in the middle of the code would make it easy to change by accident
+# and hard to audit.
 #
-# **`METADATA_COLUMNS`** is the leakage guard from Part 2.4 — the list of columns that
-# describe a variant rather than measure it, which must never become model features. It
-# includes `esm1b` and `am`, the two predictor scores that define our outcome.
+# `METADATA_COLUMNS` is the leakage guard from Part 2.4. It lists the columns that describe a
+# variant rather than measure it, and these must never become model features. It includes
+# `esm1b` and `am`, the two predictor scores that define our outcome.
 
 # %% [markdown]
 # ## 3.2 The three data files
 #
-# Everything comes from three files. Understanding what each one is makes the merge in 3.4
-# much clearer.
+# Everything comes from three files. Knowing what each one is makes the merge in 3.4 much
+# clearer.
 #
 # ### `ESM1b-P78363.csv`
 #
-# ESM1b's score for **every possible** missense variant in ABCA4. Not just observed ones —
-# all of them. Each of the 2,273 positions can be changed to any of the other 19 amino acids,
-# giving roughly 43,000 possibilities, plus some extras.
+# This holds ESM1b's score for **every possible** missense variant in ABCA4, including ones
+# nobody has observed. Each of the 2,273 positions can be changed to any of the other 19 amino
+# acids, giving roughly 43,000 possibilities, plus some extras.
 #
 # ```
 #   variant   score    pos
@@ -1407,26 +1400,26 @@ for f in (ESM_FILE, AM_FILE, FEATURE_FILE):
 #
 # ### `AlphaMissense-Search-P78363.tsv`
 #
-# The same idea for AlphaMissense. `.tsv` means tab-separated rather than comma-separated —
-# same concept, different delimiter.
+# This is the same idea for AlphaMissense. `.tsv` means tab-separated rather than
+# comma-separated, which is the same concept with a different delimiter.
 #
 # It stores the variant across three columns (`a.a.1`, `position`, `a.a.2`) rather than as one
 # string, so we rebuild the key ourselves later.
 #
 # ### `ABCA4_mutations_annotated_with_features.csv`
 #
-# The important one, and much smaller: **3,915 variants** that someone has actually observed
-# and catalogued, each with **137 columns** of biophysical measurements — the features from
-# Part 2.4.
+# This is the important one, and it is much smaller: **3,915 variants** that someone has
+# actually observed and catalogued, each with **137 columns** of biophysical measurements.
+# These are the features from Part 2.4.
 #
-# It also carries, for each variant:
+# It also carries two columns for each variant:
 #
-# - **`Significance`** — Benign, Pathogenic, or VUS
-# - **`Source`** — which database it came from (ClinVar, gnomAD, COSMIC, LOVD, …)
+# - **`Significance`**: Benign, Pathogenic, or VUS
+# - **`Source`**: which database it came from (ClinVar, gnomAD, COSMIC, LOVD, …)
 #
-# > **Where the data came from.** This file was assembled by the project supervisor. We treat
-# > it as given and describe its properties rather than altering it — which matters, because
-# > Part 3.4 uncovers a structural quirk in how its labels are distributed.
+# > The project supervisor assembled this file. We treat it as given and describe its
+# > properties without altering it. That matters, because Part 3.4 uncovers a structural quirk
+# > in how its labels are distributed.
 #
 # ### The shape of what follows
 #
@@ -1438,14 +1431,14 @@ for f in (ESM_FILE, AM_FILE, FEATURE_FILE):
 #     3,915 annotated     ─┘
 # ```
 #
-# The two big files are filtered down by the small one: we can only analyse variants that have
+# The two big files are filtered down by the small one. We can only analyse variants that have
 # biophysical features, and only 3,915 do.
 #
 # ### The next cell
 #
-# Reads all three into memory as pandas tables, exactly as they are on disk — no renaming, no
-# filtering, no type changes. Those come later, deliberately separated so that each step is
-# visible.
+# The next cell reads all three into memory as pandas tables, exactly as they are on disk, with
+# no renaming, filtering or type changes. Those come later, kept separate so that each step can
+# be seen.
 
 # %%
 esm_raw = pd.read_csv(ESM_FILE)
@@ -1468,7 +1461,7 @@ print(f"  last 12  : {list(feat_raw.columns[-12:])}")
 print(f"  ({feat_raw.shape[1]} columns total — full list withheld for readability)")
 
 # %% [markdown]
-# ### Recap — what we have so far
+# ### Recap: what we have so far
 
 # %%
 print(f"""
@@ -1512,19 +1505,20 @@ for f in (ESM_FILE, AM_FILE, FEATURE_FILE):
     print(f"  {f.name:<45} {digest[:16]}…  {f.stat().st_size / 1e6:6.2f} MB")
 
 # %% [markdown]
-# **Provenance still to be recorded** (not derivable from the files themselves — ask the
-# supervisor / pipeline author): ClinVar release date, gnomAD version, AlphaMissense export
-# date, and the tool versions used to generate the biophysical feature columns.
+# Some provenance is still to be recorded, because it can't be read from the files themselves
+# and has to come from the supervisor or whoever ran the pipeline: the ClinVar release date,
+# the gnomAD version, the AlphaMissense export date, and the tool versions used to generate the
+# biophysical feature columns.
 
 # %% [markdown]
 # ## 3.3 Looking before leaping: inspecting the data
 #
 # ### Why this step exists at all
 #
-# It is tempting to load data and start modelling. Resist it. Almost every serious analysis
-# error traces back to an assumption about the data that nobody checked.
+# It is tempting to load data and start modelling straight away. Almost every serious analysis
+# error traces back to an assumption about the data that nobody checked, so we look first.
 #
-# Three things we check, and what each would catch:
+# We check three things, each of which catches a different problem:
 #
 # | Check | Catches |
 # |---|---|
@@ -1534,23 +1528,23 @@ for f in (ESM_FILE, AM_FILE, FEATURE_FILE):
 #
 # ### What to watch for in the output below
 #
-# **A column that is almost entirely empty.** `REVEL` is a third prediction tool whose scores
-# appear in the AlphaMissense file. It turns out to be populated for only **3.7%** of rows.
-# That is far too sparse to use — and had we not looked, we might have tried.
+# Look for **a column that is almost entirely empty**. `REVEL` is a third prediction tool whose
+# scores appear in the AlphaMissense file. It turns out to be filled in for only **3.7%** of
+# rows. That is far too sparse to use, and if we hadn't looked we might have tried.
 #
-# **A column where "missing" is ambiguous.** `is_snv` is absent for 69% of rows. If you ever
-# filtered on it, you would silently discard most of your data, because missing values are
-# excluded by most filters. Missing here means *unknown*, not *no*.
+# Look for **a column where "missing" is ambiguous**. `is_snv` is absent for 69% of rows. If
+# you ever filtered on it, you would silently throw away most of your data, because most
+# filters exclude missing values. Missing here means *unknown*. It does not mean *no*.
 #
-# **The sign-convention evidence.** The final table reports what proportion of each key
-# feature is negative. `DDmut_score` being ~68% negative is *consistent* with "negative means
-# destabilising" — most random amino acid swaps destabilise a protein. But consistency is not
-# proof, which is why we later went to the source documentation (Part 2.4).
+# Look at **the sign-convention evidence**. The final table reports what proportion of each key
+# feature is negative. `DDmut_score` is about 68% negative, which *fits* "negative means
+# destabilising", since most random amino acid swaps destabilise a protein. Fitting isn't
+# proof, though, which is why we later went to the source documentation (Part 2.4).
 #
 # ### The next three cells
 #
-# One per file: types, missingness, ranges, and counts of the categorical columns. No
-# filtering, no modelling — purely looking.
+# There is one cell per file, each showing types, missingness, ranges and counts of the
+# categorical columns. Nothing is filtered or modelled here. We are only looking.
 
 # %%
 print("ESM1b — dtypes and ranges")
@@ -1624,7 +1618,7 @@ summary["pct_negative"] = (feat_raw[KEY_FEATURES] < 0).mean() * 100
 print(summary.round(3).to_string())
 
 # %% [markdown]
-# ### Recap — what inspection told us
+# ### Recap: what inspection told us
 
 # %%
 print(f"""
@@ -1656,45 +1650,46 @@ Carry into section 3:
 #   N1868I | ...          N1868I |  -9.32      N1868I | ... |  -9.32
 # ```
 #
-# Four of the 3,915 variants don't match. All four are at **position 1** — the very first
-# amino acid, the "start" signal for building the protein. AlphaMissense's file begins at
-# position 2 and never scores position 1. A small thing, but worth knowing rather than
-# shrugging at: unexplained missing rows are how errors hide.
+# Four of the 3,915 variants don't match. All four are at **position 1**, the very first amino
+# acid, which is the "start" signal for building the protein. AlphaMissense's file begins at
+# position 2 and never scores position 1. It is a small thing, but we'd rather know why rows go
+# missing than shrug at it, because unexplained missing rows are how errors hide.
 #
 # ---
 #
-# ### Two exclusions, and why they are principled rather than convenient
+# ### Two exclusions, and the reasons for them
 #
-# **COSMIC — excluded.**
+# #### COSMIC is excluded
 #
-# COSMIC catalogues **somatic** mutations: changes that arise in cells during a person's
-# lifetime, typically in tumours. They are not inherited.
+# COSMIC catalogues **somatic** mutations. These are changes that arise in cells during a
+# person's lifetime, typically in tumours, and they are not inherited.
 #
-# Stargardt disease is **germline** and recessive — you inherit it. A COSMIC "pathogenic"
-# label means *this mutation helps a cancer grow*, which is a completely different question
-# from *this mutation breaks a retinal transport pump*. Same gene, different biology.
+# Stargardt disease is **germline** and recessive, meaning you inherit it. A COSMIC
+# "pathogenic" label means *this mutation helps a cancer grow*, which is a completely different
+# question from *this mutation breaks a retinal transport pump*. It is the same gene with
+# different biology.
 #
 # Including them would mix two unrelated definitions of "pathogenic" in one label column.
-# **455 variants removed.**
+# This removes **455 variants**.
 #
-# **Cornelis et al. 2023 — included.**
+# #### Cornelis et al. 2023 is included
 #
 # Cornelis and colleagues took ABCA4 variants already in the LOVD database and classified each
 # one carefully by hand, using an adapted version of the standard clinical rulebook. An earlier
-# version of this analysis left them out, reasoning that they re-interpret existing data under a
-# different rulebook. On 2026-09-24 the supervisor reversed that: these are expert-curated
-# classifications, and the ones the project trusts most. **All 51 are kept.**
+# version of this analysis left them out, on the grounds that they re-interpret existing data
+# under a different rulebook. On 2026-09-24 the supervisor reversed that, because these are
+# expert-curated classifications and the ones the project trusts most. **All 51 are kept.**
 #
-# **VUS — removed from the whole analysis.**
+# #### VUS are removed from the whole analysis
 #
 # A VUS (Part 1.3) has no reliable label. Asking which tool called a variant pathogenic and
 # which called it benign only means something when there is a frame of reference for what the
-# variant actually is — and for a VUS there is none. So since 2026-09-24 VUS are removed here,
-# before anything else is computed, rather than only being left out of the accuracy comparison.
-# **812 variants removed.**
+# variant actually is, and for a VUS there is none. So since 2026-09-24 VUS are removed here,
+# before anything else is computed, instead of only being left out of the accuracy comparison.
+# This removes **812 variants**.
 #
-# > **The principle:** every variant that reaches the analysis should carry a label that means
-# > something. That is the job of this step.
+# > The principle is that every variant reaching the analysis should carry a label that means
+# > something, and this step makes sure of it.
 #
 # ---
 #
@@ -1706,8 +1701,8 @@ Carry into section 3:
 # 4. Removes COSMIC rows, then VUS
 # 5. Prints the count at each stage
 #
-# Printing counts at every filtering step is a habit worth forming — it makes a mistake
-# visible as a number that doesn't match expectations.
+# Printing counts at every filtering step is a good habit, because a mistake then shows up as a
+# number that doesn't match what you expected.
 
 # %%
 
@@ -1749,16 +1744,16 @@ print(benign_src.to_string())
 print(f"\n  gnomAD share of the benign class  : {benign_src.get('gnomAD', 0) / benign_src.sum():.1%}")
 
 # %% [markdown]
-# ## 3.5 How each predictor performs alone — with a large caveat first
+# ## 3.5 How each predictor performs alone, with a large caveat first
 #
 # Before modelling disagreement, it is natural to ask how each tool does on its own. We can
 # compare each tool's call against the dataset's clinical labels.
 #
-# **But the caveat has to come first, because it changes how you read every number below.**
+# The caveat has to come first, because it changes how you read every number below.
 #
 # ---
 #
-# ### ⚠️ Where the "Benign" labels actually come from
+# ### Where the "Benign" labels actually come from
 #
 # The cell above printed the benign labels broken down by source. The pattern is stark:
 #
@@ -1773,38 +1768,39 @@ print(f"\n  gnomAD share of the benign class  : {benign_src.get('gnomAD', 0) / b
 # benign class.
 #
 # gnomAD is not a disease database. It is a catalogue of **genetic variation observed in
-# large populations of people**. So in this dataset, "Benign" effectively means
-# **"has been seen in people"** — a frequency-derived label, not a clinical judgement made by
-# examining patients.
+# large populations of people**. So in this dataset, "Benign" effectively means **"has been
+# seen in people"**. It is a label derived from frequency, and nobody made a clinical judgement
+# by examining patients.
 #
-# ### Why that specifically distorts this comparison
+# ### Why that distorts this comparison in particular
 #
-# Recall Part 2.2: **AlphaMissense was trained using exactly this rule.** Its benign training
+# Recall Part 2.2: **AlphaMissense was trained using this same rule.** Its benign training
 # label was "commonly observed in human or primate populations".
 #
 # So when we test AlphaMissense against a benign class defined by population observation, we
 # are partly testing whether it reproduces its own training signal. It will do well, and that
 # tells us less than it appears to.
 #
-# > ### 🔑 The rule to take away
+# > ### The rule to take away
 # >
-# > **These metrics are descriptive context, not a verdict on which tool is better.**
+# > **These metrics are descriptive context. They do not say which tool is better.**
 # >
-# > This is exactly why the main analysis does *not* try to predict pathogenicity. The labels
-# > are not independent enough of the tools to support that. Predicting the *direction of
-# > disagreement* sidesteps the problem entirely, because the clinical labels play no part in
+# > This is why the main analysis does *not* try to predict pathogenicity. The labels are not
+# > independent enough of the tools to support that. Predicting the *direction of
+# > disagreement* avoids the problem entirely, because the clinical labels play no part in
 # > defining it.
 #
 # ---
 #
-# ### The five metrics, in plain terms
+# ### The five metrics
 #
-# Each is built from four counts. Suppose the tool says "pathogenic" and we compare to the label:
+# Each is built from four counts. Suppose the tool says "pathogenic" and we compare it with the
+# label:
 #
 # | | Label says pathogenic | Label says benign |
 # |---|---|---|
-# | **Tool says pathogenic** | **TP** true positive ✅ | **FP** false positive ❌ |
-# | **Tool says benign** | **FN** false negative ❌ | **TN** true negative ✅ |
+# | **Tool says pathogenic** | **TP**, true positive (right) | **FP**, false positive (wrong) |
+# | **Tool says benign** | **FN**, false negative (wrong) | **TN**, true negative (right) |
 #
 # | Metric | Formula | The question it answers |
 # |---|---|---|
@@ -1812,16 +1808,16 @@ print(f"\n  gnomAD share of the benign class  : {benign_src.get('gnomAD', 0) / b
 # | **Specificity** | TN / (TN + FP) | *Of the truly benign ones, how many did we correctly leave alone?* |
 # | **Precision** | TP / (TP + FP) | *When we shout "pathogenic", how often are we right?* |
 # | **F1** | balance of precision and recall | one number summarising both |
-# | **MCC** | correlation-like, −1 to +1 | a single score that stays honest when classes are unequal |
+# | **MCC** | correlation-like, −1 to +1 | a single score that stays fair when classes are unequal |
 #
-# **Why MCC rather than plain accuracy:** accuracy is easily fooled. With 1,803 benign and 841
-# pathogenic, guessing "benign" every time scores 68% accuracy while being useless. MCC would
-# give that strategy 0 — it only rewards genuine agreement. **MCC of 0 means no better than
-# chance; 1 means perfect.**
+# We use MCC instead of plain accuracy because accuracy is easily fooled. With 1,803 benign and
+# 841 pathogenic, guessing "benign" every time scores 68% accuracy while being useless. MCC
+# would give that strategy 0, because it only rewards real agreement. **An MCC of 0 means no
+# better than chance, and 1 means perfect.**
 #
 # ### The next cell
 #
-# Defines a function that computes all five from the four counts, then applies it to ESM1b.
+# It defines a function that computes all five from the four counts, then applies it to ESM1b.
 # AlphaMissense follows in 3.5b, and the two are shown together for comparison.
 
 # %%
@@ -1840,7 +1836,7 @@ for k in ["MCC", "precision", "recall", "F1", "specificity"]:
     print(f"  {k:<12} {esm_metrics[k]:>6.3f}")
 
 # %% [markdown]
-# ### Recap — cohort and ESM1b alone
+# ### Recap: cohort and ESM1b alone
 
 # %%
 print(f"""
@@ -1858,10 +1854,10 @@ substitutions in this protein fall on the pathogenic side.
 # %% [markdown]
 # ## 3.5b AlphaMissense alone, and the head-to-head comparison
 #
-# Identical cohort and identical labels as section 3, so the two rows are directly
-# comparable. The label-provenance caveat from section 3 applies equally here — and bites
-# harder, since AlphaMissense is fine-tuned on the population-frequency signal that defines
-# most of this benign class.
+# The cohort and labels are the same as in section 3.5, so the two rows can be compared
+# directly. The caveat about where the labels come from applies here too, and more strongly,
+# because AlphaMissense is fine-tuned on the population-frequency signal that defines most of
+# this benign class.
 
 # %%
 am_metrics = binary_metrics(labelled["y_true"], labelled["am_pathogenic"])
@@ -1909,7 +1905,7 @@ by_source["gap"] = by_source["esm_path_pct"] - by_source["am_path_pct"]
 print(by_source.round(1).to_string())
 
 # %% [markdown]
-# ### Recap — the two predictors side by side
+# ### Recap: the two predictors side by side
 
 # %%
 print(f"""
@@ -1954,28 +1950,28 @@ print(f"\n  union recall (either tool)  : {(both + only_esm + only_am) / len(pat
 # %% [markdown]
 # ## 3.6 Defining the outcome: the discordant set
 #
-# **This is the most important step in the notebook.** Everything after it depends on getting
-# this definition right.
+# This is the most important step in the notebook, because everything after it depends on
+# getting this definition right.
 #
 # ### What we are building
 #
-# Each variant has two verdicts — AlphaMissense's and ESM1b's — and each is pathogenic or
-# benign. Four combinations exist:
+# Each variant has two verdicts, AlphaMissense's and ESM1b's, and each is pathogenic or benign.
+# That gives four combinations:
 #
 # | AlphaMissense | ESM1b | What it is |
 # |---|---|---|
-# | pathogenic | pathogenic | **agree** — discarded |
-# | benign | benign | **agree** — discarded |
+# | pathogenic | pathogenic | **agree**, discarded |
+# | benign | benign | **agree**, discarded |
 # | **pathogenic** | **benign** | **AM-direction** ← keep |
 # | **benign** | **pathogenic** | **ESM-direction** ← keep |
 #
-# We throw away every variant the two tools agree on — about 72% of them — and keep only the
-# disagreements. Those become our dataset, and **which kind of disagreement** becomes the
+# We throw away every variant the two tools agree on, which is about 72% of them, and keep only
+# the disagreements. Those become our dataset, and **which kind of disagreement** becomes the
 # thing we predict.
 #
-# > **Why discarding most of the data is correct here.** We are not asking "is this variant
-# > pathogenic?". We are asking "when these tools disagree, what drives the disagreement?".
-# > Variants they agree on contain no information about that question.
+# > Discarding most of the data is correct here because of the question we are asking. We are
+# > not asking "is this variant pathogenic?". We are asking "when these tools disagree, what
+# > drives the disagreement?". Variants they agree on contain no information about that.
 #
 # ### Turning a label into a number
 #
@@ -1986,23 +1982,23 @@ print(f"\n  union recall (either tool)  : {(both + only_esm + only_am) / len(pat
 #   ESM-direction  ->  y = 0
 # ```
 #
-# **This coding is what makes coefficients readable.** Because 1 = AM-direction, a
-# **positive** coefficient means that feature pushes toward AM-direction. Flip the coding and
-# every sign in Part 5 would reverse. It is arbitrary but it must be stated, and it must not
-# change halfway through.
+# This coding is what makes coefficients readable. Because 1 = AM-direction, a **positive**
+# coefficient means that feature pushes toward AM-direction. Flip the coding and every sign in
+# Part 5 would reverse. The choice is arbitrary, but it has to be stated and it must not change
+# halfway through.
 #
 # ### What to expect from the output
 #
-# The two groups will be **very unequal** — roughly four ESM-direction variants for every one
-# AM-direction. That imbalance is a real property of the data, not a mistake, and Part 2.6
-# explained how the model is told to handle it.
+# The two groups will be **very unequal**, with roughly four ESM-direction variants for every
+# AM-direction one. That imbalance is a real property of the data and not a mistake, and Part
+# 2.6 explained how the model is told to handle it.
 #
 # Watch also for the breakdown by source and by clinical significance. Both show a pattern
 # that becomes important later.
 #
 # ### The next cell
 #
-# Selects variants where the two calls differ, assigns the direction label, and reports the
+# It selects variants where the two calls differ, assigns the direction label, and reports the
 # split overall, by database source, and by clinical significance.
 
 # %%
@@ -2114,7 +2110,7 @@ print(f"  The analysis keeps {PRIMARY_BUDGET}, at EPV {ev_pos / PRIMARY_BUDGET:.
 print(f"  which two checks, planned in advance, stand in for the rule.")
 
 # %% [markdown]
-# ### Recap — the outcome variable is now defined
+# ### Recap: the outcome variable is now defined
 
 # %%
 print(f"""
@@ -2153,58 +2149,58 @@ for nm, s in [("PRIMARY (with gnomAD)", PRIMARY), ("SELECTION (without gnomAD)",
 
 # %% [markdown]
 # ---
-# # Part 4 — Modelling and Validation
+# # Part 4: Modelling and Validation
 #
-# The data is prepared and the outcome is defined. Part 4 chooses which features to use,
-# fits the model, and — most of the work — checks whether the result is trustworthy.
+# The data is prepared and the outcome is defined. Part 4 chooses which features to use, fits
+# the model, and then does most of its work checking whether the result can be trusted.
 #
 # ## 4.1 Choosing features without cheating
 #
 # ### The situation
 #
-# We have **131 usable features** and room for **five** (Part 2.8). So 126 must go.
+# We have **131 usable features** and room for **five** (Part 2.8), so 126 must go.
 #
-# The obvious approach — try lots of combinations and keep whichever predicts best — is
-# exactly the wrong one. That is choosing features by looking at the answer, and it
-# manufactures results that won't replicate.
+# The obvious approach is to try lots of combinations and keep whichever predicts best. That is
+# the wrong one. It chooses features by looking at the answer, and it manufactures results that
+# won't replicate.
 #
-# > ### 🔑 The governing rule
+# > ### The governing rule
 # >
-# > **The selection procedure never looks at the outcome variable.**
+# > The selection procedure **never looks at the outcome variable**.
 # >
-# > Not once. Every decision below is made using only (a) how features relate to *each other*
-# > and (b) a priority list written down in advance.
+# > Not once. Every decision below uses only (a) how features relate to *each other* and (b) a
+# > priority list written down in advance.
 #
 # ### Five stages
 #
-# **Stage 1 — Eligibility.** Remove anything that isn't a biophysical measurement: names,
-# labels, sources, and critically the two predictor scores. A line of code *asserts* that
-# `esm1b` and `am` are absent, so if anyone ever reintroduced them the notebook would stop
-# rather than silently produce a meaningless perfect model.
+# In **stage 1** we check eligibility. We remove anything that isn't a biophysical measurement:
+# names, labels, sources, and above all the two predictor scores. A line of code *asserts* that
+# `esm1b` and `am` are absent, so if anyone ever put them back the notebook would stop instead
+# of silently producing a meaningless perfect model.
 #
-# **Stage 2a — Remove near-duplicates.** Any feature correlated above **0.99** with another is
-# dropped. Several pairs are at exactly 1.00 — the same number twice under different names.
+# In **stage 2a** we remove near-duplicates. Any feature correlated above **0.99** with another
+# is dropped. Several pairs are at exactly 1.00, the same number twice under different names.
 # *(131 → 75 features.)*
 #
-# **Stage 2b — Iterative VIF.** Compute VIF for everything (Part 2.9), drop the single worst
-# if it exceeds 5, recompute, repeat. One at a time, because removing one feature changes
-# everyone else's VIF. *(75 → 51 features.)*
+# In **stage 2b** we run VIF repeatedly. We compute VIF for everything (Part 2.9), drop the
+# single worst if it exceeds 5, recompute, and repeat. It goes one at a time because removing
+# one feature changes everyone else's VIF. *(75 → 51 features.)*
 #
-# **Stage 3 — Sort into mechanism groups.** Assign each survivor to one of eight biological
-# mechanisms: stability, conservation, regional constraint, packing, chemical change,
-# interaction disruption, disorder, substitution preference.
+# In **stage 3** we sort the survivors into mechanism groups. Each is assigned to one of eight
+# biological mechanisms: stability, conservation, regional constraint, packing, chemical
+# change, interaction disruption, disorder, substitution preference.
 #
-# **Stage 4 — One representative per group.** Within each group, keep the single feature
-# highest on a preference list fixed in advance — preferring the most directly interpretable
-# quantity.
+# In **stage 4** we keep one representative per group. Within each group, we keep the single
+# feature highest on a preference list fixed in advance, which favours the quantity that is
+# easiest to interpret directly.
 #
-# **Stage 5 — Cut to budget.** Five slots, eight groups. Drop whole groups from the bottom of
-# the priority order. **Never** part of a group, because that would reopen arbitrary choice at
-# the margin.
+# In **stage 5** we cut to the budget. There are five slots and eight groups, so whole groups
+# are dropped from the bottom of the priority order. We **never** drop part of a group, because
+# that would reopen arbitrary choice at the margin.
 #
 # ### Why "one per group" matters more than it looks
 #
-# Look at how unevenly the 51 survivors distribute:
+# Look at how unevenly the 51 survivors are spread:
 #
 # ```
 #   Packing / burial ............ 22 features
@@ -2217,16 +2213,16 @@ for nm, s in [("PRIMARY (with gnomAD)", PRIMARY), ("SELECTION (without gnomAD)",
 #   Regional constraint .........  1
 # ```
 #
-# A purely statistical selection would have been swamped by packing and interaction terms —
-# and might have excluded `DDmut_score` and `MTR_score` entirely, the two features carrying
-# our central prediction. **The group rule protects biological breadth against statistical
+# A purely statistical selection would have been swamped by packing and interaction terms, and
+# might have left out `DDmut_score` and `MTR_score` entirely, the two features carrying our
+# central prediction. **The group rule protects biological breadth against statistical
 # accident.**
 #
 # ### What it cost us
 #
-# Five slots means groups 6, 7 and 8 are dropped — including `Demask_matrix`, which was part
-# of our own stated hypothesis. We let it go rather than reshuffle the priorities after seeing
-# the constraint. It reappears in the 8-feature exploratory model, clearly labelled.
+# Five slots means groups 6, 7 and 8 are dropped, including `Demask_matrix`, which was part of
+# our own stated hypothesis. We let it go instead of reshuffling the priorities after seeing
+# the constraint. It reappears, clearly labelled, in the 8-feature exploratory model.
 
 # %%
 # --- Stage 1: eligibility -------------------------------------------------------------
@@ -2345,8 +2341,8 @@ for g in sorted(representatives)[PRIMARY_BUDGET:SECONDARY_BUDGET]:
 # ### Stage 2b (verification, not re-selection)
 #
 # VIF for the chosen features is recomputed on the **larger** with-gnomAD cohort. A value above
-# the cutoff is **disclosed**, never a trigger to change the feature set — re-selecting per cohort
-# would reintroduce the cross-cohort specification mismatch that §9 exists to avoid.
+# the cutoff is **disclosed** and never triggers a change to the feature set. Re-selecting per
+# cohort would bring back the cross-cohort mismatch in specification that §9 exists to avoid.
 
 # %%
 verify = VERIFY_COHORT[SECONDARY_FEATURES].apply(pd.to_numeric, errors="coerce")
@@ -2367,7 +2363,7 @@ else:
     print("  Redundancy structure is stable across cohorts — nothing to disclose.")
 
 # %% [markdown]
-# ### Recap — the five features, and how we got them
+# ### Recap: the five features, and how we got them
 
 # %%
 print(f"""
@@ -2382,35 +2378,35 @@ structure of the without-gnomAD primary cohort and the pre-declared mechanism pr
 """)
 
 # %% [markdown]
-# ## 4.2 Fitting the model, and validating it honestly
+# ## 4.2 Fitting the model, and checking it fairly
 #
-# We now have five features and a labelled outcome. Fitting the model is the easy part —
-# about three lines. **Measuring its performance honestly is the hard part**, and it is where
-# most of this section's code goes.
+# We now have five features and a labelled outcome. Fitting the model is the easy part, about
+# three lines of code. **Measuring its performance fairly is the hard part**, and most of this
+# section's code goes on it.
 #
 # ### Three things that must hold, or the result is worthless
 #
-# **1. Standardisation must happen inside each fold.**
+# #### 1. Standardisation must happen inside each fold
 #
 # Standardising (Part 2.7) needs a mean and a standard deviation. If those are computed on
-# *all* the data before splitting, then information about the test fold has leaked into the
-# training process — the model has been told something about data it is supposed to be blind to.
+# *all* the data before splitting, information about the test fold has leaked into training.
+# The model has been told something about data it is supposed to be blind to.
 #
-# The fix is a **`Pipeline`**: a container holding the scaler and the model together, which
-# scikit-learn re-fits *as a unit* inside every fold. It is the difference between a slightly
-# optimistic number and a correct one.
+# The fix is a **`Pipeline`**, a container holding the scaler and the model together, which
+# scikit-learn re-fits *as a unit* inside every fold. It makes the difference between a
+# slightly optimistic number and a correct one.
 #
-# **2. Folds must be split by residue position, not by variant.**
+# #### 2. Folds must be split by residue position, not by variant
 #
-# The trap from Part 2.10. Variants at the same position share nearly all their feature values,
-# so splitting by variant puts near-copies in both training and test. `StratifiedGroupKFold`
-# with position as the group prevents it.
+# This is the trap from Part 2.10. Variants at the same position share nearly all their
+# feature values, so splitting by variant puts near-copies in both training and test.
+# `StratifiedGroupKFold` with position as the group prevents it.
 #
-# **3. `C` must be chosen inside the training data only.**
+# #### 3. `C` must be chosen inside the training data only
 #
 # If we tried all eight values of `C` on the full dataset and reported the best score, that
-# score would be optimistic — we would have used the test data to make a choice. Hence the
-# nested loop.
+# score would be optimistic, because we would have used the test data to make a choice. Hence
+# the nested loop.
 #
 # ### Reading the nested structure in the code
 #
@@ -2426,26 +2422,26 @@ structure of the without-gnomAD primary cohort and the pre-declared mechanism pr
 # ```
 #
 # The reported ROC-AUC is the average of those five outer scores, plus their standard
-# deviation — which tells you how much the answer wobbles depending on which variants happened
+# deviation, which tells you how much the answer wobbles depending on which variants happened
 # to land in which fold.
 #
-# ### Two outputs worth watching
+# ### Two outputs to watch
 #
-# **The chosen `C` values.** If the data consistently picks the smallest value offered, that
-# means it wants *more* shrinkage than the grid allows — the grid is too narrow and the result
-# is being constrained by our arbitrary choice rather than by the data. We check this
+# The first is **the chosen `C` values**. If the data consistently picks the smallest value
+# offered, it wants *more* shrinkage than the grid allows. The grid is then too narrow, and our
+# arbitrary choice of grid is constraining the result more than the data is. We check this
 # explicitly, and it turned out to matter.
 #
-# **The spread of the five fold scores.** A tight spread means the model behaves consistently.
-# A wide one means performance depends heavily on which variants you happen to test on — a
-# warning sign with a dataset this small.
+# The second is **the spread of the five fold scores**. A tight spread means the model behaves
+# consistently. A wide one means performance depends heavily on which variants you happen to
+# test on, which is a warning sign with a dataset this small.
 #
 # ### Why we fit a "final" model as well
 #
-# Cross-validation gives an honest *performance estimate*, but each fold produces slightly
-# different coefficients. For reporting a single set of coefficients we refit once on all the
-# data. Those numbers are **point estimates only** — how confident we are in them comes from
-# the bootstrap in 4.3, not from this fit.
+# Cross-validation gives a fair *performance estimate*, but each fold produces slightly
+# different coefficients. To report a single set of coefficients we refit once on all the data.
+# Those numbers are **point estimates only**. How confident we can be in them comes from the
+# bootstrap in 4.3.
 
 # %%
 from sklearn.linear_model import LogisticRegression
@@ -2499,9 +2495,10 @@ secondary_cv = nested_cv(SELECTION_COHORT, SECONDARY_FEATURES, "SECONDARY (8 fea
 # %% [markdown]
 # ### Final model for coefficient reporting
 #
-# The nested loop above estimates generalisation. For the coefficients themselves a single model
-# is refitted on the whole cohort, with `C` chosen by one grouped CV over that cohort. This is
-# reported as a point estimate only — the interval estimates come from the section 8 bootstrap.
+# The nested loop above estimates how well the model generalises. For the coefficients
+# themselves, a single model is refitted on the whole cohort, with `C` chosen by one grouped CV
+# over that cohort. This is reported as a point estimate only. The interval estimates come from
+# the section 8 bootstrap.
 
 # %%
 def fit_final(frame: pd.DataFrame, features: list[str], label: str):
@@ -2521,7 +2518,7 @@ secondary_model, secondary_C, secondary_coefs = fit_final(
     SELECTION_COHORT, SECONDARY_FEATURES, "SECONDARY (8 features)")
 
 # %% [markdown]
-# ### Recap — the model performs
+# ### Recap: the model performs
 
 # %%
 print(f"""
@@ -2567,59 +2564,59 @@ print(f"\n  best C on the extended grid: {grid_check.best_params_['clf__C']}  "
 # %% [markdown]
 # ## 4.3 Bootstrapping the coefficients
 #
-# Section 4.2 gave us five coefficients. This section asks the question that determines whether
+# Section 4.2 gave us five coefficients. This section asks the question that decides whether
 # any of them can be reported: **how much would they change if we had collected a slightly
 # different set of variants?**
 #
-# ### The mechanics, concretely
+# ### The mechanics, step by step
 #
-# Our 131 variants sit at 110 distinct positions. One thousand times over:
+# Our 131 variants sit at 110 distinct positions. We do the following one thousand times:
 #
-# 1. **Draw 110 positions at random, with replacement.** Some positions get picked twice or
-#    three times; some not at all. Take every variant at each drawn position.
-# 2. **Run the whole modelling procedure** on that resample — including re-choosing `C`.
-# 3. **Write down the five coefficients.**
+# 1. Draw 110 positions **at random, with replacement**. Some positions get picked twice or
+#    three times, and some not at all. Take every variant at each drawn position.
+# 2. Run the whole modelling procedure on that resample, including re-choosing `C`.
+# 3. Write down the five coefficients.
 #
-# That leaves 1,000 sets of coefficients. Their spread is the answer.
+# That leaves 1,000 sets of coefficients, and their spread is the answer.
 #
 # ### Why resample positions rather than variants
 #
-# Same reason as the cross-validation grouping. Two variants at position 1961 share almost all
-# their feature values. Treating them as two independent draws would make the dataset look
-# richer than it is, and the resulting intervals would be **too narrow** — the most dangerous
-# kind of error, because it makes weak findings look solid.
+# The reason is the same as for the cross-validation grouping. Two variants at position 1961
+# share almost all their feature values. Treating them as two independent draws would make the
+# dataset look richer than it is, and the resulting intervals would be **too narrow**. That is
+# the most dangerous kind of error, because it makes weak findings look solid.
 #
 # ### Why `C` is re-chosen every time
 #
 # Choosing `C` is itself a decision made from the data. If we fixed it once and then
 # bootstrapped, the intervals would ignore the uncertainty in that choice. Re-running the
-# selection inside each resample folds that uncertainty in, producing wider — and more
-# honest — intervals.
+# selection inside each resample folds that uncertainty in, which gives wider intervals that
+# reflect everything we are unsure about.
 #
 # ### Reading the four output columns
 #
 # | Column | What it tells you |
 # |---|---|
 # | **mean** | average coefficient across the 1,000 fits |
-# | **CI_2.5% / CI_97.5%** | the middle 95% — the plausible range |
-# | **excludes_0** | ✅ if the whole interval is on one side of zero |
+# | **CI_2.5% / CI_97.5%** | the middle 95%, the plausible range |
+# | **excludes_0** | true if the whole interval is on one side of zero |
 # | **sign_stability** | fraction of the 1,000 fits agreeing on the sign |
 #
-# > ### 🔑 The decision rule
+# > ### The decision rule
 # >
-# > **Interval excludes zero** → the direction of the effect is reliable. We can say which way
-# > it points.
+# > If the **interval excludes zero**, the direction of the effect is reliable, and we can say
+# > which way it points.
 # >
-# > **Interval includes zero** → we cannot rule out that the true effect is zero, or points
-# > the other way. Report it as inconclusive, not as a weak effect.
+# > If the **interval includes zero**, we cannot rule out that the true effect is zero, or
+# > points the other way. We report it as inconclusive and don't call it a weak effect.
 # >
 # > A common error is to see a mean of −0.20 with an interval of [−0.60, +0.04] and describe
-# > it as "a small negative effect". It isn't. It is **no demonstrated effect**.
+# > it as "a small negative effect". It is **no demonstrated effect**.
 #
 # ### A note on runtime
 #
-# This cell fits roughly 1,000 × 8 × 3 = 24,000 models. It takes minutes rather than seconds.
-# That is the price of honest uncertainty estimates, and it is worth paying.
+# This cell fits roughly 1,000 × 8 × 3 = 24,000 models, so it takes minutes rather than
+# seconds. That is the price of uncertainty estimates you can trust.
 
 # %%
 
@@ -2651,9 +2648,9 @@ secondary_boot = bootstrap_coefficients(SELECTION_COHORT, SECONDARY_FEATURES,
 # %% [markdown]
 # ### Verdict against the corrected Axis 4 predictions
 #
-# Conventions verified 2026-09-17: `DDmut_score` negative = destabilising; `Consurf_score`
-# negative = more conserved; `MTR_score` high = more tolerant. The expected coefficient signs
-# below are the corrected ones — the biological hypotheses are unchanged.
+# The conventions were checked on 2026-09-17: `DDmut_score` negative = destabilising;
+# `Consurf_score` negative = more conserved; `MTR_score` high = more tolerant. The expected
+# coefficient signs below are the corrected ones, and the biological hypotheses are unchanged.
 
 # %%
 EXPECTED = {           # corrected expected sign of beta, and the biological claim
@@ -2706,17 +2703,17 @@ print(pd.DataFrame(sec_rows).to_string(index=False))
 # %% [markdown]
 # ## 4.4 The gnomAD comparison
 #
-# Sections 5–8 repeated on both arms. Sections 3–4 are **not** repeated: excluding gnomAD leaves
-# only 60 benign variants, on which specificity is not interpretable.
+# Sections 5–8 are repeated on both arms. Sections 3–4 are **not** repeated, because excluding
+# gnomAD leaves only 60 benign variants, and specificity on those cannot be interpreted.
 #
 # **The feature set is fixed by §6 on the without-gnomAD arm and used unchanged here.** A
-# coefficient is defined conditional on the other features in the model, so a differently
-# specified model estimates a different quantity — with correlated features, dropping a partner
-# can flip a sign on identical data. Holding the specification constant means any difference
-# between arms is attributable to the data.
+# coefficient is defined given the other features in the model, so a model with a different
+# specification estimates a different quantity. With correlated features, dropping a partner can
+# flip a sign on identical data. Holding the specification constant means any difference between
+# arms comes from the data.
 #
-# The with-gnomAD arm is larger, so its intervals will be narrower. That is a difference in
-# information, not in validity.
+# The with-gnomAD arm is larger, so its intervals will be narrower. That reflects more
+# information and says nothing about which arm is more valid.
 
 # %%
 WITH_GNOMAD = PRIMARY.copy()                 # ambiguous band already excluded
@@ -2763,7 +2760,7 @@ else:
     print("  No sign flips — the direction of every effect is stable to gnomAD inclusion.")
 
 # %% [markdown]
-# ### Recap — gnomAD changes who, not why
+# ### Recap: gnomAD changes who, not why
 
 # %%
 _am_rate = df.groupby("Source")["am_pathogenic"].mean()
@@ -2784,19 +2781,18 @@ changes when those variants are included.
 
 # %% [markdown]
 # ---
-# # Part 5 — Results
+# # Part 5: Results
 #
-# Parts 3 and 4 built and validated the model, printing results as they went. Part 5 does the
-# two things that separate an analysis from a finding: it **interrogates the result that
-# surprised us**, and it runs the **secondary checks** that test whether the headline holds up.
+# Parts 3 and 4 built and checked the model, printing results as they went. Part 5 does the
+# two things that turn an analysis into a finding. It **looks hard at the result that surprised
+# us**, and it runs the **secondary checks** that test whether the headline holds up.
 #
 # Part 6 then interprets everything.
 #
-# > **A note on what counts as a result.** By the rule set in Part 2.12, a finding is
-# > **confirmatory** only if it was predicted in advance and tested in the primary
-# > specification. Everything in 5.1 below is **exploratory** — it was prompted by seeing an
-# > unexpected coefficient. That does not make it worthless, but it does change what it can
-# > support.
+# > By the rule set in Part 2.12, a finding is **confirmatory** only if it was predicted in
+# > advance and tested in the primary specification. Everything in 5.1 below is
+# > **exploratory**, because seeing an unexpected coefficient is what prompted it. It still has
+# > value, but that changes what it can support.
 
 # %% [markdown]
 # ## 5.1 Interrogating the surprising result
@@ -2833,7 +2829,7 @@ for label, feats in CHECKS.items():
     results[label] = out
 
 # %% [markdown]
-# #### Check 1 — are the structural effects propped up by ConSurf?
+# #### Check 1: are the structural effects propped up by ConSurf?
 
 # %%
 ref, drop = results["A. full primary (reference)"], results["B. ConSurf REMOVED"]
@@ -2849,7 +2845,7 @@ stab["sign stable"] = np.sign(stab["beta (with ConSurf)"]) == np.sign(stab["beta
 print(stab.round(3).to_string())
 
 # %% [markdown]
-# #### Check 2 — does ConSurf's coefficient survive in a minimal model?
+# #### Check 2: does ConSurf's coefficient survive in a minimal model?
 
 # %%
 minimal = results["C. minimal: DDmut + HH + ConSurf"]
@@ -2871,11 +2867,11 @@ consurf_across = pd.DataFrame({
 print(consurf_across.round(3).to_string(index=False))
 
 # %% [markdown]
-# #### Check 3 — alternative encodings of conservation
+# #### Check 3: alternative encodings of conservation
 #
-# If "more conserved -> AM-direction" is real it should appear under several encodings. Note the
-# expected sign flips: `Consurf_score` negative means conserved, so a *conserved indicator*
-# should show a **positive** coefficient for the same underlying claim.
+# If "more conserved -> AM-direction" is real it should appear under several encodings. Note
+# that the expected sign flips. `Consurf_score` negative means conserved, so a *conserved
+# indicator* should show a **positive** coefficient for the same underlying claim.
 
 # %%
 ENCODINGS = {
@@ -2909,15 +2905,15 @@ print(pd.DataFrame(enc_rows).to_string(index=False))
 # %% [markdown]
 # ## 5.2 Secondary analyses
 #
-# **These are secondary, not the main deliverable.** The confirmatory result is the section 7–8
-# primary model with its bootstrap intervals. Nothing below changes it.
+# These are secondary checks. The confirmatory result is the section 7–8 primary model with its
+# bootstrap intervals, and nothing below changes it.
 
 # %% [markdown]
-# ### 5.2.1 Ablation — leave-one-feature-out
+# ### 5.2.1 Ablation: leave one feature out
 #
-# Each feature is removed in turn and the model refitted with the full nested procedure. The drop
-# in outer ROC-AUC measures that feature's unique contribution, i.e. what the remaining features
-# cannot recover.
+# Each feature is removed in turn and the model refitted with the full nested procedure. The
+# drop in outer ROC-AUC measures that feature's unique contribution, meaning what the remaining
+# features cannot recover.
 
 # %%
 def ablation(frame: pd.DataFrame, features: list[str], label: str) -> pd.DataFrame:
@@ -3034,7 +3030,7 @@ print("\n  For reference, bootstrap mean |beta| (NOT the quantity SHAP explains 
 print(primary_boot["mean"].abs().sort_values(ascending=False).round(4).to_string())
 
 # %% [markdown]
-# ### Recap — secondary analyses
+# ### Recap: secondary analyses
 
 # %%
 print(f"""
@@ -3051,26 +3047,24 @@ Ablation, forest plots and SHAP are secondary. None of them alters the section 7
 # %% [markdown]
 # ### 5.2.4 Post-hoc sensitivity: signed versus absolute ΔpI
 #
-# **This analysis is explicitly post-hoc.** It was prompted by noticing, *after* seeing the
-# coefficient, that `Envision_deltaPI` is a signed value and therefore measures the direction
-# of a chemical change rather than its magnitude — while the group it belonged to was named
+# This analysis was decided on after the fact. It was prompted by noticing, *after* seeing the
+# coefficient, that `Envision_deltaPI` is a signed value. It therefore measures the direction of
+# a chemical change rather than its size, while the group it belonged to was named
 # "physicochemical severity".
 #
-# Part 2.12 explains why we did not simply substitute the absolute value: the trigger to look
-# was the result itself. Instead the primary specification is left alone, the group label is
-# corrected, and both versions are reported here.
+# Part 2.12 explains why the absolute value was kept out of the primary model: the result
+# itself was what made us look. So the primary specification is left alone, the group label is corrected,
+# and both versions are reported here.
 #
-# **The question:** does the effect come from *how large* the chemical change is, or from
-# *which way* it goes?
+# The question is whether the effect comes from *how large* the chemical change is, or from
+# *which way* it goes. Here is what to look for:
 #
-# **What to look for:**
+# - If only the **signed** version is significant, direction is what matters.
+# - If only the **absolute** version is, size is what matters.
+# - If **both** are, they carry different information, and their relative sizes say how much.
 #
-# - If only the **signed** version is significant → direction is what matters
-# - If only the **absolute** version is → magnitude is what matters
-# - If **both** are → they carry different information, and their relative sizes say how much
-#
-# The correlation between the two is printed as well. If it were near 1, the comparison would
-# be meaningless — they would be the same measurement.
+# The correlation between the two is printed as well. If it were near 1 the comparison would be
+# meaningless, because they would be the same measurement.
 
 # %%
 SENS = SELECTION_COHORT.copy()
@@ -3158,47 +3152,48 @@ if cmp_other.loc["Consurf_score", "sig (signed)"] != cmp_other.loc["Consurf_scor
     print("  effect moving with specification - consistent with section 5.1.")
 
 # %% [markdown]
-# ### 5.2.5 Permutation null — is the headline score actually better than chance?
+# ### 5.2.5 Permutation null: is the headline score actually better than chance?
 #
 # Every number so far assumes the modelling procedure is sound. This section tests that
 # assumption directly, and it is the strongest single check in the notebook.
 #
 # ### The reasoning
 #
-# Feature selection (4.1) ran **once, on the whole cohort**, before cross-validation began.
-# It never looked at the outcome, so the leakage is bounded — but it is not *zero*, and
+# Feature selection (4.1) ran **once, on the whole cohort**, before cross-validation began. It
+# never looked at the outcome, so any leakage is limited. It still isn't *zero*, though, and
 # strictly speaking the headline ROC-AUC is not a perfectly clean out-of-sample estimate.
 #
-# Rather than argue about how much optimism that introduces, we measure it.
+# We could argue about how much optimism that introduces. We measure it instead.
 #
 # ### The procedure
 #
-# **Destroy the signal, keep everything else.** Shuffle the outcome labels at random, then run
-# the identical pipeline. Repeat 200 times.
+# We destroy the signal and keep everything else. The outcome labels are shuffled at random,
+# then the identical pipeline is run. This is repeated 200 times.
 #
-# If the procedure is sound, a model trained on randomised labels should score about **0.5** —
-# chance. Anything systematically above 0.5 in the null would reveal that the machinery itself
-# manufactures apparent signal.
+# If the procedure is sound, a model trained on randomised labels should score about **0.5**,
+# which is chance. Anything systematically above 0.5 in the null would show that the machinery
+# itself manufactures apparent signal.
 #
 # **Labels are shuffled by position, not by row**, so the clustering structure is preserved. A
-# row-level shuffle would break the very grouping we have been careful to respect elsewhere.
+# row-level shuffle would break the grouping we have been careful to respect elsewhere.
 #
 # ### How to read the result
 #
 # | Check | What it means |
 # |---|---|
-# | Null centres on **0.50** | the procedure is unbiased — no hidden leakage |
-# | Null centres above 0.50 | the machinery inflates scores; results untrustworthy |
+# | Null centres on **0.50** | the procedure is unbiased, with no hidden leakage |
+# | Null centres above 0.50 | the machinery inflates scores, so results can't be trusted |
 # | Observed far above null max | the signal is real |
 # | Observed inside the null range | the "result" is what chance produces |
 #
 # The **permutation p-value** is the fraction of shuffled runs reaching the observed score.
-# With 200 permutations the smallest attainable value is 1/201 ≈ 0.005.
+# With 200 permutations the smallest possible value is 1/201 ≈ 0.005.
 #
-# > **Note:** `C` is fixed at 0.03 here — declared in the analysis plan, and the modal choice on
-# > the cohort this was first run on — rather than re-tuned inside every permutation. That keeps 200 × 5 model fits tractable, and it makes
-# > the test slightly *conservative* — the null models get a fixed penalty while the observed
-# > model had its own tuned.
+# > `C` is fixed at 0.03 here instead of being re-tuned inside every permutation. That value is
+# > declared in the analysis plan, and it was the most common choice on the cohort this was
+# > first run on. Fixing it keeps 200 × 5 model fits manageable, and it makes the test slightly
+# > *conservative*, because the null models get a fixed penalty while the observed model had
+# > its own tuned.
 
 # %%
 from sklearn.metrics import roc_auc_score as _auc
@@ -3276,17 +3271,20 @@ print(f"""
 # This is the most serious objection to the headline finding, and until now the notebook could
 # only state it. Here we measure it.
 #
-# **The worry.** The outcome is *which predictor called the variant pathogenic*. AlphaMissense
-# is half of that outcome. Our confirmed feature, stability, is derived from protein structure —
-# as is burial, the other structural prediction — and AlphaMissense **conditions on** predicted
-# structure. So
-# "destabilisation favours the AM-direction" might just be describing how AlphaMissense was
-# built, not anything about the variants.
+# ### The worry
 #
-# **The idea behind the test.** Think about what it takes for a feature to predict the
-# *direction* of a disagreement. It has to pull the two predictors **apart**. A feature that
-# makes both tools say "pathogenic" equally strongly tells you nothing about which one wins an
-# argument — however well it predicts pathogenicity on its own.
+# The outcome is *which predictor called the variant pathogenic*, and AlphaMissense is half of
+# that outcome. Our confirmed feature, stability, is derived from protein structure, as is
+# burial, the other structural prediction, and AlphaMissense **conditions on** predicted
+# structure. So "destabilisation favours the AM-direction" might just be describing how
+# AlphaMissense was built, and say nothing about the variants.
+#
+# ### The idea behind the test
+#
+# Think about what it takes for a feature to predict the *direction* of a disagreement. It has
+# to pull the two predictors **apart**. A feature that makes both tools say "pathogenic" equally
+# strongly tells you nothing about which one wins an argument, however well it predicts
+# pathogenicity on its own.
 #
 # So for each feature we ask how much of each tool's score it explains, and take the difference:
 #
@@ -3295,13 +3293,13 @@ print(f"""
 # ```
 #
 # `R2` is the share of variation in a score that a feature accounts for, from 0 to 1. A large
-# positive asymmetry means the feature tracks AlphaMissense far more closely than ESM1b — which
-# is exactly the pattern the circularity worry predicts.
+# positive asymmetry means the feature tracks AlphaMissense far more closely than ESM1b, which
+# is the pattern the circularity worry predicts.
 #
 # Two design choices matter. Both scores are turned the same way up, so higher always means
 # "more likely pathogenic" (ESM1b's scale runs the other way, so it gets negated). And this runs
-# on **all** dual-scored variants, not just the discordant ones — otherwise we would be asking
-# the question only of the variants selected by the answer.
+# on **all** variants with both scores, including the ones the tools agree on. Otherwise we would
+# be asking the question only of the variants the answer had already selected.
 
 # %%
 circ = core.circularity_asymmetry(df, PRIMARY_FEATURES)
@@ -3313,197 +3311,206 @@ _show["main_model"] = [_v.get(i, "") for i in _show.index]
 print(_show.round(4).to_string())
 
 # %% [markdown]
-# **Read the last two columns together.** Stability, the confirmed feature, has an asymmetry
+# Read the last two columns together. Stability, the confirmed feature, has an asymmetry
 # interval that excludes zero. So does burial, which the model no longer confirms on this
-# cohort; every feature with no asymmetry is unconfirmed. On the larger cohort used before the
-# dataset was redefined the match was exact — confirmed exactly when asymmetric. It no longer is,
-# but the results are still largely explained by *which features separate the two tools*.
+# cohort. Every feature with no asymmetry is unconfirmed. On the larger cohort used before the
+# dataset was redefined the match was exact, with a feature confirmed exactly when it was
+# asymmetric. It no longer is, but the results are still largely explained by *which features
+# separate the two tools*.
 #
-# **The bad news.** The structural pair explains AlphaMissense's own scores about 0.099
-# [0.068, 0.134] better than ESM1b's. The confirmed result sits precisely where the
-# architectural difference between the two tools lives. Two stories fit this equally well:
+# ### What counts against it
 #
-# * *architectural* — structural features trace AlphaMissense's inputs, so we are partly
-#   reading its design back out;
-# * *biological* — structure really does drive pathogenicity, AlphaMissense picks that up, and
-#   ESM1b, which never sees a structure, has a genuine blind spot.
+# The structural pair explains AlphaMissense's own scores about 0.099 [0.068, 0.134] better
+# than ESM1b's. The confirmed result sits precisely where the architectural difference between
+# the two tools lives. Two stories fit this equally well:
+#
+# * In the *architectural* story, structural features trace AlphaMissense's inputs, so we are
+#   partly reading its design back out.
+# * In the *biological* story, structure really does drive pathogenicity, AlphaMissense picks
+#   that up, and ESM1b, which never sees a structure, has a real blind spot.
 #
 # Nothing here separates them, and no experimental ground truth for ABCA4 exists to settle it.
-# What has changed is that the worry now has a size and an interval instead of being a hedge.
+# What has changed is that the worry now has a size and an interval, where before it was only a
+# caveat.
 #
-# **The good news, and it is substantial.** Look at `Consurf_score`. Conservation explains
-# **35% of both tools' scores** — the strongest single relationship in the whole table — and its
-# asymmetry is −0.001, indistinguishable from zero. It is a powerful pathogenicity signal that
-# contributes *nothing* to direction.
+# ### What counts in its favour
+#
+# This part is substantial. Look at `Consurf_score`. Conservation explains **35% of both tools'
+# scores**, the strongest single relationship in the whole table, and its asymmetry is −0.001,
+# which can't be told apart from zero. It is a powerful pathogenicity signal that contributes
+# *nothing* to direction.
 #
 # That is the check this analysis most needed to pass. If the model were quietly predicting
 # pathogenicity while claiming to predict disagreement, conservation would dominate it. It does
 # not. The response variable is behaving the way Part 1.6 said it would.
 #
-# `MTR_score` gives a second piece of reassurance: it was proposed as a back door through which
-# population-frequency signal — which AlphaMissense was fine-tuned on — might re-enter. It
-# explains 0.2% of AlphaMissense and 0.1% of ESM1b. That door is shut.
+# `MTR_score` is reassuring as well. It was proposed as a back door through which
+# population-frequency signal, which AlphaMissense was fine-tuned on, might get back in. It
+# explains 0.2% of AlphaMissense and 0.1% of ESM1b, so that door is shut.
 
 # %% [markdown]
-# ### 📝 Learning checkpoints — Parts 3 to 5
+# ### Learning checkpoints for Parts 3 to 5
 #
-# 1. **We discarded roughly 72% of our variants — the ones both tools agreed on. Why is that
-#    correct here, when normally throwing away most of your data would be alarming?**
+# 1. We discarded roughly 72% of our variants, the ones both tools agreed on. Why is that
+#    correct here, when normally throwing away most of your data would be alarming?
 #
-# 2. **96.7% of the "Benign" labels come from gnomAD. Explain why that makes the predictor
-#    comparison in 3.5 unreliable as a verdict on which tool is better.**
+# 2. 96.7% of the "Benign" labels come from gnomAD. Explain why that makes the predictor
+#    comparison in 3.5 unreliable as a verdict on which tool is better.
 #
-# 3. **The feature selection removed 126 of 131 features without ever looking at the outcome.
-#    What would have gone wrong if we had instead kept whichever five predicted best?**
+# 3. The feature selection removed 126 of 131 features without ever looking at the outcome.
+#    What would have gone wrong if we had instead kept whichever five predicted best?
 #
-# 4. **`MTR_score` has a coefficient of +0.05 with a 95% interval of [−0.41, 0.53], and
-#    removing it from the model slightly *improves* performance. What should we conclude?**
+# 4. `MTR_score` has a coefficient of +0.05 with a 95% interval of [−0.41, 0.53], and removing
+#    it from the model slightly *improves* performance. What should we conclude?
 #
-# 5. **When gnomAD variants were added, no coefficient changed sign, but section 3.5 showed
-#    gnomAD variants behave very differently from ClinVar ones. Are those two findings
-#    contradictory?**
+# 5. When gnomAD variants were added, no coefficient changed sign, but section 3.5 showed
+#    gnomAD variants behave very differently from ClinVar ones. Do those two findings
+#    contradict each other?
 #
 # ---
 #
-# **Answers:**
+# #### Answers
 #
 # 1. The question is *what drives disagreement*. Variants the tools agree on carry no
-#    information about that, so they are irrelevant rather than discarded evidence.
+#    information about that, so they are irrelevant to the question, and leaving them out
+#    loses no evidence.
 # 2. AlphaMissense was trained using population observation as its benign signal. Testing it
 #    against a benign class defined by population observation partly tests whether it
 #    reproduces its own training data.
 # 3. Selecting features by predictive performance means using the outcome to make the choice.
 #    The resulting model looks better than it is and typically fails to replicate.
 # 4. That it contributes nothing. The interval includes zero and the ablation shows no
-#    predictive value — report it as a null result rather than a small effect.
+#    predictive value, so we report it as a null result and don't call it a small effect.
 # 5. No. They answer different questions. gnomAD changes **which** variants become discordant
-#    (composition); it does not change **why** they become discordant (the feature
-#    relationship). Both can be true simultaneously.
+#    (composition). It does not change **why** they become discordant (the feature
+#    relationship). Both can be true at once.
 
 # %% [markdown]
 # ---
-# # Part 6 — Discussion and Limitations
+# # Part 6: Discussion and Limitations
 #
 # ## 6.1 What we found
 #
-# > **Headline:** the direction of disagreement between AlphaMissense and ESM1b is
-# > **predictable from biophysics** — ROC-AUC **0.821 ± 0.075**.
+# > The direction of disagreement between AlphaMissense and ESM1b is **predictable from
+# > biophysics**, with ROC-AUC **0.821 ± 0.075**.
 #
-# In the terms of Part 2.10, that means: pick one AM-direction and one ESM-direction variant
-# at random, and the model ranks them correctly about 82% of the time. Disagreements are
-# **systematic**, not noise. That is the project's central claim and it holds.
+# In the terms of Part 2.10, if you pick one AM-direction and one ESM-direction variant at
+# random, the model ranks them correctly about 82% of the time. The disagreements are
+# **systematic** and don't behave like noise. That is the project's central claim, and it holds.
 #
-# ### One structural prediction held; the other now falls just short
+# ### One structural prediction held, and the other now falls just short
 #
 # | We predicted | Result |
 # |---|---|
-# | Destabilising variants → AM-direction | ✅ **Confirmed** (β = −1.02, interval excludes 0, sign stability 1.000) |
-# | Buried positions → AM-direction | ❌ **Not confirmed** — points the predicted way (β = +0.35), but the interval reaches zero |
-# | Conserved positions → ESM-direction | ❌ **Not confirmed** — and leans the *opposite* way |
-# | Constrained regions → ESM-direction | ❌ **Not confirmed** — interval includes zero |
+# | Destabilising variants → AM-direction | **Confirmed** (β = −1.02, interval excludes 0, sign stability 1.000) |
+# | Buried positions → AM-direction | **Not confirmed**. It points the predicted way (β = +0.35), but the interval reaches zero |
+# | Conserved positions → ESM-direction | **Not confirmed**, and it leans the *opposite* way |
+# | Constrained regions → ESM-direction | **Not confirmed**, because the interval includes zero |
 #
-# **The stability prediction held. Burial, which held on the larger cohort used before the
-# dataset was redefined, now falls just short. No evolutionary prediction held.**
+# The stability prediction held. Burial, which held on the larger cohort used before the
+# dataset was redefined, now falls just short. None of the evolutionary predictions held.
 #
-# `DDmut_score` dominates: removing it costs 0.188 of AUC, nearly ten times any other feature.
-# Protein destabilisation is the single strongest driver of a variant landing in the
-# AlphaMissense direction.
+# `DDmut_score` dominates. Removing it costs 0.188 of AUC, nearly ten times as much as any
+# other feature. Protein destabilisation is the single strongest driver of a variant landing in
+# the AlphaMissense direction.
 #
-# ### Why burial fell short — and why that is not a reversal
+# ### Why burial fell short, and why that isn't a reversal
 #
 # Burial's estimate hardly moved (+0.40 before the redefinition, +0.35 now), but its interval
-# widened until it touched zero. With 28 independent positions instead of 52, every interval is
-# wider: this is exactly the risk Part 2.8 described when we chose to keep all five features.
-# In the with-gnomAD arm, which has more data, burial's interval clears zero again — but that
-# arm is a robustness check, not the test, so by our own rule burial is *not confirmed*.
-# "Not confirmed" is not "shown to be wrong".
+# widened until it touched zero. With 28 independent positions instead of 52, every interval
+# is wider. This is the risk Part 2.8 described when we chose to keep all five features. In
+# the with-gnomAD arm, which has more data, burial's interval clears zero again. That arm is a
+# robustness check and not the test, though, so by our own rule burial is *not confirmed*.
+# Not confirmed doesn't mean shown to be wrong.
 #
 # ### The unexpected result, and how hard we tried to break it
 #
-# Conservation came out backwards: **more conserved positions tend toward AM-direction**, when
+# Conservation came out backwards. **More conserved positions tend toward AM-direction**, when
 # we predicted ESM-direction.
 #
-# Before reporting that, we attacked it (5.1):
+# Before reporting that, we tried to knock it down (5.1):
 #
-# - Removed it → the structural results were unaffected, so it isn't propping them up
-# - Fitted it in the simplest possible model → the effect **weakened but stayed clear of zero**
-# - Re-encoded conservation four different ways, including a measure from a **completely
-#   different tool** → the three ConSurf-based encodings agreed in direction, and four of the
-#   five excluded zero
+# - We removed it, and the structural results were unaffected, so it isn't propping them up.
+# - We fitted it in the simplest possible model, and the effect **weakened but stayed clear of
+#   zero**.
+# - We re-encoded conservation four different ways, including a measure from a **completely
+#   different tool**. The three ConSurf-based encodings agreed in direction, and four of the
+#   five excluded zero.
 #
-# It survived everything. But:
+# It survived everything, but with three limits:
 #
-# - It is **small** — well under half the size of the stability effect
-# - It **does not reach significance in our primary arm**
-# - Its predictive contribution is essentially **zero** (removing it changes AUC by 0.002)
+# - It is **small**, well under half the size of the stability effect.
+# - It **does not reach significance in our primary arm**.
+# - Its predictive contribution is essentially **zero** (removing it changes AUC by 0.002).
 #
-# > **So the honest summary:** a real, reproducible, directionally consistent association that
-# > is too small to matter for prediction, and which by our own pre-registered rule counts as
-# > **exploratory** rather than confirmatory.
+# > So it is a real, reproducible association that points the same way every time. It is too
+# > small to matter for prediction, and by our own pre-registered rule it counts as
+# > **exploratory**, not confirmatory.
 #
-# ### gnomAD: changes who, not why
+# ### gnomAD changes who, not why
 #
 # Adding gnomAD variants produced **zero sign flips** and a near-identical AUC. Yet section 3.5
-# showed gnomAD variants behave very differently — AlphaMissense calls only 18.8% of them
-# pathogenic versus 59.0% of LOVD variants.
+# showed gnomAD variants behave very differently: AlphaMissense calls only 18.8% of them
+# pathogenic, against 59.0% of LOVD variants.
 #
 # Both are true. AlphaMissense's frequency training changes **which** variants end up
-# discordant; it does not change **what biophysics distinguishes** the two directions.
+# discordant. It does not change **what biophysics distinguishes** the two directions.
 #
-# ### Four more checks — each written down before it was run
+# ### Four more checks, each written down before it was run
 #
-# The analysis plan promised two further robustness checks before anything was fitted, and
-# for a while neither had actually been run. That is worth admitting plainly, because a plan
-# that promises a check and stays quiet about skipping it is worse than one that never
-# promised it: a reader cannot tell "not needed" from "not done". When the dataset was
-# redefined, two more were added, because keeping five features on a smaller cohort needed
-# guarding. All four had their designs written down and saved *before* the results were seen:
+# The analysis plan promised two further robustness checks before anything was fitted, and for
+# a while neither had actually been run. We admit that openly, because a plan that promises a
+# check and stays quiet about skipping it is worse than one that never promised it. A reader
+# can't tell "not needed" from "not done". When the dataset was redefined, two more were added,
+# because keeping five features on a smaller cohort needed guarding. All four had their designs
+# written down and saved *before* the results were seen:
 #
-# * **Moving ESM1b's cutoff.** ESM1b's "pathogenic" line was set on a benchmark covering many
-#   genes, and for ABCA4 specifically it sits in an unusual place. So the whole analysis was
+# * The first moved ESM1b's cutoff. ESM1b's "pathogenic" line was set on a benchmark covering many
+#   genes, and for ABCA4 in particular it sits in an unusual place. So the whole analysis was
 #   repeated with the line moved to five different positions.
-# * **Swapping one feature.** One of the five features was chosen partly by a close call. So
+# * The second swapped one feature. One of the five features was chosen partly by a close call, so
 #   the runner-up was put in its place and everything refitted.
-# * **A stronger penalty.** Only small values of `C` allowed (Part 2.7), so no resample can
+# * The third used a stronger penalty. Only small values of `C` are allowed (Part 2.7), so no resample can
 #   loosen the model's restraint.
-# * **A different way of fitting.** Firth's correction, a method designed for small samples
-#   that needs no `C` at all.
+# * The fourth used a different way of fitting. Firth's correction is a method designed for small samples,
+#   and it needs no `C` at all.
 #
-# **Our confirmed finding survived all four checks** — destabilisation still points toward
-# AlphaMissense every time, with its interval clear of zero. But the *size* of the stability
-# effect moved around noticeably, which is exactly the warning from Part 2.8: with this much
-# data we can trust the direction of an effect, not its exact size.
+# Our confirmed finding **survived all four checks**. Destabilisation still points toward
+# AlphaMissense every time, with its interval clear of zero. The *size* of the stability effect
+# moved around noticeably, though, which is the warning from Part 2.8: with this much data we
+# can trust the direction of an effect but not its exact size.
 #
-# The numbers, and the full output, are in **sections 6.7 to 6.9 of the publication
-# edition** of this notebook, and in the "Cohort redefinition" section of `analysis_plan.md`.
-# They are not repeated here on purpose: every number written into a sentence is a number that
-# can quietly go out of date.
+# The numbers and the full output are in **sections 6.7 to 6.9 of the publication edition** of
+# this notebook, and in the "Cohort redefinition" section of `analysis_plan.md`. We don't
+# repeat them here, because every number written into a sentence is a number that can quietly
+# go out of date.
 
 # %% [markdown]
 # ## 6.2 What it might mean
 #
-# Interpretation is where over-claiming happens, so this section is deliberately hedged.
+# Interpretation is where over-claiming happens, so this section is careful to hedge.
 #
 # ### The structural result fits the mechanism
 #
-# AlphaMissense sees 3D structure; ESM1b does not. So it is unsurprising — and reassuring —
-# that variants damaging *for structural reasons* land in the AlphaMissense direction. The
-# model is detecting something real about how the two tools differ.
+# AlphaMissense sees 3D structure and ESM1b does not. So it is unsurprising, and reassuring,
+# that variants damaging *for structural reasons* land in the AlphaMissense direction. The model
+# is detecting something real about how the two tools differ.
 #
-# ### An extension that started speculative and has now been tested
+# ### An extension that started as speculation and has now been tested
 #
-# Part 2.3 established that ESM1b cannot see the binding pocket as a unit — the residues are
-# too far apart in sequence — while AlphaMissense can, because it crops by 3D distance.
+# Part 2.3 established that ESM1b cannot see the binding pocket as a unit, because the residues
+# are too far apart in sequence, while AlphaMissense can, because it crops by 3D distance.
 #
 # That predicts AM-direction enrichment wherever function depends on long-range contacts. An
 # earlier version of this notebook noted that the ECD1 numbers looked consistent with it, and
 # said plainly that we had not tested it. **We have now**, and the results are below. They are
-# still exploratory — run after the confirmatory analysis was locked, and deliberately not
-# added to the model — but they are measured rather than eyeballed.
+# still exploratory, because they were run after the confirmatory analysis was locked and were
+# deliberately kept out of the model. But they are measured, where before we were judging by
+# eye.
 #
 # Domain boundaries come from UniProt (accession P78363) and the per-residue confidence values
 # from AlphaFold, both cached in `external/` with URLs, access dates and checksums recorded.
-# The computation is `exploratory_ecd1.py`; it runs here rather than being copied in, so the
+# The computation is `exploratory_ecd1.py`. It runs here instead of being copied in, so the
 # numbers cannot drift away from the code that produced them.
 
 # %%
@@ -3511,94 +3518,100 @@ import exploratory_ecd1 as ecd1
 ecd1.report()
 
 # %% [markdown]
-# **What that shows, in order.**
+# ### What that output shows, in order
 #
-# **1 and 2 — the concentration is real and large.** 23 of the 28 AM-direction positions sit in
-# ECD1: well over half of ECD1's positions against under a tenth everywhere else, and a p-value
-# with eight zeros after the decimal point. This is not a subtle trend.
+# Items 1 and 2 in that output show that the concentration is real and large. 23 of the 28 AM-direction
+# positions sit in ECD1. That is well over half of ECD1's positions, against under a tenth
+# everywhere else, with a p-value that has eight zeros after the decimal point. This is not a
+# subtle trend.
 #
-# **3 — it is ECD1, not "being extracellular".** ECD2 is the other large lumenal domain, same
-# side of the membrane, same general character. It looks far more like the rest of the protein
-# than like ECD1. So no explanation that appeals only to topology works.
+# Item 3 shows that it is about ECD1 itself, and being outside the membrane is not enough to
+# explain it. ECD2 is the other large lumenal domain, on the same side of the membrane and of
+# the same general character. It looks far more like the rest of the protein than like ECD1,
+# so no explanation that appeals only to topology works.
 #
-# **4 — the conservation story, with the tautological half marked.** ECD1 is less conserved
-# than the rest of ABCA4. ESM1b being relaxed there is close to circular, since ESM1b and
-# ConSurf measure overlapping things. The informative part is that **AlphaMissense does not
-# relax there**, even though it tracks conservation just as tightly overall. Something outside
-# the evolutionary signal is holding its scores up.
+# Item 4 is the conservation story, and half of it is circular. ECD1 is less conserved than the
+# rest of ABCA4. That ESM1b relaxes there is close to circular, since ESM1b and ConSurf measure
+# overlapping things. The informative part is that **AlphaMissense does not relax there**, even
+# though overall it tracks conservation just as tightly. Something outside the evolutionary
+# signal is holding its scores up.
 #
-# **5 and 6 — it is not an AlphaFold artefact, which was the obvious objection.** If AlphaFold
+# Items 5 and 6 rule out an AlphaFold artefact, which was the obvious objection. If AlphaFold
 # were simply unsure about ECD1, AlphaMissense's behaviour there would mean little. ECD1 *is*
-# modestly less confident — but adding ECD1 on top of pLDDT still gains most of what ECD1
-# gains alone, so confidence accounts for only a small part of it.
+# modestly less confident, but adding ECD1 on top of pLDDT still gains most of what ECD1 gains
+# alone, so confidence accounts for only a small part of it.
 #
-# **Two candidate mechanisms remain, and they are not exclusive.** The long-range-contact
-# argument from Part 2.3, and the conservation asymmetry above. Neither is tested against the
-# other here.
+# That leaves two candidate mechanisms, and both can be true at once. One is the long-range
+# contact argument from Part 2.3, and the other is the conservation asymmetry above. Neither is
+# tested against the other here.
 #
-# **What this does not settle** is the same fork as the circularity diagnostic: whether
-# AlphaMissense is seeing real structure that a sequence-only model misses, or is reflecting
-# its own structural inputs. There is no ABCA4 ground truth to decide it.
+# It leaves open the same question as the circularity diagnostic: whether AlphaMissense is
+# seeing real structure that a sequence-only model misses, or is reflecting its own structural
+# inputs. There is no ABCA4 ground truth to decide it.
 #
 # ### Why the conservation result might run backwards
 #
-# We predicted conserved positions would go ESM-direction. We have no confirmed explanation
-# for why they don't. Two possibilities, both untested:
+# We predicted conserved positions would go ESM-direction. We have no confirmed explanation for
+# why they don't. There are two possibilities, both untested:
 #
-# 1. **Conserved positions are often also structurally important.** Evolution protects
-#    residues that hold the fold together — so conservation may be partly a *proxy* for the
-#    structural signal AlphaMissense detects, rather than an independent evolutionary one.
-# 2. **ESM1b's windowing may weaken its conservation signal specifically in ABCA4**, because
-#    the protein exceeds its context limit by more than double.
+# 1. Conserved positions are often also structurally important. Evolution protects residues
+#    that hold the fold together, so conservation may be partly a *stand-in* for the structural
+#    signal AlphaMissense detects, and not an independent evolutionary signal at all.
+# 2. ESM1b's windowing may weaken its conservation signal specifically in ABCA4, because the
+#    protein is more than twice as long as its context limit.
 #
-# Both are speculation. They are stated to be useful, not to be believed.
+# Both are speculation. We state them because they may be useful, and we don't ask anyone to
+# believe them.
 
 # %% [markdown]
 # ## 6.3 Limitations
 #
-# Stated plainly, because a paper that lists its own weaknesses is more trustworthy than one
-# that doesn't.
+# We state these plainly, because a paper that lists its own weaknesses is more trustworthy
+# than one that doesn't.
 #
-# **0. The pre-registration cannot be independently verified.** *(Added after external review —
-# and the most damaging criticism available against this work.)*
+# ### 0. The pre-registration cannot be independently verified
 #
-# The plan, including the predicted coefficient signs, genuinely was fixed before any model was
-# fitted. But version control was initialised **after** the analysis was complete, so the first
-# commit contains the plan, the code and already-executed figures together. **No versioned state
-# exists in which the plan predates the results.**
+# *(Added after external review. This is the most damaging criticism of this work.)*
 #
-# This cannot be repaired — backdating commits would be fabrication. A reader who requires a
-# verifiable pre-registration is entitled to treat every "confirmatory" result here as
-# exploratory.
+# The plan, including the predicted coefficient signs, really was fixed before any model was
+# fitted. But version control was set up **after** the analysis was complete, so the first
+# commit contains the plan, the code and already-executed figures together. **No versioned
+# state exists in which the plan predates the results.**
 #
-# > **The lesson, stated plainly because it is the useful part:** a pre-registration that isn't
-# > timestamped by something outside your own control isn't really a pre-registration. Deposit
-# > it (OSF, AsPredicted) or at minimum commit it **before the first model runs.** It costs
-# > nothing at the time and is impossible to recover afterwards.
+# This cannot be repaired, because backdating commits would be fabrication. A reader who
+# requires a verifiable pre-registration is entitled to treat every "confirmatory" result here
+# as exploratory.
 #
-# **0b. The headline result is partly circular, and 5.9 measures how much.**
-# *(Added after external review; quantified afterwards.)*
+# > The useful lesson is that a pre-registration isn't really one unless something outside your
+# > own control timestamps it. Deposit it (OSF, AsPredicted), or at minimum commit it **before
+# > the first model runs**. It costs nothing at the time and is impossible to recover afterwards.
+#
+# ### 0b. The headline result is partly circular, and 5.9 measures how much
+#
+# *(Added after external review, and quantified afterwards.)*
 #
 # `DDmut_score` and `HH:1.50` are both derived from **protein structure**. AlphaMissense
-# **conditions on** protein structure — and the spatial-cropping finding in Part 2.2 makes that
-# dependence stronger, not weaker.
+# **conditions on** protein structure, and the spatial-cropping finding in Part 2.2 makes that
+# dependence stronger.
 #
-# Section 5.9 puts a number on it. Both structural features — the confirmed one and burial —
-# explain AlphaMissense's own scores significantly better than ESM1b's; the structural pair by
-# 0.099 [0.068, 0.134] in R2. The confirmed result sits exactly where the architectural
-# difference between the tools lives.
+# Section 5.9 puts a number on it. Both structural features, the confirmed one and burial,
+# explain AlphaMissense's own scores significantly better than ESM1b's. The structural pair
+# does so by 0.099 [0.068, 0.134] in R2. The confirmed result sits exactly where the
+# architectural difference between the tools lives.
 #
-# This analysis still cannot distinguish *"AlphaMissense responds to structural damage"* from
+# This analysis still cannot tell *"AlphaMissense responds to structural damage"* apart from
 # *"structure-derived features recover AlphaMissense's internal representation"*. Separating
-# them would need features not derived from the same predicted structure — experimentally
-# measured stability, for instance.
+# them would need features that are not derived from the same predicted structure, such as
+# experimentally measured stability.
 #
 # Two findings limit the damage, and both come from the same diagnostic. Conservation explains
-# 35% of **both** tools' variance while contributing nothing directional, so the model is not
+# 35% of **both** tools' variance while contributing nothing to direction, so the model is not
 # measuring pathogenicity in disguise. And `MTR_score` carries no detectable population signal
-# from either tool, closing the second route review proposed.
+# from either tool, which closes the second route the review proposed.
 #
-# **0c. The sign-convention corrections were asymmetric.** *(Added after external review.)*
+# ### 0c. The sign-convention corrections were lopsided
+#
+# *(Added after external review.)*
 #
 # On the cohort this was first run on, correcting the conventions (Part 2.5) changed three
 # verdicts, and **two of the three favoured us**. On the current cohort it changes one, and it
@@ -3606,98 +3619,112 @@ ecd1.report()
 #
 # | Feature | Under the original signs | After correction |
 # |---|---|---|
-# | `DDmut_score` | contradicted | ✅ **confirmed** |
+# | `DDmut_score` | contradicted | **confirmed** |
 # | `MTR_score` | inconclusive | inconclusive |
 # | `Consurf_score` | inconclusive (estimate appeared to match) | inconclusive (estimate opposes) |
 #
-# The correction was made on documentary grounds, and the outcome played no part in it. But an
-# earlier version of this notebook highlighted the ConSurf correction — the one that *hurt* —
-# as evidence of rigour, without mentioning that the others **converted a contradicted
-# headline into a confirmed one**. The reader should be told which way it moved the result.
+# The correction was made because of what the documentation says, and the outcome played no
+# part in it. But an earlier version of this notebook highlighted the ConSurf correction, the
+# one that *hurt*, as evidence of rigour, without mentioning that the others **turned a
+# contradicted headline into a confirmed one**. The reader should be told which way it moved
+# the result.
 #
-# **1. The sample is small.** 40 variants in the minority class, at only 28 independent
-# positions — fewer than the rule of ten per feature allows for our five features (Part 2.8).
-# Keeping five anyway widens every interval: the stability effect's runs from −2.20 to −0.08,
-# and burial's now reaches zero. We are confident of the *direction* of the stability effect,
-# much less so of its *magnitude*.
+# ### 1. The sample is small
 #
-# **2. There is no ground truth.** No laboratory has measured the effect of thousands of ABCA4
-# variants, so when the tools disagree we cannot say who is right. We study the disagreement's
-# structure, not its resolution.
+# There are 40 variants in the minority class, at only 28 independent positions. That is fewer
+# than the rule of ten per feature allows for our five features (Part 2.8). Keeping five anyway
+# widens every interval. The stability effect's runs from −2.20 to −0.08, and burial's now
+# reaches zero. We are confident of the *direction* of the stability effect, and much less so
+# of its *size*.
 #
-# **3. The labels shape the cohort, and the benign ones are frequency-derived.** Since the
-# dataset was redefined, only labelled variants are analysed (VUS are removed), so the labels
-# decide who is in the cohort — though they still play no part in defining our outcome. And
-# 96.7% of the benign labels come from gnomAD, so the descriptive comparison in 3.5 cannot
-# settle which tool is better.
+# ### 2. There is no ground truth
 #
-# **4. One protein.** Everything here is ABCA4. Whether the same features predict disagreement
-# in other genes is unknown, and ABCA4 is unusual: very long, highly structured, and with an
-# unusually well-characterised disease association.
+# No laboratory has measured the effect of thousands of ABCA4 variants, so when the tools
+# disagree we cannot say who is right. We study how the disagreement is structured, and we
+# cannot resolve it.
 #
-# **5. `Envision_deltaPI` was originally mis-labelled** — now resolved, but worth understanding.
-# It measures the *direction* of a charge change, not its *severity*, despite sitting in a
-# group we had named "physicochemical severity". We found this after seeing the coefficient, so
-# correcting the measurement would have been improper (Part 2.12). Instead we corrected the
-# label and ran the absolute version as a declared post-hoc sensitivity (5.2.4). On the current
-# cohort neither version is distinguishable from zero. **The remaining limitation is that the group's pre-registered predicted sign was
-# justified by "severity", so it cannot be scored as confirmed — the analysis marks it `n/a`.**
+# ### 3. The labels shape the cohort, and the benign ones come from frequency
 #
-# **6. Feature provenance is unconfirmed.** The tools that generated the 137 biophysical
-# columns are inferred from column names, not documented. This doesn't affect the analysis,
-# but it does mean we cannot yet cite those tools in a methods section.
+# Since the dataset was redefined, only labelled variants are analysed (VUS are removed), so
+# the labels decide who is in the cohort, although they still play no part in defining our
+# outcome. And 96.7% of the benign labels come from gnomAD, so the descriptive comparison in
+# 3.5 cannot settle which tool is better.
 #
-# **7. ESM1b has no proteome-wide baseline here.** It calls 61.3% of possible ABCA4
-# substitutions pathogenic, which seems high — but we have nothing to compare it against.
-# AlphaMissense's own figures (43.0% on ABCA4 versus 32% genome-wide) suggest ABCA4 really is
-# constrained, so the elevation is not purely an artefact — but we cannot separate genuine
-# constraint from the windowing effect without that baseline.
+# ### 4. One protein
+#
+# Everything here is ABCA4. Whether the same features predict disagreement in other genes is
+# unknown, and ABCA4 is unusual: very long, highly structured, and with an unusually
+# well-characterised disease association.
+#
+# ### 5. `Envision_deltaPI` was originally mislabelled
+#
+# This is now resolved, but it is useful to understand. The feature measures the *direction*
+# of a charge change and not its *severity*, despite sitting in a group we had named
+# "physicochemical severity". We found this after seeing the coefficient, so correcting the
+# measurement would have been improper (Part 2.12). We corrected the label instead and ran the
+# absolute version as a sensitivity check, declared as decided after the fact (5.2.4). On the
+# current cohort neither version can be told apart from zero. **What remains is that the
+# group's pre-registered predicted sign was justified by "severity", so it cannot be scored as
+# confirmed, and the analysis marks it `n/a`.**
+#
+# ### 6. Where the features came from is unconfirmed
+#
+# The tools that generated the 137 biophysical columns are inferred from column names and are
+# not documented. This doesn't affect the analysis, but it does mean we cannot yet cite those
+# tools in a methods section.
+#
+# ### 7. ESM1b has no proteome-wide baseline here
+#
+# ESM1b calls 61.3% of possible ABCA4 substitutions pathogenic, which seems high, but we have
+# nothing to compare it against. AlphaMissense's own figures (43.0% on ABCA4 against 32%
+# genome-wide) suggest ABCA4 really is constrained, so the elevation is not purely an artefact.
+# Without that baseline, though, we cannot separate real constraint from the windowing effect.
 
 # %% [markdown]
 # ## 6.4 What would settle the open questions
 #
-# Ordered by how much they'd add relative to effort.
+# These are ordered by how much each would add for the effort it takes.
 #
 # | # | What | Would settle |
 # |---|---|---|
 # | 1 | **ESM1b's genome-wide pathogenic-call rate** | Whether 61.3% on ABCA4 is unusual. One number. |
 # | 2 | **Confirm the feature-generation pipeline** | Whether the tool citations are correct. One conversation. |
 # | 3 | **Repeat on other ABC transporters** (ABCA1, ABCA7) | Whether this generalises beyond ABCA4, controlling for length and family |
-# | 4 | **A deep mutational scan of ABCA4** | Everything — it would provide the ground truth that does not currently exist |
+# | 4 | **A deep mutational scan of ABCA4** | Everything, because it would provide the ground truth that does not currently exist |
 # | 5 | **Test the long-range-contact hypothesis directly** | Whether the 3D-versus-sequence cropping asymmetry really drives AM-direction |
 #
-# Item 4 is the one that would transform this from an analysis of two predictors into an
-# analysis of the protein. It is also, by a wide margin, the most expensive.
+# Item 4 would turn this from an analysis of two predictors into an analysis of the protein.
+# It is also by far the most expensive.
 
 # %% [markdown]
-# ### 📝 Learning checkpoints — Part 6
+# ### Learning checkpoints for Part 6
 #
-# 1. **The conservation result survived every robustness check we threw at it, yet we still
-#    call it exploratory rather than confirmatory. Justify that.**
+# 1. The conservation result survived every robustness check we threw at it, yet we still call
+#    it exploratory rather than confirmatory. Justify that.
 #
-# 2. **We report ROC-AUC 0.821 as the headline. Explain to someone with no statistics
-#    background what that number means, without using the words "area" or "curve".**
+# 2. We report ROC-AUC 0.821 as the headline. Explain to someone with no statistics background
+#    what that number means, without using the words "area" or "curve".
 #
-# 3. **Limitation 5 says the `deltaPI` result is "real but the label on it was wrong". What
-#    exactly was wrong, and why didn't we simply fix the feature?**
+# 3. Limitation 5 says the `deltaPI` label was wrong. What exactly was wrong, and why didn't we
+#    simply fix the feature?
 #
 # ---
 #
-# **Answers:**
+# #### Answers
 #
-# 1. Because it does not reach significance in the pre-registered primary specification.
-#    Robustness under probing shows an effect is not an artefact; it does not move a result
-#    across a pre-registration boundary that was set in advance.
+# 1. It does not reach significance in the pre-registered primary specification. Surviving
+#    robustness checks shows an effect is not an artefact. It does not move a result across a
+#    boundary that was set in advance.
 # 2. Pick one variant of each type at random. The model gives the AM-direction one a higher
 #    score about 82 times out of 100.
-# 3. The feature measures the direction of a charge change (more basic / less basic), not how
-#    large the change is. The group was named "severity", which implies magnitude. We didn't
-#    swap in the absolute value because we only noticed after seeing the coefficient — so the
-#    change would have been triggered by the result.
+# 3. The feature measures the direction of a charge change (more basic or less basic), and says
+#    nothing about how large the change is. The group was named "severity", which implies size.
+#    We didn't swap in the absolute value because we only noticed after seeing the coefficient,
+#    so the change would have been triggered by the result.
 
 # %% [markdown]
 # ---
-# # Part 7 — Consolidated review
+# # Part 7: Consolidated review
 #
 # ## 7.1 Glossary
 #
@@ -3712,12 +3739,12 @@ ecd1.report()
 # | **Benign** | A variant that does not cause disease |
 # | **Conservation** | How unchanged a position has stayed across species over evolution |
 # | **Domain** | A region of a protein that folds independently and does a specific job |
-# | **Hypomorphic** | A variant that partially reduces function rather than abolishing it — often common in the population yet still disease-causing |
+# | **Hypomorphic** | A variant that partially reduces function rather than abolishing it; often common in the population yet still disease-causing |
 # | **Missense variant** | A DNA change that swaps one amino acid for another |
 # | **Pathogenic** | A variant that causes disease |
 # | **Stargardt disease** | Inherited childhood-onset blindness caused by ABCA4 failure |
 # | **Transmembrane helix** | A protein stretch passing through a membrane; mostly water-repelling |
-# | **VUS** | Variant of Uncertain Significance — nobody knows if it causes disease |
+# | **VUS** | Variant of Uncertain Significance; nobody knows if it causes disease |
 # | **ΔΔG** | Change in folding stability caused by a substitution, in kcal/mol |
 #
 # ### The two predictors
@@ -3728,7 +3755,7 @@ ecd1.report()
 # | **ESM1b** | Protein language model; uses sequence patterns learned from 250M proteins |
 # | **AM-direction** | AlphaMissense says pathogenic, ESM1b says benign |
 # | **ESM-direction** | ESM1b says pathogenic, AlphaMissense says benign |
-# | **LLR** | Log-likelihood ratio — ESM1b's score; negative means the swap looks wrong |
+# | **LLR** | Log-likelihood ratio, ESM1b's score; negative means the swap looks wrong |
 # | **Discordant** | The two tools disagree about this variant |
 #
 # ### Statistics
@@ -3741,74 +3768,74 @@ ecd1.report()
 # | **Confidence interval** | The plausible range for a quantity; if it excludes zero, the direction is reliable |
 # | **Confirmatory** | Predicted in advance, then tested |
 # | **Cross-validation** | Repeatedly training on part of the data and testing on the rest |
-# | **EPV** | Events per variable — roughly 10 minority-class examples needed per feature |
+# | **EPV** | Events per variable; roughly 10 minority-class examples needed per feature |
 # | **Exploratory** | Noticed after looking at the data; a hypothesis, not a conclusion |
 # | **Leakage** | Information about the test data reaching the model during training |
 # | **Log-odds** | log(p / (1−p)); the scale logistic regression works on |
-# | **MCC** | A single accuracy-like score that stays honest under class imbalance |
+# | **MCC** | A single accuracy-like score that stays fair under class imbalance |
 # | **Multicollinearity** | Features carrying the same information, making coefficients unstable |
 # | **Overfitting** | Memorising the training data instead of learning the pattern |
 # | **Regularisation (L2)** | Penalising large coefficients to prevent overfitting |
 # | **ROC-AUC** | Probability the model ranks a random positive above a random negative |
 # | **Standardisation** | Rescaling features to mean 0, spread 1, so they are comparable |
-# | **VIF** | Variance Inflation Factor — how redundant a feature is, given the others |
+# | **VIF** | Variance Inflation Factor; how redundant a feature is, given the others |
 #
 # ## 7.2 Common misunderstandings
 #
-# **"The model predicts whether a variant is pathogenic."** It does not. It predicts *which
-# tool calls it pathogenic*, given that they disagree.
+# *"The model predicts whether a variant is pathogenic."* It does not. It predicts *which tool
+# calls it pathogenic*, given that they disagree.
 #
-# **"A confirmed coefficient means we know the true effect size."** No. The interval for
-# `DDmut_score` spans −2.20 to −0.08 — a more-than-twentyfold range. We are confident of the
-# direction, not the magnitude.
+# *"A confirmed coefficient means we know the true effect size."* No. The interval for
+# `DDmut_score` spans −2.20 to −0.08, a more than twentyfold range. We are confident of the
+# direction but not the size.
 #
-# **"The conservation result contradicts the prediction, so the prediction was wrong."**
-# Careful. It is not confirmed in the primary analysis, and its exploratory reversal is small.
-# "Not confirmed" and "confirmed to be the opposite" are different claims.
+# *"The conservation result contradicts the prediction, so the prediction was wrong."* Be
+# careful here. It is not confirmed in the primary analysis, and its exploratory reversal is
+# small. "Not confirmed" and "confirmed to be the opposite" are different claims.
 #
-# **"A bigger coefficient means a more important feature."** Only because we standardised
-# first. On raw, differently-scaled features, coefficient size means nothing.
+# *"A bigger coefficient means a more important feature."* That holds only because we
+# standardised first. On raw features with different scales, coefficient size means nothing.
 #
-# **"Zero sign flips when adding gnomAD means gnomAD doesn't matter."** It means gnomAD
-# doesn't change the *feature relationships*. It demonstrably changes *which variants become
+# *"Zero sign flips when adding gnomAD means gnomAD doesn't matter."* It means gnomAD doesn't
+# change the *feature relationships*. It clearly does change *which variants become
 # discordant*.
 #
 # ## 7.3 Integrative questions
 #
-# These span multiple parts. If you can answer them, you have understood the notebook.
+# These span several parts. If you can answer them, you have understood the notebook.
 #
-# 1. **Trace the full chain** from "ESM1b has a 1,022-amino-acid window" to "we expect
+# 1. Trace the full chain from "ESM1b has a 1,022-amino-acid window" to "we expect
 #    AM-direction enrichment at the binding pocket". How many separate facts does the argument
 #    depend on?
 #
-# 2. **Design the sabotage.** If you wanted this analysis to produce an impressive but false
-#    result, which single decision would you change, and which safeguard would stop you?
+# 2. Suppose you wanted this analysis to produce an impressive but false result. Which single
+#    decision would you change, and which safeguard would stop you?
 #
-# 3. **A reviewer says: "your minority class is only 40 variants — this is underpowered and
-#    should not be published."** Write a two-sentence response that neither dismisses the
+# 3. A reviewer says the minority class is only 40 variants, so the study is underpowered and
+#    should not be published. Write a two-sentence response that neither dismisses the
 #    criticism nor abandons the result.
 #
-# 4. **Why is it methodologically important that the feature-selection procedure never sees
-#    the outcome variable, given that we later fit a model that obviously does see it?**
+# 4. Why does it matter that the feature-selection procedure never sees the outcome variable,
+#    given that we later fit a model that obviously does see it?
 #
-# 5. **Suppose the gnomAD comparison had shown `DDmut_score` flipping from −1.02 to +0.40.**
-#    What would that have implied, and how would it have changed the conclusions?
+# 5. Suppose the gnomAD comparison had shown `DDmut_score` flipping from −1.02 to +0.40. What
+#    would that have implied, and how would it have changed the conclusions?
 
 # %% [markdown]
 # ---
 # ## End of notebook
 #
-# **What was established:** the direction of AlphaMissense/ESM1b disagreement in ABCA4 is
-# predictable from biophysical properties (ROC-AUC 0.821 ± 0.075), driven primarily by protein
-# destabilisation. Burial points the same way but, on the redefined cohort, falls short of
-# confirmation.
+# We established that the direction of AlphaMissense/ESM1b disagreement in ABCA4 can be
+# predicted from biophysical properties (ROC-AUC 0.821 ± 0.075), and that protein
+# destabilisation drives it more than anything else. Burial points the same way but, on the
+# redefined cohort, falls short of confirmation.
 #
-# **What remains open:** why conservation behaves opposite to prediction, whether this
-# generalises beyond ABCA4, and — underneath everything — which tool is actually right, which
-# no amount of modelling can answer without experimental data that does not yet exist.
+# Three things remain open: why conservation behaves opposite to prediction, whether this
+# generalises beyond ABCA4, and, underneath everything, which tool is actually right. No amount
+# of modelling can answer that last one without experimental data that does not yet exist.
 #
-# **Reproducing this:** run every cell top to bottom. The reproducibility record in Part 3.1
-# prints the package versions and input file checksums; if those match, your numbers will match
+# To reproduce this, run every cell top to bottom. The reproducibility record in Part 3.1
+# prints the package versions and input file checksums. If those match, your numbers will match
 # the ones discussed in Parts 5 and 6.
 
 # %% [markdown]
