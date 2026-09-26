@@ -1,7 +1,7 @@
 # Modelling the direction of AlphaMissense/ESM1b disagreement in ABCA4
 
 AlphaMissense and ESM1b are two computational predictors of whether a missense variant causes
-disease. On **ABCA4** — the gene behind Stargardt disease — they disagree about **28% of
+disease. On **ABCA4**, the gene behind Stargardt disease, they disagree about **28% of
 variants** at their published thresholds.
 
 This project asks **which biophysical properties predict the direction of that disagreement**:
@@ -9,7 +9,7 @@ whether AlphaMissense calls a variant pathogenic and ESM1b does not, or the reve
 
 > **The response variable is the direction of disagreement, not pathogenicity.** This analysis
 > does not predict whether variants cause disease, and it cannot determine which predictor is
-> correct — there is no experimental ground truth for ABCA4.
+> correct, because there is no experimental ground truth for ABCA4.
 
 ---
 
@@ -27,20 +27,20 @@ AlphaMissense direction.
 
 **Not confirmed**: burial, which was confirmed on the larger cohort used before 2026-09-24 and
 still points the predicted way, but whose interval now reaches zero; and both evolutionary
-predictions. Conservation shows specification-dependent evidence of running *opposite* to
-prediction — reported as exploratory.
+predictions. Depending on how it is specified, conservation shows some evidence of running
+*opposite* to prediction. That is reported as exploratory.
 
-**Robustness** (pre-registered): the confirmed sign survives all four sensitivity analyses —
-five ESM1b thresholds, a group-5 substitution, stronger shrinkage and a Firth-penalised fit —
-while its magnitude moves (publication edition §6.7–6.9).
+**Robustness** (pre-registered): the confirmed sign survives all four sensitivity analyses
+(five ESM1b thresholds, a group-5 substitution, stronger shrinkage and a Firth-penalised fit),
+though its magnitude moves (publication edition §6.7–6.9).
 
-The cohort was redefined on 2026-09-24 on supervisor instruction — Cornelis et al. included, VUS
-excluded from every cohort — which leaves five features at 5.6 events per variable. See
-[Cohort construction](#cohort-construction).
+The cohort was redefined on 2026-09-24 on supervisor instruction. Cornelis et al. is included
+and VUS are excluded from every cohort, which leaves five features at 5.6 events per variable.
+See [Cohort construction](#cohort-construction).
 
-⚠️ **Read the limitations before citing anything.** The pre-registration cannot be independently
-verified (see below), and the structural result is partly circular — measured, not merely
-suspected: see the limitation below for how much.
+⚠️ Read the limitations before citing anything. The pre-registration cannot be independently
+verified (see below), and the structural result is partly circular. The circularity has been
+measured, and the limitation below says by how much.
 
 ---
 
@@ -51,16 +51,16 @@ produce identical numbers, and `test_equivalence.py --notebooks` checks that the
 
 | Notebook | For | Assumes |
 |---|---|---|
-| **`ABCA4_discordance_analysis_PUBLICATION.ipynb`** | examiners and reviewers — methods, results, robustness, limitations | familiarity with the field |
+| **`ABCA4_discordance_analysis_PUBLICATION.ipynb`** | examiners and reviewers: methods, results, robustness, limitations | familiarity with the field |
 | **`ABCA4_discordance_analysis.ipynb`** | readers with some quantitative background | basic familiarity with statistics |
-| **`ABCA4_discordance_analysis_BEGINNER.ipynb`** | readers with **no** background at all | nothing — no Python, statistics or biology |
+| **`ABCA4_discordance_analysis_BEGINNER.ipynb`** | readers with **no** background at all | nothing: no Python, statistics or biology |
 
 The **publication edition** is the formal record, and the only one that runs the four
 pre-registered sensitivity analyses live (§6.7–6.9); the teaching editions describe them and
 point there rather than repeating their numbers. The **beginner edition** translates every code
 block into plain English, works the regression arithmetic by hand for one variant, and explains
-concepts with physical analogies. **No result, caveat or limitation is softened** — only the
-path to understanding them differs.
+concepts with physical analogies. **No result, caveat or limitation is softened.** Only the
+route to understanding them differs.
 
 All three import their analysis code from `abca4_core.py`, so the arithmetic exists in exactly
 one place. Each `.ipynb` is generated from the corresponding `.py` file using
@@ -81,14 +81,14 @@ python -m ipykernel install --user --name abca4 --display-name "Python (abca4)"
 python analysis.py
 
 # 3. Or regenerate and execute the notebook  (~30 min each; the publication edition ~40,
-#    because it also runs the two sensitivity analyses)
+#    because it also runs the four sensitivity analyses)
 jupytext --to notebook --set-kernel abca4 -o ABCA4_discordance_analysis.ipynb analysis.py
 jupyter nbconvert --to notebook --execute --inplace \
     --ExecutePreprocessor.kernel_name=abca4 ABCA4_discordance_analysis.ipynb
 ```
 
-**Run cells top to bottom.** Several depend on objects created earlier; executing out of order
-will fail or, worse, silently use stale values.
+Run cells top to bottom. Several depend on objects created earlier, and executing them out of
+order will fail or, worse, silently use stale values.
 
 `RANDOM_STATE = 42` is fixed throughout. On the recorded platform the numbers reproduce bit for
 bit, and cross-platform reproduction has been **measured rather than assumed**: continuous
@@ -101,9 +101,9 @@ The result of that comparison:
 |---|---|
 | Cohort counts, selected features, `final_C`, final coefficients | identical |
 | Cross-validated ROC-AUC, mean and SD | identical |
-| Permutation null — observed, null mean, p-value | identical |
-| `bootstrap_excludes_0` — every confidence-interval verdict | identical |
-| `bootstrap_mean` — five coefficients | agree to `1.9e-4` |
+| Permutation null: observed, null mean, p-value | identical |
+| `bootstrap_excludes_0`, every confidence-interval verdict | identical |
+| `bootstrap_mean`, five coefficients | agree to `1.9e-4` |
 
 Only the bootstrap means move, and only in the fourth decimal place. They are the one quantity
 that aggregates 1,000 independently refitted models, each choosing its own `C` by an inner
@@ -114,9 +114,10 @@ different `C`. Nothing deterministic drifts at all, and **no interpretation chan
 superseded cohort, where ties were rare, the drift was `1.2e-5`.)
 
 `test_equivalence.py` therefore compares to `1e-6` everywhere, with `1e-3` for `bootstrap_mean`
-alone — about five times the observed drift, far below anything that would change a verdict or
-the second decimal of a coefficient. Each notebook prints its own environment record and SHA-256 checksums of all three input
-files at the top, so a mismatch is detectable rather than silent.
+alone. That is about five times the observed drift, and far below anything that would change a
+verdict or the second decimal of a coefficient. Each notebook prints its own environment record
+and SHA-256 checksums of all three input files at the top, so a mismatch shows up instead of
+passing silently.
 
 ---
 
@@ -147,6 +148,9 @@ export_for_llms.py                       <- builds md / docx / pdf copies of the
 fetch_external.py                        <- caches + checksums UniProt and AlphaFold data
 sensitivity_esm_threshold.py             <- pre-registered sensitivity: varying the ESM1b cutoff
 sensitivity_envision_substitution.py     <- pre-registered sensitivity: swapping the group-5 feature
+sensitivity_small_sample.py              <- pre-registered sensitivities: restricted C grid, Firth fit
+sensitivity_permutation_strata.py        <- stratified permutation null, beside the primary null
+check_voice.py                           <- flags machine-sounding patterns in the notebook prose
 exploratory_ecd1.py                      <- reproduces the post-hoc ECD1 findings
 external/                                <- cached external reference data + provenance.json
 
@@ -166,16 +170,16 @@ python export_for_llms.py
 ```
 
 That writes markdown, Word and PDF versions of all three notebooks, plus this README, the
-analysis plan and the research notes — eighteen files. Figure images are replaced by text
+analysis plan and the research notes, eighteen files in all. Figure images are replaced by text
 descriptions carrying the real confidence intervals, since neither markdown nor PDF upload
 carries a PNG usefully.
 
 | Format | For |
 |---|---|
-| `.md` | NotebookLM — upload as separate sources so citations identify the document |
+| `.md` | NotebookLM (upload as separate sources so citations identify the document) |
 | `.docx` / `.pdf` | Elsevier LeapSpace, or reading away from a machine |
 
-**Nothing verifies that `exports/` matches the notebooks.** Regenerate after any change to a
+Nothing checks that `exports/` matches the notebooks. Regenerate it after any change to a
 notebook, or you will be reading an older analysis that looks current.
 
 ### External reference data
@@ -188,8 +192,8 @@ Two sources sit outside the three tracked data files and are pinned the same way
 | `external/AF-P78363-F1-model_v6.pdb` | AlphaFold DB | per-residue pLDDT (B-factor of the Cα atoms) |
 
 `external/provenance.json` records the URL, access date, byte count and SHA-256 of each.
-Version pinning is not hypothetical here — AlphaFold DB has already moved from `model_v4`,
-which now returns a 404, to `model_v6`, so the file name alone would not have been stable.
+Version pinning has already mattered here. AlphaFold DB has moved from `model_v4`, which now
+returns a 404, to `model_v6`, so the file name alone would not have been stable.
 
 ```bash
 python fetch_external.py            # fetch what is missing, record provenance
@@ -197,8 +201,8 @@ python fetch_external.py --verify   # checksum the cache, exit 1 on any drift
 python exploratory_ecd1.py          # regenerate the ECD1 numbers from the cache
 ```
 
-**Read `analysis_plan.md` before the notebooks.** It records every methodological decision, why it
-was made, and — importantly — the ones that were corrected during the work.
+Read `analysis_plan.md` before the notebooks. It records every methodological decision, why it
+was made, and which ones were corrected during the work.
 
 ---
 
@@ -241,8 +245,8 @@ called a variant correctly. The earlier definition (primary cohort 301) is kept 
 ```
 
 The **28** sets the feature budget. At ten events per variable it would support about three
-features; the model keeps five, at 5.6 events per variable, because cutting to three would drop
-burial — a feature that had shown an effect — and dropping a feature for what it showed would be
+features. The model keeps five, at 5.6 events per variable, because cutting to three would drop
+burial, a feature that had shown an effect, and dropping a feature for what it showed would be
 post hoc. The shortfall is a stated limitation, checked by two sensitivities committed before any
 model saw the new cohort: a restricted `C` grid (stronger shrinkage) and a Firth-penalised fit.
 Cross-validation and bootstrapping group by **residue position**, because most features are
@@ -252,21 +256,24 @@ position-level and identical across substitutions at the same residue.
 
 ## Limitations
 
-Stated fully in Part 6 of either notebook. The two that most affect how the results should be
-read:
+All the limitations are set out in Part 6 of each notebook. These two most affect how the
+results should be read.
 
-**The pre-registration cannot be independently verified.** The plan was fixed before any model was
+### The pre-registration cannot be independently verified
+
+The plan was fixed before any model was
 fitted, but version control was initialised only after the analysis was complete, so no versioned
 state exists in which the plan predates the results. A reader requiring verifiable
 pre-registration should treat the confirmatory results as exploratory.
 
-**The headline result is partly circular, and the notebooks measure how much.**
+### The headline result is partly circular, and the notebooks measure how much
+
 `DDmut_score` and `HH:1.50` are structure-derived; AlphaMissense conditions on structure. So
 "destabilisation drives the AlphaMissense direction" may partly restate the predictor's
 architecture rather than reveal a property of the variants.
 
-The diagnostic asks how much better each feature explains one tool's scores than the other's —
-`R²(AlphaMissense ~ X) − R²(ESM1b ~ X)` — across all 2,644 dual-scored variants in the analysis
+The diagnostic asks how much better each feature explains one tool's scores than the other's,
+as `R²(AlphaMissense ~ X) − R²(ESM1b ~ X)`, across all 2,644 dual-scored variants in the analysis
 cohort, with 1,000 position-level resamples. Only features that move the two predictors
 *differently* can predict which way they disagree.
 
@@ -281,20 +288,25 @@ cohort, with 1,000 position-level resamples. Only features that move the two pre
 Both structural features have an asymmetry interval excluding zero, including burial, which the
 model no longer confirms; the others span zero. The structural pair explains AlphaMissense's own
 scores 0.099 [0.068, 0.134] better than ESM1b's, so the confirmed result sits exactly where the
-architectural difference between the two tools lives. An architectural reading and a biological
-one — that ESM1b, being sequence-only, has a real structural blind spot — both fit, and no ABCA4
-ground truth exists to separate them.
+architectural difference between the two tools lives. An architectural reading fits, and so
+does a biological one in which ESM1b, being sequence-only, has a real structural blind spot. No
+ABCA4 ground truth exists to separate them.
 
-Two findings limit the damage. **`Consurf_score` explains 35% of both tools' variance** — the
-largest single R² in the diagnostic — **and contributes nothing directional.** A model quietly
+Two findings limit the damage. `Consurf_score` explains **35% of both tools' variance**, the
+largest single R² in the diagnostic, and **contributes nothing to direction**. A model quietly
 measuring pathogenicity rather than disagreement would be dominated by it; this one is not,
 which is direct evidence the response variable behaves as specified. And `MTR_score`, proposed
 as a route for population signal to re-enter, explains 0.2% of AlphaMissense and 0.1% of ESM1b.
 
-Also: small minority class (40 variants at 28 positions, so five features at 5.6 events per
-variable), a cohort defined by clinical labels and 96% labelled pathogenic, no experimental ground
-truth for ABCA4, benign labels ~97% gnomAD-derived, a single protein, and unconfirmed provenance
-for the feature-generation pipeline.
+### Other limitations
+
+- The minority class is small: 40 variants at 28 positions, so five features run at 5.6 events
+  per variable.
+- The cohort is defined by clinical labels, and 96% of it is labelled pathogenic.
+- There is no experimental ground truth for ABCA4.
+- About 97% of the benign labels come from gnomAD.
+- Everything rests on a single protein.
+- Where the feature-generation pipeline came from is still unconfirmed.
 
 ---
 
@@ -308,7 +320,7 @@ terms are settled.
 
 **The data files are a separate matter and are not covered by any code licence.** The variant
 feature table was curated by the project supervisor and derives from public databases with their
-own terms — notably **COSMIC**, which restricts redistribution. Anyone reusing this repository
+own terms. One of them, **COSMIC**, restricts redistribution. Anyone reusing this repository
 should check those terms independently rather than assuming the code licence extends to the data.
 
 ---
