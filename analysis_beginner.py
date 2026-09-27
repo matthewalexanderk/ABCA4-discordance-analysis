@@ -1756,7 +1756,7 @@ rng = np.random.default_rng(RANDOM_STATE)
 
 DATA = Path.cwd()
 ESM_FILE = DATA / "ESM1b-P78363.csv"
-AM_FILE = DATA / "AlphaMissense-Search-P78363.tsv"
+AM_FILE = DATA / "AlphaMissense_aa_substitutions_P78363.tsv"
 FEATURE_FILE = DATA / "ABCA4_mutations_annotated_with_features.csv"
 
 # derived/ was dropped: nothing in this notebook writes intermediate CSV, so the directory
@@ -1821,13 +1821,16 @@ for f in (ESM_FILE, AM_FILE, FEATURE_FILE):
 #   ...
 # ```
 #
-# ### `AlphaMissense-Search-P78363.tsv`
+# ### `AlphaMissense_aa_substitutions_P78363.tsv`
 #
 # This is the same idea for AlphaMissense. `.tsv` means tab-separated rather than
 # comma-separated, which is the same concept with a different delimiter.
 #
-# It stores the variant across three columns (`a.a.1`, `position`, `a.a.2`) rather than as one
-# string, so we rebuild the key ourselves later.
+# DeepMind released AlphaMissense scores for every possible single amino acid change in every
+# human protein as one very large file. This file is the ABCA4 part of it, cut out by
+# `extract_alphamissense.py`. It opens with a few lines of licence text, each starting with `#`,
+# which we tell pandas to skip. The variant is already written as one label
+# (`protein_variant`, e.g. `G1961E`), the same style as the ESM1b file.
 #
 # ### `ABCA4_mutations_annotated_with_features.csv`
 #
@@ -1848,8 +1851,8 @@ for f in (ESM_FILE, AM_FILE, FEATURE_FILE):
 #
 # ```
 #    45,460 ESM1b scores  ─┐
-#                          ├─> merged on variant ─> 3,911 variants with everything
-#    43,168 AM scores     ─┤
+#                          ├─> merged on variant ─> 3,915 variants with everything
+#    43,187 AM scores     ─┤
 #                          │
 #     3,915 annotated     ─┘
 # ```
@@ -1865,7 +1868,7 @@ for f in (ESM_FILE, AM_FILE, FEATURE_FILE):
 
 # %%
 esm_raw = pd.read_csv(ESM_FILE)
-am_raw = pd.read_csv(AM_FILE, sep="\t")
+am_raw = pd.read_csv(AM_FILE, sep="\t", comment="#")   # skip the licence lines at the top
 feat_raw = pd.read_csv(FEATURE_FILE)
 
 for name, df in [("ESM1b", esm_raw), ("AlphaMissense", am_raw), ("Features", feat_raw)]:
@@ -1895,9 +1898,10 @@ Three files loaded.
   Features        {feat_raw.shape[0]:>6,} x {feat_raw.shape[1]:>3}   curated variants with biophysical annotation
 
 Two things to carry forward:
-  1. The AlphaMissense header line begins with '#', so its first column name
-     is '{am_raw.columns[0]}' rather than 'Uniprot ACC'. Needs stripping.
-  2. ESM1b has {esm_raw.shape[0] - am_raw.shape[0]:,} more rows than AlphaMissense.
+  1. The score files name their variant column differently ('{esm_raw.columns[0]}' and
+     '{am_raw.columns[1]}'). They get one shared name before merging.
+  2. ESM1b has {esm_raw.shape[0] - am_raw.shape[0]:,} more rows than AlphaMissense. {(esm_raw['variant'].str[0] == esm_raw['variant'].str[-1]).sum():,} of its rows score
+     a residue swapped for itself (M1M, A2A, ...), which is not a change at all.
 """)
 
 # %% [markdown]
@@ -1930,8 +1934,9 @@ for f in (ESM_FILE, AM_FILE, FEATURE_FILE):
 # %% [markdown]
 # Some provenance is still to be recorded, because it can't be read from the files themselves
 # and has to come from the supervisor or whoever ran the pipeline: the ClinVar release date,
-# the gnomAD version, the AlphaMissense export date, and the tool versions used to generate the
-# biophysical feature columns.
+# the gnomAD version, and the tool versions used to generate the biophysical feature columns.
+# The AlphaMissense file records its own source: its header gives the SHA-256 of the full
+# DeepMind release it was cut from.
 
 # %% [markdown]
 # ## 3.3 Looking before leaping: inspecting the data
@@ -1951,13 +1956,9 @@ for f in (ESM_FILE, AM_FILE, FEATURE_FILE):
 #
 # ### What to watch for in the output below
 #
-# Look for **a column that is almost entirely empty**. `REVEL` is a third prediction tool whose
-# scores appear in the AlphaMissense file. It turns out to be filled in for only **3.7%** of
-# rows. That is far too sparse to use, and if we hadn't looked we might have tried.
-#
-# Look for **a column where "missing" is ambiguous**. `is_snv` is absent for 69% of rows. If
-# you ever filtered on it, you would silently throw away most of your data, because most
-# filters exclude missing values. Missing here means *unknown*. It does not mean *no*.
+# Look for **gaps**. A column with missing values can stop a model from running, or make a
+# filter quietly throw rows away, because most filters leave out anything missing. So we count
+# them in each file rather than assume there are none.
 #
 # Look at **the sign-convention evidence**. The final table reports what proportion of each key
 # feature is negative. `DDmut_score` is about 68% negative, which *fits* "negative means
@@ -1979,27 +1980,22 @@ print(f"  position range         : {esm_raw['pos'].min()} – {esm_raw['pos'].ma
 
 # %%
 am = am_raw.copy()
-am.columns = [c.lstrip("# ").strip() for c in am.columns]
-
 print("AlphaMissense: dtypes")
 print(am.dtypes.to_string())
 print("\nMissingness by column:")
 miss = am.isna().sum()
 print(miss[miss > 0].to_string() if (miss > 0).any() else "  none")
 
-print(f"\n  pathogenicity score range : {am['pathogenicity score'].min():.4f} – "
-      f"{am['pathogenicity score'].max():.4f}")
+# The position is the number inside the label: "G1961E" -> 1961.
+am["position"] = am["protein_variant"].str[1:-1].astype(int)
+
+print(f"\n  pathogenicity score range : {am['am_pathogenicity'].min():.4f} – "
+      f"{am['am_pathogenicity'].max():.4f}")
 print(f"  position range            : {am['position'].min()} – {am['position'].max()}")
-print(f"  duplicate a.a.1+pos+a.a.2 : "
-      f"{(am['a.a.1'] + am['position'].astype(str) + am['a.a.2']).duplicated().sum()}")
+print(f"  duplicate variant labels  : {am['protein_variant'].duplicated().sum()}")
 
 print("\n  published class counts:")
-print(am["pathogenicity class"].value_counts(dropna=False).to_string())
-
-print("\n  REVEL columns: are they filled in?")
-for c in ["REVEL pathogenicity score", "REVEL pathogenicity class"]:
-    n = am[c].notna().sum()
-    print(f"    {c:<28} {n:,} / {len(am):,} non-null ({n / len(am):.1%})")
+print(am["am_class"].value_counts(dropna=False).to_string())
 
 # %%
 print("Feature file: column dtypes")
@@ -2050,10 +2046,7 @@ No duplicate variant keys in any file.
 
 To carry forward:
   - AlphaMissense covers positions {am['position'].min()}–{am['position'].max()};
-    ESM1b covers {esm_raw['pos'].min()}–{esm_raw['pos'].max()}. The initiator methionine
-    is absent from AlphaMissense, which accounts for part of the row-count gap.
-  - REVEL columns are present but must be checked for usable content before being
-    ignored or used (see output above).
+    ESM1b covers {esm_raw['pos'].min()}–{esm_raw['pos'].max()}.
   - The sign conventions for DDmut_score and Consurf_score come from the tools'
     documentation (Part 2.4). The ranges above fit them, but they are not proof on their own.
 """)
@@ -2073,10 +2066,12 @@ To carry forward:
 #   N1868I | ...          N1868I |  -9.32      N1868I | ... |  -9.32
 # ```
 #
-# Four of the 3,915 variants don't match. All four are at **position 1**, the very first amino
-# acid, which is the "start" signal for building the protein. AlphaMissense's file begins at
-# position 2 and never scores position 1. It is a small thing, but we'd rather know why rows go
-# missing than shrug at it, because unexplained missing rows are how errors hide.
+# Every one of the 3,915 variants finds a score in both tables. That was not true of an
+# earlier version of this analysis, which took AlphaMissense scores from a per-protein download
+# that started at position 2. The four variants at **position 1**, the start signal for building
+# the protein, had no score and were dropped here. The full DeepMind release scores position 1,
+# so they are now kept. We still check at this step, because unexplained missing rows are how
+# errors hide.
 #
 # ---
 #
@@ -2120,7 +2115,7 @@ To carry forward:
 #
 # 1. Renames columns so the three tables share a common key name
 # 2. Merges all three
-# 3. Drops variants missing either predictor score (the four position-1 cases)
+# 3. Drops variants missing either predictor score (none, with the current files)
 # 4. Removes COSMIC rows, then VUS
 # 5. Prints the count at each stage
 #
@@ -2137,8 +2132,7 @@ To carry forward:
 # |---|---|
 # | `EXCLUDED_SOURCES = [...]` | The list of databases we are leaving out. There is just one now, COSMIC |
 # | `esm = esm_raw.rename(columns={...})` | Take the ESM1b spreadsheet and **rename its columns** so they match the others. `"variant"` becomes `"key"`, `"score"` becomes `"esm1b"` |
-# | `am["key"] = am["a.a.1"] + am["position"].astype(str) + am["a.a.2"]` | AlphaMissense stores a variant in **three separate columns** (`G`, `1961`, `E`). **Glue them together** into one label: `"G1961E"`. `.astype(str)` turns the number 1961 into the text "1961" so it can be glued |
-# | `am_slim = am.rename(...)[["key", "am"]]` | Keep **only two columns**, the label and the score. We don't need the other eleven |
+# | `am_slim = am.rename(...)[["key", "am"]]` | Rename AlphaMissense's columns the same way (`"protein_variant"` becomes `"key"`, `"am_pathogenicity"` becomes `"am"`), then keep **only those two**. We don't need the others |
 # | `feat = feat_raw.rename(...)` | Same renaming for the big features spreadsheet |
 # | `.merge(esm[...], on="key", how="left")` | **Join the spreadsheets side by side**, matching rows by their `key`. `how="left"` means *"keep every row from the features table, even if there's no match"* |
 # | `df[df[[...]].notna().all(axis=1)]` | Keep only rows where **both** scores are present. `notna()` means "is not missing" |
@@ -2172,8 +2166,7 @@ To carry forward:
 
 # --- rename columns so all three tables share the same name for "which variant is this" ---
 esm = esm_raw.rename(columns={"variant": "key", "score": "esm1b", "pos": "position"})
-am["key"] = am["a.a.1"] + am["position"].astype(str) + am["a.a.2"]   # "G" + "1961" + "E"
-am_slim = am.rename(columns={"pathogenicity score": "am"})[["key", "am"]]
+am_slim = am.rename(columns={"protein_variant": "key", "am_pathogenicity": "am"})[["key", "am"]]
 feat = feat_raw.rename(columns={"Variant": "key", "Position": "position"})
 
 print("BEFORE: three separate tables, first 3 rows of each\n")
@@ -2215,7 +2208,7 @@ df = df[~df["Significance"].isin(EXCLUDED_SIGNIFICANCE)].copy()
 n_incl = len(df)
 
 print(f"Annotated variants                  : {n_start:,}")
-print(f"  with both predictor scores        : {n_dual:,}  (-{n_start - n_dual}: initiator Met, absent from AlphaMissense)")
+print(f"  with both predictor scores        : {n_dual:,}  (-{n_start - n_dual})")
 print(f"  after COSMIC exclusion            : {n_src:,}  (-{n_dual - n_src:,})")
 print(f"  after removing VUS                : {n_incl:,}  (-{n_src - n_incl:,})")
 
@@ -2223,7 +2216,7 @@ print(f"""
 Reading those four lines:
 
   We started with {n_start:,} variants that have biophysical measurements.
-  {n_start - n_dual} were dropped because AlphaMissense does not score position 1 of any protein.
+  {n_start - n_dual} were dropped for missing a score from either tool.
   {n_dual - n_src:,} more were dropped as COSMIC (cancer), as explained above.
   {n_src - n_incl:,} more were dropped as VUS (no reliable label), as explained above.
 

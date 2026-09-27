@@ -137,7 +137,7 @@ from pathlib import Path
 
 PATHS = {
     "ESM1b-P78363.csv": Path("ESM1b-P78363.csv"),
-    "AlphaMissense-Search-P78363.tsv": Path("AlphaMissense-Search-P78363.tsv"),
+    "AlphaMissense_aa_substitutions_P78363.tsv": Path("AlphaMissense_aa_substitutions_P78363.tsv"),
     "ABCA4_mutations_annotated_with_features.csv": Path("ABCA4_mutations_annotated_with_features.csv"),
 }
 env = core.environment_record(PATHS)
@@ -151,9 +151,11 @@ for name, digest in env["checksums"].items():
 
 # %% [markdown]
 # **Provenance not recoverable from the files themselves** and recorded here as explicitly
-# unavailable: ClinVar release, gnomAD version, AlphaMissense export date, and the tool versions
-# that generated the biophysical feature columns. The checksums pin exact file contents, which is
-# the reproducibility-critical part; the version strings would add context only.
+# unavailable: ClinVar release, gnomAD version, and the tool versions that generated the
+# biophysical feature columns. AlphaMissense scores are the ABCA4 rows of DeepMind's
+# proteome-wide release (`AlphaMissense_aa_substitutions.tsv`); the extract's header records the
+# SHA-256 of the full file, and `analysis_plan.md` has the rest. The checksums pin exact file
+# contents, which is the reproducibility-critical part; the version strings would add context only.
 
 # %% [markdown]
 # ## 3. Cohort construction
@@ -166,7 +168,7 @@ c = cohorts["counts"]
 print(f"""Cohort flow
 
   {c['annotated']:>6,}   variants with biophysical features
-      -{c['annotated'] - c['dual_scored']:<4}  no AlphaMissense score (position 1; its file starts at position 2)
+      -{c['annotated'] - c['dual_scored']:<4}  missing a score from either tool
   {c['dual_scored']:>6,}   scored by both predictors
     -{c['dual_scored'] - c['after_source_exclusion']:<5}  COSMIC (somatic)
     -{c['after_source_exclusion'] - c['analysis_cohort']:<5}  VUS (no reliable label)

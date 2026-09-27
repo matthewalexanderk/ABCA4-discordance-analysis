@@ -1,14 +1,14 @@
 {
   "_provenance": {
     "blas": "accelerate",
-    "git_commit": "d158331755988e9557ffdc8efd8caec98d971046",
+    "git_commit": "ff7ae698af6f276faa8acfbffdc353948f048a57",
     "git_dirty": true,
     "mode": "full",
     "numpy": "2.5.3",
     "pandas": "3.0.5",
     "platform": "macOS-26.5.2-arm64-arm-64bit",
     "python": "3.12.11",
-    "recorded_utc": "2026-09-24T13:39:31Z",
+    "recorded_utc": "2026-09-27T23:50:25Z",
     "scikit_learn": "1.9.1",
     "scipy": "1.18.1"
   },
@@ -27,14 +27,14 @@
     "MTR_score": 0.048166
   },
   "circularity_asymmetry": {
-    "Consurf_score": -0.00086,
-    "DDmut_score": 0.087755,
-    "Envision_deltaPI": -0.004018,
-    "HH:1.50": 0.027157,
-    "MTR_score": 0.001198,
-    "all_five": 0.066196,
-    "evolutionary_pair": -0.00037,
-    "structural_pair": 0.099272
+    "Consurf_score": -0.001282,
+    "DDmut_score": 0.087781,
+    "Envision_deltaPI": -0.004038,
+    "HH:1.50": 0.027248,
+    "MTR_score": 0.001229,
+    "all_five": 0.065999,
+    "evolutionary_pair": -0.000738,
+    "structural_pair": 0.099312
   },
   "circularity_excludes_0": {
     "Consurf_score": false,
@@ -47,12 +47,12 @@
     "structural_pair": true
   },
   "counts": {
-    "after_source_exclusion": 3456,
-    "ambiguous_band": 262,
-    "analysis_cohort": 2644,
+    "after_source_exclusion": 3460,
+    "ambiguous_band": 263,
+    "analysis_cohort": 2648,
     "annotated": 3915,
-    "discordant": 739,
-    "dual_scored": 3911,
+    "discordant": 740,
+    "dual_scored": 3915,
     "primary": 131,
     "primary_am_direction": 40,
     "primary_am_positions": 28,

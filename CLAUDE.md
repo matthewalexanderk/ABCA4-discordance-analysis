@@ -51,6 +51,7 @@ python sensitivity_small_sample.py           # pre-registered sensitivities 3 an
 python sensitivity_permutation_strata.py     # stratified permutation null, beside the primary null, ~15 s
 python exploratory_ecd1.py                   # post-hoc ECD1 findings; needs external/ populated
 python fetch_external.py [--verify]          # cache + checksum UniProt and AlphaFold data into external/
+python extract_alphamissense.py SRC.tsv      # re-cut the tracked AlphaMissense extract from DeepMind's 6.3 GB release
 python export_for_llms.py                    # exports/ as md, docx, pdf (needs pandoc; PDF via headless Chrome)
 python slides/build_deck.py TEMPLATE OUT     # presentation deck; numbers are transcribed, see its header
 ```

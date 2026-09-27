@@ -22,9 +22,10 @@ def banner(t):
 df = pd.read_csv(ROOT / "derived" / "merged_scored_variants.csv")
 esm_all = pd.read_csv(ROOT / "ESM1b-P78363.csv").rename(
     columns={"variant": "key", "score": "esm1b", "pos": "position"})
-am_all = pd.read_csv(ROOT / "AlphaMissense-Search-P78363.tsv", sep="\t")
-am_all.columns = [c.lstrip("# ").strip() for c in am_all.columns]
-am_all = am_all.rename(columns={"pathogenicity score": "am"})
+# DeepMind's proteome-wide release, cut to ABCA4; the licence lines at the top start with '#'.
+am_all = pd.read_csv(ROOT / "AlphaMissense_aa_substitutions_P78363.tsv", sep="\t", comment="#")
+am_all = am_all.rename(columns={"am_pathogenicity": "am"})
+am_all["position"] = am_all["protein_variant"].str[1:-1].astype(int)   # used for the region bins
 
 # ---------------------------------------------------------------- full proteome-wide view
 banner("PROTEOME-WIDE (all possible ABCA4 substitutions, not just annotated)")
@@ -34,7 +35,7 @@ print(f"ESM1b:          n={len(esm_all):,}   "
 print(f"AlphaMissense:  n={len(am_all):,}   "
       f"pathogenic at >= {AM_T}: {(am_all['am'] >= AM_T).mean():.1%}")
 print("\nAlphaMissense published class distribution (full scan):")
-print(am_all["pathogenicity class"].value_counts(dropna=False).to_string())
+print(am_all["am_class"].value_counts(dropna=False).to_string())
 
 print("\nESM1b score quantiles (full scan):")
 print(esm_all["esm1b"].describe(percentiles=[.05, .25, .5, .75, .95]).round(3).to_string())

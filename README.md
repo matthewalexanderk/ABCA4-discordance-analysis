@@ -17,7 +17,7 @@ whether AlphaMissense calls a variant pathogenic and ESM1b does not, or the reve
 
 | | |
 |---|---|
-| Discordant variants (post-exclusion) | **739** of 2,644 (28.0%) |
+| Discordant variants (post-exclusion) | **740** of 2,648 (27.9%) |
 | Primary modelling cohort | **131** (without gnomAD, ambiguous band excluded; 40 AM-direction at 28 positions) |
 | Cross-validated ROC-AUC | **0.821 ± 0.075** |
 | Permutation null | 0.493 ± 0.101, **p < 0.005** (0 of 200 shuffles reached the observed value, so this is the resolution floor) |
@@ -142,9 +142,11 @@ supervisor_report.html                   <- standalone summary
 
 ABCA4_mutations_annotated_with_features.csv   <- 3,915 variants x 137 biophysical features
 ESM1b-P78363.csv                              <- 45,460 ESM1b scores
-AlphaMissense-Search-P78363.tsv               <- 43,168 AlphaMissense scores
+AlphaMissense_aa_substitutions_P78363.tsv     <- 43,187 AlphaMissense scores, the ABCA4 rows of
+                                                 DeepMind's proteome-wide release
 
 export_for_llms.py                       <- builds md / docx / pdf copies of the notebooks
+extract_alphamissense.py                 <- cuts the ABCA4 rows out of the 6.3 GB AlphaMissense file
 fetch_external.py                        <- caches + checksums UniProt and AlphaFold data
 sensitivity_esm_threshold.py             <- pre-registered sensitivity: varying the ESM1b cutoff
 sensitivity_envision_substitution.py     <- pre-registered sensitivity: swapping the group-5 feature
@@ -215,23 +217,19 @@ called a variant correctly. The earlier definition (primary cohort 301) is kept 
 `analysis_plan.md`.
 
 ```
-  3,915   variants with biophysical features
-     │
-     ├─  -4   no AlphaMissense score (position 1; AlphaMissense starts at position 2)
-     ▼
-  3,911   scored by both predictors
+  3,915   variants with biophysical features, all scored by both predictors
      │
      ├─ -455  COSMIC     (somatic cancer mutations - different biology)
      ├─ -812  VUS        (no reliable label to judge either tool against)
      ▼
-  2,644   analysis cohort    1,803 benign · 841 pathogenic   (includes 51 Cornelis et al.)
+  2,648   analysis cohort    1,803 benign · 845 pathogenic   (includes 51 Cornelis et al.)
      │
      ├─ apply published thresholds:  AlphaMissense >= 0.564  |  ESM1b <= -7.5
      ▼
-    739   DISCORDANT  (1,905 concordant, discarded)
-     │          82 AM-direction  ·  657 ESM-direction
+    740   DISCORDANT  (1,908 concordant, discarded)
+     │          82 AM-direction  ·  658 ESM-direction
      │
-     ├─ -262  AlphaMissense ambiguous band (0.34-0.564), which its authors
+     ├─ -263  AlphaMissense ambiguous band (0.34-0.564), which its authors
      │        state is poorly calibrated
      ▼
     477   with gnomAD         82 AM-direction · 395 ESM-direction   (4.8:1)
@@ -273,7 +271,7 @@ pre-registration should treat the confirmatory results as exploratory.
 architecture rather than reveal a property of the variants.
 
 The diagnostic asks how much better each feature explains one tool's scores than the other's,
-as `R²(AlphaMissense ~ X) − R²(ESM1b ~ X)`, across all 2,644 dual-scored variants in the analysis
+as `R²(AlphaMissense ~ X) − R²(ESM1b ~ X)`, across all 2,648 dual-scored variants in the analysis
 cohort, with 1,000 position-level resamples. Only features that move the two predictors
 *differently* can predict which way they disagree.
 

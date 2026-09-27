@@ -32,10 +32,9 @@ def banner(t):
 df = pd.read_csv(ROOT / "derived" / "merged_scored_variants.csv")
 esm_all = pd.read_csv(ROOT / "ESM1b-P78363.csv").rename(
     columns={"variant": "key", "score": "esm1b"})
-am_all = pd.read_csv(ROOT / "AlphaMissense-Search-P78363.tsv", sep="\t")
-am_all.columns = [c.lstrip("# ").strip() for c in am_all.columns]
-am_all["key"] = am_all["a.a.1"] + am_all["position"].astype(str) + am_all["a.a.2"]
-am_all = am_all.rename(columns={"pathogenicity score": "am"})
+# DeepMind's proteome-wide release, cut to ABCA4; the licence lines at the top start with '#'.
+am_all = pd.read_csv(ROOT / "AlphaMissense_aa_substitutions_P78363.tsv", sep="\t", comment="#")
+am_all = am_all.rename(columns={"protein_variant": "key", "am_pathogenicity": "am"})
 
 lookup = esm_all[["key", "esm1b"]].merge(am_all[["key", "am"]], on="key", how="inner")
 annotated = df.set_index("key")

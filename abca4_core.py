@@ -110,8 +110,9 @@ def environment_record(paths: dict[str, Path]) -> dict:
 def load_inputs(data_dir: Path | str = ".") -> dict[str, pd.DataFrame]:
     """Read the three source files exactly as they are on disk."""
     d = Path(data_dir)
-    am = pd.read_csv(d / "AlphaMissense-Search-P78363.tsv", sep="\t")
-    am.columns = [c.lstrip("# ").strip() for c in am.columns]   # header line begins with '#'
+    # DeepMind's proteome-wide release, cut to ABCA4 by extract_alphamissense.py. Its licence
+    # and provenance lines start with '#'; the column header that follows them does not.
+    am = pd.read_csv(d / "AlphaMissense_aa_substitutions_P78363.tsv", sep="\t", comment="#")
     return {
         "esm": pd.read_csv(d / "ESM1b-P78363.csv"),
         "am": am,
@@ -126,9 +127,11 @@ def build_cohorts(raw: dict[str, pd.DataFrame]) -> dict:
     entry recording the size at each filtering step (the cohort-flow diagram in the README).
     """
     esm = raw["esm"].rename(columns={"variant": "key", "score": "esm1b", "pos": "position"})
-    am = raw["am"].copy()
-    am["key"] = am["a.a.1"] + am["position"].astype(str) + am["a.a.2"]
-    am_slim = am.rename(columns={"pathogenicity score": "am"})[["key", "am"]]
+    # The release already writes each variant as one key ("G1961E"). Only the key and the score
+    # are kept, so the file's other columns (accession, published class) can never become
+    # candidates in feature selection, which takes every column not listed as metadata.
+    am_slim = raw["am"].rename(columns={"protein_variant": "key",
+                                        "am_pathogenicity": "am"})[["key", "am"]]
     feat = raw["features"].rename(columns={"Variant": "key", "Position": "position"})
 
     # validate="m:1" asserts the right-hand key is unique. Both tables satisfy this today;

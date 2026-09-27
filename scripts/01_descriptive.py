@@ -51,10 +51,10 @@ esm = pd.read_csv(ROOT / "ESM1b-P78363.csv")
 esm = esm.rename(columns={"variant": "key", "score": "esm1b", "pos": "position"})
 print(f"ESM1b                 {len(esm):>7,} rows")
 
-am = pd.read_csv(ROOT / "AlphaMissense-Search-P78363.tsv", sep="\t")
-am.columns = [c.lstrip("# ").strip() for c in am.columns]
-am["key"] = am["a.a.1"] + am["position"].astype(str) + am["a.a.2"]
-am = am.rename(columns={"pathogenicity score": "am", "pathogenicity class": "am_class"})
+# DeepMind's proteome-wide release, cut to ABCA4; the licence lines at the top start with '#'.
+am = pd.read_csv(ROOT / "AlphaMissense_aa_substitutions_P78363.tsv", sep="\t", comment="#")
+am = am.rename(columns={"protein_variant": "key", "am_pathogenicity": "am"})
+am["position"] = am["key"].str[1:-1].astype(int)      # "G1961E" -> 1961
 am = am[["key", "position", "am", "am_class"]]
 print(f"AlphaMissense         {len(am):>7,} rows")
 
