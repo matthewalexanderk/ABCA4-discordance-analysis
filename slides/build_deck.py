@@ -12,8 +12,9 @@ Slide 18 (Acknowledgement) keeps the template's text and adds one line (Ms. Diya
 Needs python-pptx (installed in the project environment but not in requirements.txt, because
 nothing in the analysis or CI uses it).
 
-SPEAKER NOTES (2026-09-27): presentation cues, not a script. Fields (Q, Point, State, Limit, Next,
-Denominator) appear only where useful; BACKUP is separate and not part of the talk.
+SPEAKER NOTES (2026-09-27): three sections per slide. SAY is plain read-aloud sentences; CUES are
+presentation cues (Q, Point, State, Limit, Next, Denominator, only where useful); BACKUP is for
+questions and is not part of the talk. SAY and CUES carry the same content and figures.
 
 NUMBERS ARE TRANSCRIBED, NOT COMPUTED. Every figure on the slides and in the speaker notes was
 rechecked on 2026-09-25, for the cohort redefined on 2026-09-24, against reference_fingerprint.json,
@@ -316,6 +317,10 @@ assert _run.text == "Supervisors: Prof. David Ascher, Ms. Diya Choudhary", _run.
 _run.text = "Supervisors: "
 _names = _sub.add_run(); _names.text = "Prof. David Ascher, Ms. Diya Choudhary"; _names.font.bold = True
 notes(1, """
+SAY
+My project is supervised by Professor David Ascher and Ms Diya Choudhary. AlphaMissense and ESM1b are two variant effect predictors. In this dataset they disagree on 28% of labelled ABCA4 variants, 739 of 2,644. My question is whether, when they disagree, a variant's biophysical properties predict which one calls it pathogenic. This explains the disagreement. It does not establish which predictor is correct, because there is no large functional dataset for ABCA4.
+
+CUES
 Supervisors: Professor David Ascher, Ms Diya Choudhary
 Q: When AlphaMissense and ESM1b (two variant effect predictors) disagree on ABCA4, do biophysical properties predict which one calls a variant pathogenic?
 State: they disagree on 28% of labelled variants (739 of 2,644)
@@ -370,6 +375,10 @@ textbox(3, 0.34, 3.24, 9.32, 0.6, [
 textbox(3, 0.34, 4.72, 9.32, 0.3, [P(T("Map of the ABCA4 chain, amino acid 1 to 2,273. Source: UniProt entry P78363.", 10, False, MID), after=0)],
         name="caption")
 notes(3, """
+SAY
+ABCA4 flips N-retinylidene-PE across the photoreceptor disc membrane so that the retinal can be recycled. Loss of function leads to lipofuscin in the RPE, RPE degeneration and progressive photoreceptor loss. Stargardt disease is autosomal recessive. The map shows the domains from UniProt. ECD1, on the left, comes up again later.
+
+CUES
 Point: domain map, ECD1
 State: ABCA4 flips N-retinylidene-PE across the disc membrane so the retinal can be recycled
 State: loss of function → lipofuscin in the RPE → RPE degeneration → progressive photoreceptor loss; STGD1 is autosomal recessive
@@ -403,6 +412,10 @@ textbox(4, 4.6, 4.6, 5.06, 0.45, [
       T("3,456", 11, True, DARK), T(" → −812 VUS → ", 11, False, MID), T("2,644 analysed", 11, True, DARK), after=0)],
     name="filters")
 notes(4, """
+SAY
+The dataset started with 3,915 ABCA4 missense variants with biophysical features. I removed 4 that AlphaMissense does not score and 455 from COSMIC, because somatic cancer labels answer a different question from inherited disease. That leaves 3,456 curated variants from the four sources in the chart. gnomAD is included because it supplies 1,743 of the 1,803 benign labels. I set aside the 812 VUS, all from ClinVar, because they have no settled classification to compare the predictors against. That leaves 2,644 labelled variants.
+
+CUES
 Point: source chart, then the filter line
 State: 3,915 → 3,456 curated (−4 not scored by AlphaMissense, −455 COSMIC) → 2,644 labelled (−812 VUS, all from ClinVar)
 State: COSMIC removed: somatic cancer labels answer a different question from inherited disease
@@ -452,6 +465,10 @@ card(5, 0.34, 4.36, 9.32, 0.46, LIGHT, [
 textbox(5, 0.34, 4.9, 9.32, 0.3, [P(T("Published cutoffs: Brandes et al. 2023, Nat Genet (ESM1b); Cheng et al. 2023, Science (AlphaMissense).",
                                      10, False, MID), after=0)], name="footnote")
 notes(5, """
+SAY
+A variant effect predictor scores how likely an amino-acid substitution is to be pathogenic. ESM1b uses sequence only. AlphaMissense adds predicted structure and population frequency from humans and other primates. I used the published cutoffs: −7.5 or below for ESM1b, and 0.564 or above for AlphaMissense. On the 2,644 variants, ESM1b calls 54.5% pathogenic and AlphaMissense 32.7%.
+
+CUES
 Point: the input column of the diagram
 State: ESM1b uses sequence only; AlphaMissense adds predicted structure and population frequency (humans and other primates)
 State: published cutoffs, not tuned here: ESM1b ≤ −7.5; AlphaMissense ≥ 0.564 (0.34-0.564 ambiguous)
@@ -473,6 +490,10 @@ textbox(6, 0.34, 2068830 / 914400, 9.32, 1.1, [
     P(T("This looks at which tool flags a variant. It can't say which tool is right.", 14, True, "00707C"), after=0)],
     name="aim")
 notes(6, """
+SAY
+The aim is to test whether, when the two predictors disagree about an ABCA4 variant, its biophysical properties predict which one calls it pathogenic. An association may give a clue to what each predictor responds to. It does not reveal how the predictors reach their calls.
+
+CUES
 Q: when the two predictors disagree about an ABCA4 variant, can its biophysical properties predict which one calls it pathogenic?
 Limit: an association may give a clue to what each predictor responds to; it does not reveal their internal reasoning
 """)
@@ -501,6 +522,10 @@ textbox(7, 5.66, 3.98, 4.0, 0.3, [P(T("AlphaMissense alone says pathogenic: 82 �
         name="am_label", inset=0)
 # Caption cut: the split bar already shows 657 vs 82 (less text, per the supervisor's comments).
 notes(7, """
+SAY
+The two predictors disagree on 739 of the 2,644 labelled variants, 28%. The split is uneven: 657 are called pathogenic by ESM1b only, and 82 by AlphaMissense only. Disagreement alone cannot identify the correct call. That needs other evidence, such as functional data.
+
+CUES
 Point: the split bar
 State: 739 of 2,644 (28%) disagree; 657 ESM1b-only vs 82 AlphaMissense-only
 Limit: disagreement alone cannot identify the correct call; that needs other evidence, such as functional data
@@ -552,6 +577,12 @@ for i, (h_, txt) in enumerate([("Nested CV", "grouped by position"),
 textbox(9, 0.34, 4.72, 9.32, 0.3, [P(T("Variants at the same protein position share most properties, so every step counts positions, not variants.",
                                      10, False, MID), after=0)], name="footnote")
 notes(9, """
+SAY
+The top row shows how the 739 disagreements became the modelled set. At this point the split is 657 ESM1b-only to 82 AlphaMissense-only. I removed 262 variants in AlphaMissense's ambiguous band, 0.34 to 0.564, because those are not confident calls. I then set aside 346 gnomAD variants. AlphaMissense uses population information and gnomAD is a population database, so I checked those separately. The focus set is 131 variants: 91 ESM1b-only and 40 AlphaMissense-only. They sit at 110 residue positions, and 28 of those positions carry an AlphaMissense-only variant. So the exclusions change the balance of the outcome, and only 28 positions carry the rarer outcome.
+
+The bottom row shows the model. I selected five features, one per mechanism, without using the outcome. The hypotheses state which tool each property should favour, and the coefficient signs are mapped from each feature's documented scale. The model is an L2-penalised logistic regression. Validation is grouped by position in the cross-validation folds, the bootstrap and the permutations.
+
+CUES
 Q: how do the 739 disagreements become the 131 modelled, and how is the model validated?
 Point: top row, left to right
 State: 739 disagreements, 657 ESM1b-only : 82 AlphaMissense-only
@@ -608,6 +639,10 @@ textbox(11, 4.95, 3.35, 4.71, 1.2, [
 textbox(11, 0.34, 4.72, 9.32, 0.3, [P(T("2,644 labelled variants (841 pathogenic, 1,803 benign). Published cutoff only (≤ −7.5); none of our measured properties.",
                                        10, False, MID), after=0)], name="caption")
 notes(11, """
+SAY
+These two slides are context: agreement with this dataset's labels, not an explanation of the disagreement. On all 2,644 labelled variants, ESM1b has recall of 81%, specificity of 58%, precision of just under half, and an MCC of 0.37. The labels are clinical and database classifications, not ground truth.
+
+CUES
 Context: agreement with this dataset's labels, not an explanation of the disagreement
 Denominator: all 2,644 labelled variants
 State: recall 81%, specificity 58%, precision just under half (47.5%), MCC 0.37
@@ -637,6 +672,10 @@ card(12, 0.34, 4.18, 9.32, 0.82, AMBER_T, [
         "That makes the specificity comparison hard to interpret as a fair head-to-head test.", 12),
       after=0)], name="caveat")
 notes(12, """
+SAY
+On the same variants, AlphaMissense has recall of 64%, specificity of 82%, precision of 62%, and an MCC of 0.45. 97% of the benign labels come from gnomAD, and AlphaMissense uses population data, so the specificity comparison is not a fair head-to-head test.
+
+CUES
 Context: as slide 11, same 2,644 labelled variants
 State: recall 64%, specificity 82%, precision 62%, MCC 0.45
 Limit: 97% of benign labels are from gnomAD and AlphaMissense uses population data, so the specificity comparison is not a fair head-to-head test
@@ -670,6 +709,10 @@ textbox(13, 5.75, 1.9, 3.91, 3.1, [
     P(T("This tells us which tool flags a variant. It doesn't say which one is right.", 13, True), after=0),
 ], name="text")
 notes(13, """
+SAY
+The grid shows all 2,644 labelled variants. The model uses the 131-variant focus set, with 91 ESM1b-only and 40 AlphaMissense-only variants. The outcome is which of these two groups a variant belongs to, and the question is which properties distinguish them.
+
+CUES
 Denominator: the grid is all 2,644; the model uses the 131-variant focus set
 State: focus set is 91 ESM1b-only vs 40 AlphaMissense-only
 Next: outcome = which group a variant is in; question = which properties distinguish the groups
@@ -724,6 +767,10 @@ textbox(14, PX(0) - 1.25, axis_y, 1.2, 0.25, [P(T("← ESM1b-direction", 10, Fal
 textbox(14, PX(0) + 0.05, axis_y, 2.1, 0.25, [P(T("AlphaMissense-direction →", 10, False, "00707C"), after=0)], name="axr", inset=0)
 textbox(14, fx0, axis_y + 0.3, lab_w + plot_w + ver_w, 0.3, [P(T("Standardised coefficients, 95% position-bootstrap CI (1,000 resamples).", 11, False, MID), after=0)], name="fcap", inset=0)
 notes(14, """
+SAY
+This analysis uses the 131 variants at 110 positions. First, the whole five-feature model. On held-out positions it reaches an ROC-AUC of 0.82, plus or minus 0.075. None of 200 permutations reached that value, so p is below 0.005. Second, the individual properties. The destabilisation coefficient's interval excludes zero, in the expected biological direction. Burial's interval reaches zero, so it is not confirmed. The intervals for conservation and population constraint include zero, and charge change had no prediction. The direction of the destabilisation association is supported, but its size is uncertain: it ranges from 0.40 to 1.49 across the checks on the backup slide. The hypotheses come from the analysis plan, and their timing cannot be independently verified.
+
+CUES
 Q: does the five-feature model predict the direction, and which properties are associated with it?
 Denominator: 131 variants, 110 positions
 Point: the AUC card
@@ -782,6 +829,10 @@ textbox(15, 0.34, 4.12, 9.32, 0.26, [P(T("Where ECD1 sits on the ABCA4 chain (th
 textbox(15, 0.34, 4.8, 9.32, 0.3, [P(T("% of each region's positions with an AlphaMissense-only variant (110 positions). UniProt P78363.",
                                      10, False, MID), after=0)], name="caption")
 notes(15, """
+SAY
+This observation is exploratory, made after the main analysis, and it is counted in positions. 23 of the 28 AlphaMissense-only positions are in ECD1. That is 60.5% of ECD1's 38 positions, compared with 6.9% of the other 72; ECD2 is 11.8%. Allowing for AlphaFold's lower confidence in ECD1 reduces the association but does not remove it. It does not rule out other explanations, and it needs a pre-planned test.
+
+CUES
 Label: exploratory, post hoc
 Denominator: positions (110 in the focus set)
 Point: the ECD1 bar and the map
@@ -811,6 +862,10 @@ textbox(16, 5.8, 1.82, 3.86, 3.2, [
 textbox(16, 0.34, 4.72, 5.25, 0.3, [P(T("% of variation accounted for (R²), all 2,644 labelled variants.", 10, False, MID), after=0)],
         name="caption")
 notes(16, """
+SAY
+This is separate from the disagreement model. It uses all 2,644 labelled variants, including those the predictors agree on, and asks how much variation in each predictor's continuous scores is associated with each property. Stability and burial together account for 9.9 percentage points more variation in AlphaMissense's scores than in ESM1b's, with a 95% interval of 6.8 to 13.4. Conservation accounts for a similar proportion in both, about 35%, so it does not separate them in this analysis. This is an association with the scores, not a test of mechanism. What the gap means is still open.
+
+CUES
 Q: separately from the disagreement model, how much variation in each tool's continuous scores is associated with each property?
 Denominator: all 2,644 labelled variants, including those the tools agree on
 State: stability + burial account for 9.9 percentage points more variation in AlphaMissense's scores than ESM1b's (95% CI 6.8-13.4)
@@ -845,6 +900,10 @@ card(17, 0.34 + cw2 + 0.25, 1.3, cw2, 3.65, AMBER_T, [
     P(T("Why ECD1 and not ECD2?", 12), bullet=True, after=0),
 ], anchor=MSO_ANCHOR.TOP, name="col_questions")
 notes(17, """
+SAY
+The findings are on the left. The five-feature model predicts the direction of disagreement, with an ROC-AUC of 0.82 on held-out positions. For destabilisation, the direction is supported and the estimated size is uncertain. The ECD1 clustering is exploratory only. The questions I would like to discuss are on the right.
+
+CUES
 Point: left column
 State: the five-feature model predicts the direction of disagreement (ROC-AUC 0.82 on held-out positions)
 State: destabilisation: direction supported; estimated size uncertain
@@ -872,6 +931,10 @@ if _end is not None:                                       # endParaRPr must sta
     _pp.remove(_end); _pp.append(_end)
 
 notes(18, """
+SAY
+Thank you to Professor Ascher, Ms Choudhary and the Biosig group. I'm happy to take questions.
+
+CUES
 Thank: Professor Ascher, Ms Choudhary, the Biosig group
 Next: invite questions
 """)
@@ -907,6 +970,10 @@ textbox(19, BPX(0) + 0.05, by0 + len(brows) * bh + 0.02, 2.5, 0.25,
 textbox(19, 0.34, 4.72, 9.32, 0.3, [P(T("Destabilising change (DDmut, sign flipped as on slide 14): bootstrap mean and 95% CI, 1,000 position resamples. Every interval excludes zero.",
                                      10, False, MID), after=0)], name="bcap")
 notes(19, """
+SAY
+(Only if asked.) The direction of the destabilisation association held in every check: five ESM1b cutoffs, the feature swap, a stronger penalty and the Firth fit. Every interval excludes zero. The estimated size varies from 0.40 to 1.49, so the evidence supports the direction rather than the magnitude.
+
+CUES
 Backup slide, for questions only
 State: the direction of the destabilisation effect held in every check (five ESM1b cutoffs, feature swap, stronger penalty, Firth); every interval excludes zero
 Limit: the estimated size varies, from 0.40 (stronger penalty) to 1.49 (Firth)
