@@ -1697,6 +1697,180 @@ matched against Zenodo directly.
 
 ---
 
+## Supervisor revisions — 2026-09-28, design committed before running
+
+### The instruction
+
+After seeing the 27 September deck, the supervisor asked for five changes to the analysis:
+- AlphaMissense as a strict binary call at 0.564, with variants it classes as ambiguous kept and
+  assigned to one side of the cutoff, not excluded;
+- performance metrics beyond ROC-AUC;
+- a SHAP analysis showing each feature's importance and direction;
+- correlations of predicted stability and graph-based burial signatures with AlphaMissense scores;
+- the exploratory ECD1 finding added as a feature, with the model retrained.
+
+The slide-by-slide changes are presentation only and are not recorded here.
+
+### What was computed before this entry
+
+- Cohort counts and outcome-blind feature selection on the new cohort.
+- During review, some outcome-dependent numbers were also seen. They do not enter the design:
+  - direction by region on the new cohort (ECD1 holds 23 of 52 positions with an AlphaMissense-only
+    variant, against 5 of 138 elsewhere);
+  - point values of the requested correlations on the 2,648-variant analysis cohort.
+- No model was fitted to the new cohort. The only fits were on synthetic data, used to check how
+  the 0.5 threshold behaves under balanced class weights.
+
+### The cohort
+
+At a strict cutoff, a variant scoring below 0.564 is AlphaMissense non-pathogenic. The ambiguous
+band (0.34 to 0.564) therefore stops being an exclusion. All 263 band variants are ESM1b-only, so
+they join the ESM-direction class. This is also the pre-registered sensitivity "including the
+ambiguous band", which was declared and never run.
+
+| | Band excluded (as presented 27 Sept) | Band retained |
+|---|---|---|
+| Primary (gnomAD excluded) | 131: 40 AM / 91 ESM, 110 positions | **237: 40 AM / 197 ESM, 190 positions** |
+| AM-direction positions, EPV at 5 features | 28, 5.6 | 28, 5.6 |
+| Labels | 126 P / 5 B | 228 P / 9 B |
+| Positions holding both directions | 0 | 2 (positions 60 and 1100) |
+| With-gnomAD arm | 477 | 740, band retained there too, 7 mixed positions |
+
+- **Which cohort governs the verdicts.** The band-retained primary of 237 now governs them. The
+  verdict rule is unchanged: a feature is confirmed when its bootstrap interval excludes zero on
+  the side `PREDICTED_SIGN` gives. This cohort is changed after results on the old one were
+  presented, which is recorded here as a limitation. It is changed on the supervisor's instruction,
+  not because of any result.
+- **The comparison cohort.** The band-excluded cohorts (131 and 477) are kept as a pre-declared
+  comparison, frozen at their values after the AlphaMissense switch. The 131 is a subset of the
+  237 with the same 28 AlphaMissense-only positions. The comparison therefore shows what the 106
+  added ESM-direction variants change, and it is not an independent check. L1145H (score 0.3400,
+  classed benign by AlphaMissense) stays in the band there under the numeric rule, so the old
+  numbers reproduce exactly.
+- **Features.** The same five primary features are selected. In the secondary tier, `d_Hbond`
+  survives VIF on the new cohort and returns as the group-6 representative, with expected sign −1.
+  50 features survive VIF, against 46 before.
+- **M1T**, a start-codon variant (see "AlphaMissense source changed"), enters the primary.
+- **Expectation, stated before fitting.** The added variants all sit below the AlphaMissense
+  cutoff, 10 of them within 0.02 of it. The structural features track the AlphaMissense score, so
+  a lower ROC-AUC and weaker structural coefficients are expected. A change of verdict is reported
+  as it falls.
+
+### Positions holding both directions
+
+The permutation null shuffles one label per position. A position is labelled AlphaMissense-only
+if any of its variants is. This matches how events per variable are counted (28 positions). It
+labels 42 rows AlphaMissense-only in the null against the 40 observed; this is disclosed. The
+stratified null is rerun as a sensitivity. The change is made in the core and in both teaching
+editions' copies together. It has no effect on the band-excluded cohort, which has no mixed
+positions.
+
+### Held-out performance beyond ROC-AUC
+
+- **Threshold.** A variant is called AlphaMissense-only when its held-out probability is 0.5 or
+  more. Under balanced class weights this is the sign of the class-balanced log-odds, not a
+  calibrated probability. Declared as `HELDOUT_THRESHOLD = 0.5`.
+- **Threshold metrics.** Confusion counts (TP, FP, TN, FN) are pooled over the five outer test
+  folds. Balanced accuracy, sensitivity, specificity, precision, F1 and MCC are computed from the
+  pooled counts.
+- **Ranking metrics.** ROC-AUC and average precision (PR-AUC) are reported as the mean ± SD over
+  folds, the same basis as the existing ROC-AUC, because the fold models use different `C`.
+- **Baselines.** Prevalence (40 / 237 = 0.169) for PR-AUC, 0.5 for balanced accuracy and 0 for
+  MCC.
+- **Intervals.** 95% intervals come from 1,000 position-level resamples of the out-of-fold
+  predictions, seed 42, without refitting. They cover test-set sampling only.
+- **Scope and fixes.** No Brier score is reported. Precision, F1 and PR-AUC depend on prevalence,
+  so they are not compared with the band-excluded cohort. `binary_metrics` is fixed to require
+  boolean input first.
+
+### SHAP
+
+- Computed from the five outer-fold models on their own test rows, in log-odds, against the
+  training fold as background. Never from the whole-cohort model, whose `C` sits at the grid
+  floor.
+- For this model a SHAP value equals the coefficient times the standardised feature value. It is
+  computed that way and checked once against `shap.LinearExplainer`.
+- It describes the fitted model and adds no evidence beyond the coefficients.
+- In the plot, `DDmut_score`, `Consurf_score` and `MTR_score` are sign-flipped and renamed to read
+  in the biological direction ("more destabilising", "more conserved", "more constrained").
+- Each feature carries its bootstrap verdict. No direction or importance is claimed for a feature
+  whose interval includes zero.
+
+### Correlations with the tools' scores
+
+- **Features:** `DDmut_score` and `HH:1.50`, the model's stability and packing representatives.
+  `HH:1.50` counts hydrophobic atom pairs within 1.5 Å, an mCSM graph-based signature; it is a
+  packing measure, not measured burial.
+- **Statistic:** Spearman ρ, with each feature's score against the AlphaMissense score and
+  against the negated ESM1b score, and the paired difference.
+- **Cohort:** the 2,648-variant analysis cohort (1,588 positions). The primary cohort is not used:
+  there, AlphaMissense ≥ 0.564 defines the outcome, so the correlation would restate it.
+- **Intervals:** 1,000 position-level bootstrap resamples, seed 42.
+- **Expected signs:** `DDmut_score` negative with both scores (negative means destabilising), and
+  `HH:1.50` positive with both. A larger magnitude with AlphaMissense is expected.
+- **Sensitivity:** the non-gnomAD subset.
+- **Interpretation:** descriptive. It can show that AlphaMissense's scores track these features
+  more closely than ESM1b's do. It cannot show that AlphaMissense uses structure.
+
+### ECD1 as a feature (exploratory)
+
+- ECD1 (residues 43–646) is declared as `ECD1_RANGE`. An ECD1 indicator is added to the five
+  features. ECD1 was found by looking at these outcomes, so nothing in this section is
+  confirmatory. It gets no verdict and no p-value.
+- **Held-out gain, two ways:**
+  - (a) The indicator is added and nested CV is rerun. This is an upper bound, because every test
+    fold's labels helped choose ECD1.
+  - (b) Inside each outer fold, the UniProt region with the highest rate of AlphaMissense-only
+    positions among training positions is chosen and used as the indicator. This is the fairer
+    estimate.
+- **Coefficient:** from a Firth fit with a position bootstrap, with the L2 fit beside it, because
+  23 of the 28 AlphaMissense-only positions lie in ECD1 and quasi-separation is likely.
+- **pLDDT:** shown as the change in the ECD1 coefficient when mean pLDDT is added, and as the
+  base model's held-out ROC-AUC inside and outside ECD1.
+- **Replaced:** the log-likelihood comparison in `exploratory_ecd1.py` (the "+7.9 / +5.8") came
+  from penalised, class-weighted, in-sample fits and is not a likelihood-ratio test. It is replaced
+  by (a) and (b).
+
+### Re-run on the new primary, unchanged in design
+
+- nested CV;
+- the 1,000-resample bootstrap;
+- the permutation null;
+- the with-gnomAD comparison;
+- the secondary tier;
+- all four pre-registered sensitivities;
+- the stratified null;
+- the ECD1 region analysis.
+
+The circularity diagnostic runs on the analysis cohort and is unaffected by the band. The
+distribution of `C` chosen across bootstrap resamples is recorded. Any coefficient size quoted is the bootstrap
+mean, because the whole-cohort fit's point estimates at the grid floor are close to marginal
+associations.
+
+### What counts as a result
+
+One confirmatory quantity: the bootstrap verdicts on the 237-variant primary. Everything else in
+this entry is descriptive and reported with intervals and without p-values.
+
+### Implementation
+
+- **Code:**
+  - `build_cohorts` returns the band-retained arms as `selection` and `with_gnomad`, and the
+    band-excluded ones as `selection_band_excluded` and `with_gnomad_band_excluded`.
+    `AM_AMBIGUOUS_LOW` is kept for the comparison.
+  - `nested_cv` also returns out-of-fold probabilities and the fold models.
+- **New declared constants:** `HELDOUT_THRESHOLD`, `ECD1_RANGE` and `CORR_FEATURES`.
+- **Fingerprint:**
+  - It gains the held-out metrics and the SHAP summary (fast run), and the correlation intervals
+    (full run only, with their own tolerance).
+  - A frozen `reference_fingerprint_band_excluded.json` is checked on every gate run.
+- **Gate hardening:**
+  - `--update` refuses to run without `--full`, so the prose check cannot be switched off without
+    notice.
+  - `ecd1` and `plddt` are added to `METADATA_COLUMNS`, so they cannot enter feature selection.
+
+---
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
