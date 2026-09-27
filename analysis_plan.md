@@ -1592,6 +1592,111 @@ labels (97%) remain gnomAD-derived.
 
 ---
 
+## AlphaMissense source changed — 2026-09-28, design committed before running
+
+### The instruction
+
+From the supervisor, 2026-09-28: take AlphaMissense scores from DeepMind's proteome-wide release,
+`AlphaMissense_aa_substitutions.tsv`, instead of the per-protein web search export
+`AlphaMissense-Search-P78363.tsv` used since the first commit.
+
+### What differs between the two files, checked before the switch
+
+Only counting was run. No model was fitted.
+
+- **Scores.** The proteome file has 43,187 rows for P78363 and the search export has 43,168. All
+  43,168 substitutions in the search export are in the proteome file, with identical scores (largest
+  absolute difference 0.0). The classes agree once the spelling is mapped: the proteome file writes
+  `benign` and `pathogenic` where the export wrote `likely_benign` and `likely_pathogenic`.
+- **Coverage.** The proteome file also scores the 19 start-codon substitutions, M1A to M1Y. The
+  search export starts at residue 2, which is why 4 annotated variants were dropped at the first
+  step for having no AlphaMissense score.
+- **The 4 variants.** All are ClinVar Pathogenic.
+
+  | Variant | AlphaMissense | ESM1b | Calls |
+  |---|---|---|---|
+  | M1V | 0.1663 | −7.465 | both benign |
+  | M1L | 0.2389 | −7.455 | both benign |
+  | M1T | 0.4182 | −7.992 | ESM1b-only, inside the ambiguous band |
+  | M1I | 0.6197 | −9.479 | both pathogenic |
+
+### Counts under the new source
+
+| Step | Before | After |
+|---|---|---|
+| Annotated | 3,915 | 3,915 |
+| Scored by both tools | 3,911 | 3,915 |
+| After COSMIC exclusion | 3,456 | 3,460 |
+| After VUS exclusion (labelled) | 2,644 (841 P / 1,803 B) | 2,648 (845 P / 1,803 B) |
+| Discordant | 739 (657 ESM / 82 AM) | 740 (658 ESM / 82 AM) |
+| Ambiguous band excluded | 262 | 263 |
+| With gnomAD | 477 | 477, same variants |
+| Primary | 131 | 131, same variants |
+
+### What this changes, and what it must not
+
+Expected to change:
+- the five counts above (`dual_scored`, `after_source_exclusion`, `analysis_cohort`, `discordant`,
+  `ambiguous_band`);
+- every quantity computed on the 2,648, including the labelled-set metrics and the 2×2 grid
+  (784 / 1,124 / 658 / 82);
+- the circularity diagnostic, which runs on `merged`; that set equals the labelled set and gains
+  position 1, so every bootstrap draw changes and all its fields may move;
+- the ECD1 correlations with ConSurf, which also run on `merged`;
+- sensitivity 1 at an ESM1b cutoff of −7.0, where M1L and M1V become ESM1b-only outside the band
+  (primary 143 → 145, with gnomAD 531 → 533);
+- the printed statements that AlphaMissense does not score position 1.
+
+Must not change: the `selection` and `with_gnomad` cohort frames at ESM1b cutoffs of −7.5, −8.0,
+−8.5 and −9.0, and so every result computed from them. That covers nested CV, the bootstrap, the
+permutation null, the with-gnomAD comparison, the secondary tier, sensitivities 2 to 4, the ECD1
+region counts, the selected features and `n_after_vif` (46).
+
+**Decision rule.** Three checks are run before the new reference is written:
+1. The cohort frames above are compared for exact equality under the old and new sources.
+2. At −7.0 the only difference must be M1L and M1V.
+3. A full fingerprint compared against the current reference must differ only in the listed
+   counts and the circularity fields. Any change of an excludes-zero flag is reported.
+
+Anything else stops the switch and is reported first.
+
+### Start-codon variants
+
+M1 substitutions remove the start codon. Their effect is loss of initiation rather than an amino
+acid change in the mature protein, and some analyses leave them out of missense sets for that
+reason. They are included here on the supervisor's instruction. Under the current definition none
+reaches the model: M1T, the only discordant one, sits in the ambiguous band. If the band is later
+retained, M1T enters the primary cohort.
+
+### Implementation
+
+- A new script, `extract_alphamissense.py`, streams the proteome file. It keeps rows whose first
+  column is exactly `P78363`, and writes them with DeepMind's licence header (CC BY-NC-SA 4.0) to
+  the tracked file `AlphaMissense_aa_substitutions_P78363.tsv`. The 6.3 GB source is not
+  committed.
+- `load_inputs` and `build_cohorts` read the new file and keep only the variant key
+  (`protein_variant`) and the score (`am_pathogenicity`), so no new column can reach feature
+  selection. The teaching editions' inline loading changes the same way.
+- `AlphaMissense-Search-P78363.tsv` is deleted from the repository to avoid confusion. It remains
+  in git history (first committed in `c70e38f`), so the comparison above can be repeated.
+- No constant changes, so the Declared parameters block is unchanged.
+
+### Provenance
+
+| | |
+|---|---|
+| File | `AlphaMissense_aa_substitutions.tsv`, uncompressed, from DeepMind's AlphaMissense release on Zenodo |
+| Size | 6,278,235,353 bytes |
+| SHA-256 | `e6b9ae6eaa8aac14085649ffe98a50bfabde025e3c691109a528cc3d2945c6fe` |
+| Header | "Copyright 2023 DeepMind Technologies Limited", CC BY-NC-SA 4.0 |
+| Local copy dated | 2026-09-16 |
+| Tracked extract SHA-256 | recorded by the extraction script at commit time |
+
+Zenodo publishes checksums for the compressed `.gz` file only, so the SHA-256 above cannot be
+matched against Zenodo directly.
+
+---
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
