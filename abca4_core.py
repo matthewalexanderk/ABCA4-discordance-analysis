@@ -70,8 +70,14 @@ HELDOUT_THRESHOLD = 0.5
 # UniProt's first extracellular domain, from external/uniprot_P78363.json. Declared because the
 # exploratory ECD1 feature is built from it.
 ECD1_RANGE = (43, 646)
-# The stability and packing representatives, correlated with each tool's score.
-CORR_FEATURES = ["DDmut_score", "HH:1.50"]
+# Every feature the outcome-blind selection chooses: the five primary features and the three
+# secondary representatives, correlated with each tool's score (amendment of 2026-09-28; the
+# first design listed only the stability and packing representatives).
+CORR_FEATURES = ["DDmut_score", "Consurf_score", "MTR_score", "HH:1.50", "Envision_deltaPI",
+                 "d_Hbond", "IUPRED_score", "Demask_matrix"]
+# Residues per block for the neighbouring-residue check: the width of MTR's default sliding
+# window (31 codons, Traynelis et al. 2017), which this feature's column is consistent with.
+NEIGHBOUR_BLOCK = 31
 
 # The pre-registered predictions, as corrected on documentary grounds on 2026-09-17 ("Sign
 # conventions" in analysis_plan.md). Positive = the AlphaMissense direction. Envision_deltaPI is
@@ -397,14 +403,44 @@ def inner_search(X: pd.DataFrame, y: pd.Series, groups: pd.Series, c_grid=None) 
     return search.fit(X, y, groups=groups)
 
 
-def nested_cv(frame: pd.DataFrame, features: list[str], c_grid=None) -> dict:
+def residue_block(position: pd.Series, offset: int) -> pd.Series:
+    """Block of NEIGHBOUR_BLOCK consecutive residues; offset shifts where blocks start."""
+    return (position - 1 + offset) // NEIGHBOUR_BLOCK
+
+
+def _require_both_classes(y: pd.Series, groups: pd.Series, splits: list) -> None:
+    """Stop if any outer test fold, or any inner fold inside it, lacks a class.
+
+    Block grouping puts whole clusters of AM-direction positions in one fold. An outer fold
+    with one class makes roc_auc_score raise, which is loud; an inner fold with one class is
+    scored NaN by GridSearchCV with only a warning, which is silent. Checked up front instead.
+    """
+    inner = StratifiedGroupKFold(n_splits=N_INNER, shuffle=True, random_state=RANDOM_STATE)
+    for tr, te in splits:
+        if y.iloc[te].nunique() < 2:
+            raise ValueError("an outer test fold holds only one direction")
+        for _, ite in inner.split(y.iloc[tr], y.iloc[tr], groups.iloc[tr]):
+            if y.iloc[tr].iloc[ite].nunique() < 2:
+                raise ValueError("an inner fold holds only one direction")
+
+
+def nested_cv(frame: pd.DataFrame, features: list[str], c_grid=None,
+              block_offset: int | None = None) -> dict:
     """Outer loop estimates performance; inner loop chooses C on training data only.
 
     Also returns each variant's out-of-fold probability (predicted by the one model that never
     saw its position) and the five fold models, for the held-out metrics and SHAP values.
+
+    block_offset groups positions into blocks of NEIGHBOUR_BLOCK residues, in both loops, for
+    the neighbouring-residue check. None (the default) groups by exact position, as everywhere
+    else.
     """
     X, y, groups = build_xy(frame, features)
+    if block_offset is not None:
+        groups = residue_block(groups, block_offset)
     aucs, chosen, models, splits = [], [], [], outer_splits(X, y, groups)
+    if block_offset is not None:
+        _require_both_classes(y, groups, splits)
     oof = pd.Series(np.nan, index=frame.index, name="oof_probability")
     fold = pd.Series(-1, index=frame.index, name="fold")
     for k, (tr, te) in enumerate(splits):
@@ -417,6 +453,128 @@ def nested_cv(frame: pd.DataFrame, features: list[str], c_grid=None) -> dict:
     return {"aucs": aucs, "mean": float(np.mean(aucs)),
             "sd": float(np.std(aucs, ddof=1)), "chosen_C": chosen,
             "oof": oof, "fold": fold, "models": models, "splits": splits}
+
+
+def ablation(frame: pd.DataFrame, features: list[str], cv: dict) -> pd.DataFrame:
+    """Leave-one-feature-out ablation on the primary model's own outer folds.
+
+    Each reduced model goes through the same nested cross-validation and chooses its own C, so
+    the comparison is between modelling procedures. The folds depend only on the outcome, the
+    positions and the seed, so every reduced model is tested on exactly the rows the full model
+    was; the per-fold changes are therefore paired. The rule (analysis_plan.md, amendment of
+    2026-09-28): removal costs discrimination if the mean change is -0.02 or lower AND the change
+    is below zero in at least four of the five folds. The SD describes spread only: the five
+    training sets overlap, so it is not the basis of a test.
+    """
+    from sklearn.metrics import average_precision_score
+
+    y = (frame["direction"] == "AM_direction").to_numpy()
+
+    def fold_ap(res: dict) -> np.ndarray:
+        p, fold = res["oof"].to_numpy(), res["fold"].to_numpy()
+        return np.array([average_precision_score(y[fold == k], p[fold == k])
+                         for k in range(len(res["splits"]))])
+
+    base_auc, base_ap = np.array(cv["aucs"]), fold_ap(cv)
+    rows = []
+    for f in features:
+        r = nested_cv(frame, [x for x in features if x != f])
+        assert all(np.array_equal(a[1], b[1]) for a, b in zip(r["splits"], cv["splits"])), \
+            "ablation folds differ from the primary model's"
+        delta = np.array(r["aucs"]) - base_auc
+        costs = bool(delta.mean() <= -0.02 and (delta < 0).sum() >= 4)
+        rows.append({"removed": f, "AUC": r["mean"], "SD": r["sd"],
+                     "delta_AUC": float(delta.mean()), "delta_SD": float(delta.std(ddof=1)),
+                     "folds_lower": int((delta < 0).sum()),
+                     "delta_AP": float((fold_ap(r) - base_ap).mean()),
+                     "chosen_C": list(r["chosen_C"]),
+                     "per_fold_delta": [float(d) for d in delta],
+                     "verdict": "costs discrimination" if costs
+                                else "no detectable contribution"})
+    return pd.DataFrame(rows).set_index("removed")
+
+
+def block_cv(frame: pd.DataFrame, features: list[str]) -> dict:
+    """Nested CV grouped by blocks of NEIGHBOUR_BLOCK residues, at every block offset.
+
+    Averaging over all NEIGHBOUR_BLOCK offsets removes the arbitrary choice of where blocks
+    start. Descriptive only: the folds differ from the primary's, so the comparison with the
+    headline ROC-AUC is not paired.
+    """
+    means = [nested_cv(frame, features, block_offset=o)["mean"] for o in range(NEIGHBOUR_BLOCK)]
+    return {"per_offset": means, "mean": float(np.mean(means)),
+            "min": float(np.min(means)), "max": float(np.max(means))}
+
+
+def graph_signature_columns(frame: pd.DataFrame) -> pd.DataFrame:
+    """The mCSM graph signature columns (HH, PP, HP at each distance cutoff), parsed.
+
+    The file spells most as "HH:1.50" but a few as "HP_1_50", so both forms are read.
+    """
+    import re
+    rows = []
+    for c in frame.columns:
+        m = re.fullmatch(r"(HH|PP|HP)[:_](\d+)[._](\d+)", c)
+        if m:
+            rows.append({"column": c, "family": m.group(1),
+                         "distance": float(f"{m.group(2)}.{m.group(3)}")})
+    return pd.DataFrame(rows).sort_values(["family", "distance"]).reset_index(drop=True)
+
+
+def correlation_supplements(merged: pd.DataFrame, selection: pd.DataFrame) -> dict:
+    """Point Spearman correlations for the two descriptive supplements (no intervals, no claims).
+
+    survivors: every feature left after the VIF step, grouped by mechanism, representatives
+    marked. graph: rho against distance cutoff for the HH, PP and HP signature families.
+    """
+    from scipy.stats import spearmanr
+
+    am, esm = merged["am"].to_numpy(), -merged["esm1b"].to_numpy()
+
+    def rho(col: str) -> tuple[float, float]:
+        x = pd.to_numeric(merged[col], errors="coerce").to_numpy()
+        ok = ~np.isnan(x)
+        return (float(spearmanr(x[ok], am[ok]).statistic),
+                float(spearmanr(x[ok], esm[ok]).statistic))
+
+    sel = select_features(selection)
+    reps = set(sel["representatives"].values())
+    surv = []
+    for c in sel["survivors"]:
+        r_am, r_esm = rho(c)
+        g = assign_group(c)
+        surv.append({"group": g, "mechanism": GROUP_NAMES.get(g, "unassigned"), "feature": c,
+                     "representative": c in reps, "rho_am": r_am, "rho_esm": r_esm,
+                     "difference": r_am - r_esm})
+    graph = graph_signature_columns(merged)
+    graph[["rho_am", "rho_esm"]] = [rho(c) for c in graph["column"]]
+    return {"survivors": pd.DataFrame(surv).sort_values(["group", "feature"])
+                           .reset_index(drop=True),
+            "graph": graph}
+
+
+def graph_signature_plot(graph: pd.DataFrame, path=None):
+    """Spearman rho against distance cutoff, one panel per tool, one line per family."""
+    import matplotlib.pyplot as plt
+
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
+    for ax, col, title in zip(axes, ("rho_am", "rho_esm"),
+                              ("AlphaMissense score", "ESM1b score (negated)")):
+        for fam, d in graph.groupby("family"):
+            ax.plot(d["distance"], d[col], marker="o", markersize=3, label=fam)
+        ax.axhline(0, color="#131a20", linewidth=1, linestyle="--", alpha=0.6)
+        ax.set_title(title, fontsize=10)
+        ax.set_xlabel("distance cutoff (Å)", fontsize=9)
+        ax.grid(alpha=0.25)
+    axes[0].set_ylabel("Spearman rho", fontsize=9)
+    axes[1].legend(title="signature", fontsize=8)
+    fig.suptitle("Graph-based signatures against each tool's score (point values, 2,648 variants)",
+                 fontsize=10)
+    fig.tight_layout()
+    if path is not None:
+        Path(path).parent.mkdir(exist_ok=True, parents=True)
+        fig.savefig(path, dpi=300, bbox_inches="tight")
+    return fig, path
 
 
 def heldout_metrics(frame: pd.DataFrame, cv: dict, threshold: float = HELDOUT_THRESHOLD,
@@ -1010,22 +1168,37 @@ FULL_ONLY_FIELDS = ("bootstrap_mean", "bootstrap_excludes_0",
                     "score_correlation_ci")
 
 
-def revision_fields(cohorts: dict, features: list[str], cv: dict) -> dict:
+def revision_fields(cohorts: dict, features: list[str], cv: dict, primary: bool = True,
+                    abl: pd.DataFrame | None = None, block: dict | None = None) -> dict:
     """Fast-run fingerprint fields added with the supervisor's revisions of 2026-09-28: held-out
-    metrics, mean |SHAP| and the correlations' point values. One function, so the core and every
-    notebook edition emit them identically. No bootstrap runs here (n_boot=0): the intervals
-    are printed by the notebooks, and the correlation intervals are a full-run field."""
+    metrics, mean |SHAP| and the correlations' point values, plus, for the primary arm, the
+    ablation and the neighbouring-residue check (amendment of 2026-09-28). One function, so the
+    core and every notebook edition emit them identically. No bootstrap runs here (n_boot=0):
+    the intervals are printed by the notebooks, and the correlation intervals are a full-run
+    field."""
     h = heldout_metrics(cohorts["selection"], cv, n_boot=0)
     heldout = {**h["counts"], **h["table"]["value"].to_dict(),
                "pr_auc_mean": h["pr_auc_mean"], "pr_auc_sd": h["pr_auc_sd"]}
     shap = shap_heldout(cohorts["selection"], features, cv)["mean_abs"]
     corr = score_correlations(cohorts["merged"], n_boot=0)["value"]
     # Counts stay integers; rounding them through float would print 29 as 29.0.
-    return {"heldout": {k: v if k in h["counts"] else round(float(v), 6)
-                        for k, v in heldout.items()},
-            "shap_mean_abs": {k: round(float(v), 6) for k, v in shap.items()},
-            "score_correlations": {f"{f}.{stat}": round(float(v), 6)
-                                   for (f, stat), v in corr.items()}}
+    fields = {"heldout": {k: v if k in h["counts"] else round(float(v), 6)
+                          for k, v in heldout.items()},
+              "shap_mean_abs": {k: round(float(v), 6) for k, v in shap.items()},
+              "score_correlations": {f"{f}.{stat}": round(float(v), 6)
+                                     for (f, stat), v in corr.items()}}
+    # Ablation and the neighbouring-residue check belong to the primary arm only (amendment of
+    # 2026-09-28): the band-excluded reference is frozen and must not gain fields. A notebook
+    # that has already run them passes the results in rather than paying for them twice.
+    if primary:
+        abl = ablation(cohorts["selection"], features, cv) if abl is None else abl
+        block = block_cv(cohorts["selection"], features) if block is None else block
+        fields["ablation"] = {
+            f: {"delta_AUC": round(r["delta_AUC"], 6), "delta_SD": round(r["delta_SD"], 6),
+                "folds_lower": int(r["folds_lower"]), "verdict": r["verdict"]}
+            for f, r in abl.iterrows()}
+        fields["block_auc"] = {k: round(block[k], 6) for k in ("mean", "min", "max")}
+    return fields
 
 
 def results_fingerprint(data_dir: Path | str = ".", full: bool = True,
@@ -1055,7 +1228,7 @@ def results_fingerprint(data_dir: Path | str = ".", full: bool = True,
     cv = nested_cv(cohorts["selection"], sel["primary"])
     fp["primary_auc_mean"] = round(cv["mean"], 6)
     fp["primary_auc_sd"] = round(cv["sd"], 6)
-    fp.update(revision_fields(cohorts, sel["primary"], cv))
+    fp.update(revision_fields(cohorts, sel["primary"], cv, primary=(arm == "primary")))
 
     _, C, coefs = fit_final(cohorts["selection"], sel["primary"])
     fp["final_C"] = C

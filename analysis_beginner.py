@@ -3693,28 +3693,24 @@ print(pd.DataFrame(enc_rows).to_string(index=False))
 # features cannot recover.
 
 # %%
-def ablation(frame: pd.DataFrame, features: list[str], label: str) -> pd.DataFrame:
-    base = nested_cv_quiet(frame, features)
-    rows = [{"removed": "(none, full model)", "n_features": len(features),
-             "AUC": np.mean(base), "SD": np.std(base, ddof=1), "delta_AUC": 0.0}]
-    for f in features:
-        reduced = [x for x in features if x != f]
-        aucs = nested_cv_quiet(frame, reduced)
-        rows.append({"removed": f, "n_features": len(reduced),
-                     "AUC": np.mean(aucs), "SD": np.std(aucs, ddof=1),
-                     "delta_AUC": np.mean(aucs) - np.mean(base)})
-    out = pd.DataFrame(rows).sort_values("delta_AUC")
+def ablation(frame: pd.DataFrame, features: list[str], cv: dict, label: str) -> pd.DataFrame:
+    """Computation delegated to abca4_core.ablation; printing kept here.
+
+    Each reduced model is tested on the primary model's own five folds, so the change in each
+    fold is a like-for-like comparison. The rule for calling a feature's removal costly was
+    fixed in the analysis plan before these per-fold changes were looked at.
+    """
+    out = core.ablation(frame, features, cv)
     print(f"\n=== Ablation: {label} ===")
-    print(out.round(4).to_string(index=False))
+    print(out[["AUC", "SD", "delta_AUC", "delta_SD", "folds_lower", "verdict"]]
+          .sort_values("delta_AUC").round(4).to_string())
+    print("\n  delta_AUC: average change when the feature is removed; delta_SD: how much that")
+    print("  change varies between folds; folds_lower: in how many of the 5 folds it went down.")
     return out
 
 
-def nested_cv_quiet(frame: pd.DataFrame, features: list[str]) -> list[float]:
-    """Delegates to abca4_core.nested_cv (single source of truth)."""
-    return core.nested_cv(frame, features, c_grid=C_GRID_EXTENDED)["aucs"]
-
-
-abl_primary = ablation(WITHOUT_GNOMAD, PRIMARY_FEATURES, "PRIMARY (5 features, no gnomAD)")
+abl_primary = ablation(WITHOUT_GNOMAD, PRIMARY_FEATURES, primary_cv["core"],
+                       "PRIMARY (5 features, no gnomAD)")
 
 # %% [markdown]
 # ### 5.2.2 Forest plot of bootstrapped coefficients
@@ -4686,7 +4682,7 @@ _fingerprint = {
     # Added 2026-09-28: held-out metrics, SHAP and correlations, emitted the same way as
     # the core and the publication edition.
     **core.revision_fields({"selection": SELECTION_COHORT, "merged": df}, PRIMARY_FEATURES,
-                           primary_cv["core"]),
+                           primary_cv["core"], abl=abl_primary),
     "score_correlation_ci": {
         f"{f}.{stat}": [round(float(r["CI_2.5%"]), 6), round(float(r["CI_97.5%"]), 6)]
         for (f, stat), r in score_corr.iterrows()},

@@ -558,22 +558,21 @@ print(f"""
 
 # %%
 # --- 6.5 ablation ---------------------------------------------------------------------
-print("6.5 Ablation: leave one feature out\n")
-rows = [{"removed": "(none)", "AUC": round(cv["mean"], 4), "delta": 0.0}]
-for f in sel["primary"]:
-    r = core.nested_cv(sel_cohort, [x for x in sel["primary"] if x != f])
-    rows.append({"removed": f, "AUC": round(r["mean"], 4),
-                 "delta": round(r["mean"] - cv["mean"], 4)})
-abl = pd.DataFrame(rows).sort_values("delta")
-print(abl.to_string(index=False))
-_dropped = abl[abl["removed"] != "(none)"]
-_costliest = _dropped.iloc[0]
-_better_without = list(_dropped.loc[_dropped["delta"] > 0, "removed"])
-_better_line = ("The model scores marginally better without: " + ", ".join(_better_without) + "."
-                if _better_without else "Removing any one feature lowers ROC-AUC.")
+# Declared with its rule in the amendment of 2026-09-28. The reduced models are tested on the
+# primary model's own five folds, so each feature's change is a paired, per-fold comparison.
+abl = core.ablation(sel_cohort, sel["primary"], cv)
+print("6.5 Ablation: leave one feature out, same five outer folds as the primary model\n")
+print(abl[["AUC", "delta_AUC", "delta_SD", "folds_lower", "delta_AP", "verdict"]]
+      .sort_values("delta_AUC").round(4).to_string())
+print("\n  C chosen by each reduced model, fold by fold:")
+for f, r in abl.iterrows():
+    print(f"    without {f:<18} {r['chosen_C']}")
+_costs = list(abl.index[abl["verdict"] == "costs discrimination"])
 print(f"""
-  Removing {_costliest['removed']} costs the most discrimination ({_costliest['delta']:+.4f} ROC-AUC).
-  {_better_line}
+  Rule, declared before the per-fold changes were looked at: removal costs discrimination if the
+  mean change is -0.02 or lower and the change is below zero in at least 4 of the 5 folds.
+  Costs discrimination: {', '.join(_costs) or 'none'}. The SD is descriptive; the five training
+  sets overlap, so it is not the basis of a test.
 """)
 
 # %% [markdown]
@@ -781,11 +780,12 @@ ecd1.report()
 # inputs, is not separable without experimental ground truth for ABCA4.
 
 # %% [markdown]
-# ### 6.11 Stability and packing against each tool's score
+# ### 6.11 Every selected feature against each tool's score
 #
-# Requested by the supervisor. Spearman ρ of `DDmut_score` (stability) and `HH:1.50` (hydrophobic
-# packing, an mCSM graph-based signature) with AlphaMissense's score, and with ESM1b's score
-# negated so that higher means more pathogenic for both. Computed on the whole analysis cohort,
+# Requested by the supervisor, and extended by the amendment of 2026-09-28 to every feature the
+# selection chooses: the five primary features and the three secondary representatives. Spearman
+# ρ with AlphaMissense's score, and with ESM1b's score negated so that higher means more
+# pathogenic for both. Computed on the whole analysis cohort,
 # not on the discordant variants, where AlphaMissense ≥ 0.564 defines the outcome and the
 # correlation would restate it. The non-gnomAD subset is the sensitivity. This is descriptive. It
 # can show that AlphaMissense's scores track a feature more closely than ESM1b's do. It cannot
@@ -798,6 +798,42 @@ for label, table in (("Analysis cohort", corr), ("Without gnomAD (sensitivity)",
     print(f"{label}: {table.attrs['n_variants']:,} variants at {table.attrs['n_positions']:,} "
           f"positions, {core.N_BOOT:,} position resamples\n")
     print(table.round(3).to_string(), "\n")
+print("  d_Hbond takes few distinct values and is zero for most variants, so its rho rests on "
+      "large blocks of ties.")
+
+# %% [markdown]
+# **Supplements, point values only.** First, every feature that survives the VIF step, grouped
+# by mechanism, with the eight representatives marked. Second, the three graph-based signature
+# families (HH, PP and HP) at every distance cutoff. Neither carries intervals or claims.
+
+# %%
+supp = core.correlation_supplements(cohorts["merged"], sel_cohort)
+print(f"{len(supp['survivors'])} features survive VIF (* = representative in the model)\n")
+_s = supp["survivors"].assign(feature=lambda d: d["feature"] + np.where(d["representative"], " *", ""))
+print(_s[["mechanism", "feature", "rho_am", "rho_esm", "difference"]].round(3).to_string(index=False))
+fig_g, path_g = core.graph_signature_plot(supp["graph"], Path("figures") / "graph_signatures.png")
+display(fig_g)
+plt.close(fig_g)
+print(f"  wrote {path_g}")
+
+# %% [markdown]
+# ### 6.13 Neighbouring residues
+#
+# Declared in the amendment of 2026-09-28. Cross-validation groups by exact position, so
+# residues a few apart can sit on opposite sides of a split, and some features are shared over a
+# neighbourhood. Here positions are grouped into blocks of `NEIGHBOUR_BLOCK` (31) residues in
+# both loops, at every one of the 31 possible block starts, and the ROC-AUC is averaged.
+# Descriptive: the folds differ from the primary's, so the comparison is not paired.
+
+# %%
+block_res = core.block_cv(sel_cohort, sel["primary"])
+_gap = cv["mean"] - block_res["mean"]
+print(f"Grouped by position (primary): ROC-AUC {cv['mean']:.3f}")
+print(f"Grouped by {core.NEIGHBOUR_BLOCK}-residue blocks  : mean {block_res['mean']:.3f} over "
+      f"{core.NEIGHBOUR_BLOCK} offsets (range {block_res['min']:.3f} to {block_res['max']:.3f})")
+print(f"\n  Lower by {_gap:.3f}. Rule: more than 0.05 lower means neighbouring residues may "
+      f"inflate the headline.\n  " + ("That is the case here." if _gap > 0.05 else
+                                       "That is not the case here."))
 
 # %% [markdown]
 # ### 6.12 Comparison with the band-excluded cohort
@@ -903,7 +939,7 @@ fingerprint = {
     "permutation_p": round(perm["p_value"], 6),
     "circularity_asymmetry": {k: round(float(v), 6) for k, v in circ["asymmetry"].items()},
     "circularity_excludes_0": {k: bool(v) for k, v in circ["excludes_0"].items()},
-    **core.revision_fields(cohorts, sel["primary"], cv),
+    **core.revision_fields(cohorts, sel["primary"], cv, abl=abl, block=block_res),
     "score_correlation_ci": {
         f"{f}.{stat}": [round(float(r["CI_2.5%"]), 6), round(float(r["CI_97.5%"]), 6)]
         for (f, stat), r in corr.iterrows()},

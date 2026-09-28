@@ -262,8 +262,13 @@ def flatten(d: dict, prefix: str = "") -> dict:
     return out
 
 
-def compare(expected: dict, actual: dict) -> list[str]:
-    """Return a list of human-readable mismatches. Empty list means equivalent."""
+def compare(expected: dict, actual: dict, allow_new: bool = False) -> list[str]:
+    """Return a list of human-readable mismatches. Empty list means equivalent.
+
+    allow_new=True ignores fields the expected side does not hold. Used only for the frozen
+    band-excluded reference, which cannot gain fields when later analyses are added; a field it
+    does hold must still be present and equal.
+    """
     exp, act = flatten(expected), flatten(actual)
     problems = []
 
@@ -272,7 +277,8 @@ def compare(expected: dict, actual: dict) -> list[str]:
             problems.append(f"MISSING   {key}: reference has {exp[key]!r}, result has nothing")
             continue
         if key not in exp:
-            problems.append(f"NEW       {key}: result has {act[key]!r}, not in reference")
+            if not allow_new:
+                problems.append(f"NEW       {key}: result has {act[key]!r}, not in reference")
             continue
         e, a = exp[key], act[key]
         # NaN first: abs(e - nan) > tol is False, so without this a field that collapsed to NaN
@@ -378,7 +384,7 @@ def main() -> int:
             frozen = {k: v for k, v in frozen.items() if k not in core.FULL_ONLY_FIELDS}
         old_arm = core.results_fingerprint(".", full=args.full, arm="band_excluded")
         problems += [f"{p}   [band-excluded comparison, {FROZEN_REFERENCE}]"
-                     for p in compare(frozen, old_arm)]
+                     for p in compare(frozen, old_arm, allow_new=True)]
     else:
         problems.append(f"MISSING   {FROZEN_REFERENCE}: the frozen band-excluded reference")
     prose = check_prose_values(json.loads(REFERENCE.read_text()))

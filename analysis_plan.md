@@ -2136,5 +2136,6 @@ SECONDARY_BUDGET: 8       # features in the exploratory model
 PREDICTED_SIGN: {"DDmut_score": -1, "Consurf_score": 1, "MTR_score": 1, "HH:1.50": 1}   # sign-corrected 2026-09-17; + = AM-direction
 HELDOUT_THRESHOLD: 0.5    # held-out probability at or above this calls AlphaMissense-only (2026-09-28)
 ECD1_RANGE: [43, 646]     # UniProt ECD1 residues, for the exploratory ECD1 feature (2026-09-28)
-CORR_FEATURES: ["DDmut_score", "HH:1.50"]              # correlated with each tool's score (2026-09-28)
+CORR_FEATURES: ["DDmut_score", "Consurf_score", "MTR_score", "HH:1.50", "Envision_deltaPI", "d_Hbond", "IUPRED_score", "Demask_matrix"]   # every selected feature, correlated with each tool's score (amendment 2026-09-28)
+NEIGHBOUR_BLOCK: 31       # residues per block in the neighbouring-residue check (amendment 2026-09-28)
 ```
