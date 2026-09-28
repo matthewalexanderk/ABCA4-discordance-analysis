@@ -25,10 +25,11 @@
 # | Primary cohort | **237** variants at 190 residue positions; 40 AM-direction at 28 positions (EPV 5.6) |
 # | Cross-validated ROC-AUC | **0.753 ± 0.106** |
 # | Held-out calls at 0.5 | balanced accuracy 0.70 [0.60, 0.78], MCC 0.32 [0.15, 0.46]; average precision 0.48 ± 0.16 against a prevalence of 0.17 (§5.4) |
+# | Ablation *(declared)* | removing `DDmut_score` lowers ROC-AUC by 0.18, in all five folds; no other feature makes a detectable contribution (§6.5) |
 # | Permutation null | 0.509 ± 0.096; **p < 0.005** (0/200 shuffles reached the observed value, so this is the resolution floor) |
 # | **Confirmed** *(pre-registered, CI excludes 0)* | destabilisation favours the AlphaMissense direction |
 # | **Not confirmed** | burial and both evolutionary predictions |
-# | **Robustness** *(pre-registered)* | the confirmed sign survives five ESM1b thresholds, a group-5 substitution, stronger shrinkage and a Firth fit (§6.7–6.9), and holds on the band-excluded cohort (§6.12) |
+# | **Robustness** *(pre-registered)* | the confirmed sign survives five ESM1b thresholds, a group-5 substitution, stronger shrinkage and a Firth fit (§6.7–6.9), and holds on the band-excluded cohort (§6.13) |
 #
 # > **The response variable is the direction of disagreement, not pathogenicity.** This analysis
 # > does not predict whether variants are disease-causing and cannot adjudicate which predictor
@@ -75,7 +76,7 @@
 # The two changes of 2026-09-28 were also committed before they ran. The new AlphaMissense source
 # changes no modelled variant. Keeping the ambiguous band grows the primary cohort from 131 to 237,
 # all of the additions ESM-direction. The earlier 131-variant cohort is kept as a declared
-# comparison (§6.12). This cohort was changed after results on the old one had been presented,
+# comparison (§6.13). This cohort was changed after results on the old one had been presented,
 # on the supervisor's instruction and not because of any result.
 #
 # ### 1.2 Feature selection
@@ -576,6 +577,14 @@ print(f"""
 """)
 
 # %% [markdown]
+# Only `DDmut_score` costs discrimination under the declared rule. Removing it lowers ROC-AUC by
+# 0.181 on average, and in all five folds. Without `HH:1.50` or `MTR_score` the ROC-AUC is lower
+# in four and three folds, but by only 0.002 and 0.003 on average, well inside the fold-to-fold
+# spread, so neither shows a detectable contribution. Removing `Consurf_score` or
+# `Envision_deltaPI` raises ROC-AUC slightly. Ablation measures what each chosen feature adds;
+# none of the features was chosen by it.
+
+# %% [markdown]
 # ### 6.6 Circularity: is the confirmed result a property of the variants or of AlphaMissense?
 #
 # The outcome is partly defined by AlphaMissense, and the confirmed feature, like burial, is
@@ -802,9 +811,10 @@ print("  d_Hbond takes few distinct values and is zero for most variants, so its
       "large blocks of ties.")
 
 # %% [markdown]
-# **Supplements, point values only.** First, every feature that survives the VIF step, grouped
-# by mechanism, with the eight representatives marked. Second, the three graph-based signature
-# families (HH, PP and HP) at every distance cutoff. Neither carries intervals or claims.
+# Two supplements follow, with point values only. The first covers every feature that survives
+# the VIF step, grouped by mechanism, with the eight representatives marked. The second covers
+# the three graph-based signature families (HH, PP and HP) at every distance cutoff. Neither
+# carries intervals or claims.
 
 # %%
 supp = core.correlation_supplements(cohorts["merged"], sel_cohort)
@@ -817,7 +827,30 @@ plt.close(fig_g)
 print(f"  wrote {path_g}")
 
 # %% [markdown]
-# ### 6.13 Neighbouring residues
+# Six of the eight features correlate with both tools' scores. `MTR_score` (ρ +0.04 with
+# AlphaMissense, 0.00 with ESM1b) and `Envision_deltaPI` (+0.03 and −0.05) barely correlate with
+# either. The negative sign expected for `MTR_score` from its convention is not seen. Both stay in
+# the model, because selection never looks at how features relate to the two scores; those scores
+# define the outcome, so choosing features by them would build the outcome into the choice.
+#
+# The difference between the tools is clear of zero for five features: `DDmut_score` (−0.090),
+# `Consurf_score` (−0.057), `HH:1.50` (+0.057), `Envision_deltaPI` (+0.072) and `MTR_score`
+# (+0.040). For the first three the feature tracks AlphaMissense's score more closely than
+# ESM1b's, as expected for `DDmut_score` and `HH:1.50`. `d_Hbond`, `IUPRED_score` and
+# `Demask_matrix` track the two scores about equally. Without gnomAD, the differences for
+# `DDmut_score`, `Consurf_score` and `Envision_deltaPI` hold, `IUPRED_score`'s clears zero
+# (+0.080) and `HH:1.50`'s no longer does. This is the pattern of the R² asymmetry in §6.6,
+# measured by rank and extended to every selected feature.
+#
+# In the supplements, 14 of the 50 VIF survivors differ between the tools by more than 0.05 in ρ.
+# All 66 graph signatures correlate positively with both scores and more strongly with
+# AlphaMissense's at every cutoff (difference 0.04 to 0.10). The HH series rises from 0.39 at
+# 1.5 Å to 0.54 at 12 Å, so `HH:1.50`, the one in the model, is the weakest of its family; PP sits
+# near 0.58 at every cutoff and HP peaks at 6 Å (0.60). The request named 23 cutoffs and 69
+# columns; the file holds 22 cutoffs, 1.5 to 12 Å in 0.5 Å steps, and all 66 columns are shown.
+
+# %% [markdown]
+# ### 6.12 Neighbouring residues
 #
 # Declared in the amendment of 2026-09-28. Cross-validation groups by exact position, so
 # residues a few apart can sit on opposite sides of a split, and some features are shared over a
@@ -836,7 +869,14 @@ print(f"\n  Lower by {_gap:.3f}. Rule: more than 0.05 lower means neighbouring r
                                        "That is not the case here."))
 
 # %% [markdown]
-# ### 6.12 Comparison with the band-excluded cohort
+# Grouping by 31-residue blocks lowers ROC-AUC to 0.719 on average over the 31 block starts
+# (0.671 to 0.762), 0.033 below the headline. That is inside the 0.05 margin set beforehand, so
+# the check finds no material inflation from neighbouring residues. Block folds also hold out
+# whole regions, including the ECD1 clusters, so part of the fall may come from carrying the
+# model across regions rather than from neighbours.
+
+# %% [markdown]
+# ### 6.13 Comparison with the band-excluded cohort
 #
 # Before 2026-09-28 the cohort left out AlphaMissense's ambiguous band. It is kept as a declared
 # comparison, and `test_equivalence.py` holds its results to a frozen reference. It is a subset of
@@ -859,13 +899,6 @@ print(pd.DataFrame({
 }).to_string())
 
 # %% [markdown]
-# Both features follow AlphaMissense's score more closely than ESM1b's. `DDmut_score` has ρ −0.472
-# with AlphaMissense and −0.382 with ESM1b (difference −0.090 [−0.122, −0.057]). `HH:1.50` has
-# +0.390 and +0.333 (difference +0.057 [+0.023, +0.088]). Without gnomAD (905 variants) the
-# `DDmut_score` difference holds (−0.108 [−0.177, −0.041]), and the `HH:1.50` difference is
-# similar in size but its interval includes zero (+0.062 [−0.009, +0.136]). This is the same
-# pattern as the R² asymmetry in §6.6, measured by rank.
-#
 # Keeping the band lowers ROC-AUC from 0.821 to 0.753 and moves every coefficient towards zero
 # (`DDmut_score` −1.021 to −0.667). That was expected before fitting: the added variants all score
 # below 0.564, and the structural features track the AlphaMissense score. The verdicts are the
@@ -893,7 +926,7 @@ print(pd.DataFrame({
 #    cohort used before 2026-09-24, is not confirmed here.
 # 4. The cohort was changed after results on the earlier one had been presented. Keeping the
 #    ambiguous band was the supervisor's instruction, not a response to any result, and the
-#    earlier cohort is reported beside it (§6.12), but the change came after results were seen.
+#    earlier cohort is reported beside it (§6.13), but the change came after results were seen.
 # 5. There is no experimental ground truth for ABCA4, so the tools' disagreements cannot be settled.
 # 6. The labels shape the cohort. Since 2026-09-24 every cohort is restricted to labelled
 #    variants, and without gnomAD the primary cohort is almost entirely labelled pathogenic
@@ -911,6 +944,10 @@ print(pd.DataFrame({
 #    (43.0% on ABCA4 against ~32% genome-wide) indicate genuine constraint in this protein, so
 #    the elevation is not purely an artefact. Still, constraint and windowing cannot be separated
 #    without that baseline.
+# 10. Neighbouring residues are not independent. Cross-validation and the bootstrap group by exact
+#    position. Grouping cross-validation by 31-residue blocks lowered ROC-AUC by 0.033 (§6.12),
+#    inside the margin set beforehand, so no material inflation was found; the bootstrap
+#    intervals still treat positions as independent.
 
 # %% [markdown]
 # ## 8. Reproducibility fingerprint

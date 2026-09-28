@@ -2136,7 +2136,7 @@ without-gnomAD arm (Part 2.8).
 # cannot hold AM-direction variants, so the minority class, and with it the feature budget, is
 # unchanged. What changes is that the ESM-direction group grows.
 #
-# The earlier definition is kept as a comparison. The publication edition (§6.12) fits the
+# The earlier definition is kept as a comparison. The publication edition (§6.13) fits the
 # model to both and sets the results side by side.
 
 # %%
@@ -2958,6 +2958,12 @@ print(pd.DataFrame(enc_rows).to_string(index=False))
 # Each feature is removed in turn and the model refitted with the full nested procedure. The
 # drop in outer ROC-AUC measures that feature's unique contribution, meaning what the remaining
 # features cannot recover.
+#
+# The reduced models are tested on exactly the same five folds as the full model, so we can
+# compare fold by fold. The analysis plan fixed a rule before those per-fold changes were looked
+# at: removing a feature *costs discrimination* if the ROC-AUC drops by at least 0.02 on average
+# **and** drops in at least four of the five folds. A tiny drop that happens to go the same way
+# in most folds doesn't count.
 
 # %%
 def ablation(frame: pd.DataFrame, features: list[str], cv: dict, label: str) -> pd.DataFrame:
@@ -3391,11 +3397,17 @@ print(f"{score_corr.attrs['n_variants']:,} variants at {score_corr.attrs['n_posi
 print(score_corr.round(3).to_string())
 
 # %% [markdown]
-# Both features follow AlphaMissense's score more closely than ESM1b's. For stability the gap is
-# about 0.09 and its interval is clear of zero, with or without gnomAD variants (the publication
-# edition, §6.11, runs that check). For packing the gap is about 0.06; it is clear of zero on all
-# labelled variants, but not once the gnomAD variants are left out. This is the rank-based
-# version of the R2 comparison in 5.9, and it tells the same story.
+# Six of the eight features follow both tools' scores. Two hardly follow either:
+# `MTR_score` and `Envision_deltaPI`. They stay in the model anyway, because the selection never
+# looks at the two tools' scores. Those scores decide the outcome, so picking features by them
+# would build the answer in.
+#
+# For stability, conservation and packing, the feature follows AlphaMissense's score more closely
+# than ESM1b's, and the interval for the gap is clear of zero. The last three features follow the
+# two tools about equally. This is the rank-based version of the R2 comparison in 5.9, now
+# covering every selected feature. The publication edition (§6.11) adds the same numbers without
+# gnomAD variants, a table for all 50 features that survived the VIF step, and a figure for the
+# graph-based packing signatures at every distance.
 
 # %% [markdown]
 # ### Learning checkpoints for Parts 3 to 5
@@ -3460,10 +3472,9 @@ print(score_corr.round(3).to_string())
 # The stability prediction held. Burial, which held on the larger cohort used before the
 # dataset was redefined, now falls just short. None of the evolutionary predictions held.
 #
-# `DDmut_score` dominates. Removing it costs 0.181 of AUC, and no other feature costs more than
-# 0.004. It has the largest coefficient and the largest SHAP values too. That ablation wasn't
-# planned in advance and has no interval, so we call stability the largest effect in the model
-# and stop there.
+# `DDmut_score` dominates. Removing it costs 0.181 of AUC, and the AUC drops in all five folds.
+# By the rule in the analysis plan it is the only feature whose removal costs discrimination.
+# It has the largest coefficient and the largest SHAP values too.
 #
 # ### Why burial fell short, and why that isn't a reversal
 #

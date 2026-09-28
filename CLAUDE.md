@@ -88,7 +88,11 @@ cut by `extract_alphamissense.py`; the loader keeps only the key and score colum
 `select_features` is **outcome-blind** — drop |r| ≥ 0.99, iteratively drop VIF > 5, take one
 representative per mechanism group from a fixed `PREFERENCE` order, cut to a budget of 5 — then
 nested CV (which also keeps out-of-fold predictions for `heldout_metrics` and `shap_heldout`),
-bootstrap, permutation null, the circularity diagnostic and `score_correlations`.
+bootstrap, permutation null, the circularity diagnostic and `score_correlations` (all eight
+selected features). `ablation` is a declared analysis: leave-one-out on the primary model's own
+folds, with a per-fold rule; it measures features and never chooses them. `block_cv` repeats the
+nested CV grouped by 31-residue blocks at every block offset, as a descriptive check on
+neighbouring residues. Ablation and the block check run for the primary arm only.
 
 **Residue positions, not variants, are the independent unit.** CV uses `StratifiedGroupKFold`
 grouped by position, the bootstrap resamples positions, and events-per-variable is counted in

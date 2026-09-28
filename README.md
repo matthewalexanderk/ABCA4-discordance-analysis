@@ -21,6 +21,7 @@ whether AlphaMissense calls a variant pathogenic and ESM1b does not, or the reve
 | Primary modelling cohort | **237** (without gnomAD, ambiguous band kept; 40 AM-direction at 28 positions) |
 | Cross-validated ROC-AUC | **0.753 ± 0.106** |
 | Held-out calls at 0.5 | balanced accuracy 0.70, MCC 0.32, average precision 0.48 against a prevalence of 0.17 |
+| Ablation | removing `DDmut_score` lowers ROC-AUC by 0.18, in all five folds; no other feature makes a detectable contribution |
 | Permutation null | 0.509 ± 0.096, **p < 0.005** (0 of 200 shuffles reached the observed value, so this is the resolution floor) |
 
 **Confirmed** (predicted in advance, interval excludes zero): destabilising variants favour the
@@ -34,7 +35,7 @@ interval is clear of zero.
 **Robustness** (pre-registered): the confirmed sign survives all four sensitivity analyses
 (five ESM1b thresholds, a group-5 substitution, stronger shrinkage and a Firth-penalised fit),
 though its magnitude moves (publication edition §6.7–6.9). It also holds on the cohort used
-before 2026-09-28, which left the ambiguous band out (§6.12).
+before 2026-09-28, which left the ambiguous band out (§6.13).
 
 The cohort was redefined twice on supervisor instruction. On 2026-09-24 Cornelis et al. was
 included and VUS were excluded from every cohort. On 2026-09-28 AlphaMissense scores were taken
@@ -219,7 +220,7 @@ from every cohort, because without a reliable label there is no frame of referen
 called a variant correctly. On 2026-09-28 the supervisor asked for AlphaMissense to be used as a
 strict cutoff, so its ambiguous band is kept. The earlier definitions (primary cohorts 301 and
 131) are kept as records in `analysis_plan.md`, and the 131 is fitted beside the primary in the
-publication edition (§6.12).
+publication edition (§6.13).
 
 ```
   3,915   variants with biophysical features, all scored by both predictors
