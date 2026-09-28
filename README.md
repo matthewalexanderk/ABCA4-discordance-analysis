@@ -18,25 +18,28 @@ whether AlphaMissense calls a variant pathogenic and ESM1b does not, or the reve
 | | |
 |---|---|
 | Discordant variants (post-exclusion) | **740** of 2,648 (27.9%) |
-| Primary modelling cohort | **131** (without gnomAD, ambiguous band excluded; 40 AM-direction at 28 positions) |
-| Cross-validated ROC-AUC | **0.821 ± 0.075** |
-| Permutation null | 0.493 ± 0.101, **p < 0.005** (0 of 200 shuffles reached the observed value, so this is the resolution floor) |
+| Primary modelling cohort | **237** (without gnomAD, ambiguous band kept; 40 AM-direction at 28 positions) |
+| Cross-validated ROC-AUC | **0.753 ± 0.106** |
+| Held-out calls at 0.5 | balanced accuracy 0.70, MCC 0.32, average precision 0.48 against a prevalence of 0.17 |
+| Permutation null | 0.509 ± 0.096, **p < 0.005** (0 of 200 shuffles reached the observed value, so this is the resolution floor) |
 
 **Confirmed** (predicted in advance, interval excludes zero): destabilising variants favour the
 AlphaMissense direction.
 
 **Not confirmed**: burial, which was confirmed on the larger cohort used before 2026-09-24 and
-still points the predicted way, but whose interval now reaches zero; and both evolutionary
-predictions. Depending on how it is specified, conservation shows some evidence of running
-*opposite* to prediction. That is reported as exploratory.
+still points the predicted way, but whose interval includes zero; and both evolutionary
+predictions. Conservation leans *opposite* to its prediction under every encoding, but no
+interval is clear of zero.
 
 **Robustness** (pre-registered): the confirmed sign survives all four sensitivity analyses
 (five ESM1b thresholds, a group-5 substitution, stronger shrinkage and a Firth-penalised fit),
-though its magnitude moves (publication edition §6.7–6.9).
+though its magnitude moves (publication edition §6.7–6.9). It also holds on the cohort used
+before 2026-09-28, which left the ambiguous band out (§6.12).
 
-The cohort was redefined on 2026-09-24 on supervisor instruction. Cornelis et al. is included
-and VUS are excluded from every cohort, which leaves five features at 5.6 events per variable.
-See [Cohort construction](#cohort-construction).
+The cohort was redefined twice on supervisor instruction. On 2026-09-24 Cornelis et al. was
+included and VUS were excluded from every cohort. On 2026-09-28 AlphaMissense scores were taken
+from DeepMind's proteome-wide release and applied as a strict cutoff, which keeps the ambiguous
+band. Five features run at 5.6 events per variable. See [Cohort construction](#cohort-construction).
 
 ⚠️ Read the limitations before citing anything. The pre-registration cannot be independently
 verified (see below), and the structural result is partly circular. The circularity has been
@@ -80,7 +83,7 @@ python -m ipykernel install --user --name abca4 --display-name "Python (abca4)"
 # 2. Run the analysis  (~30 minutes: 1,000-resample bootstraps and a permutation null)
 python analysis.py
 
-# 3. Or regenerate and execute the notebook  (~30 min each; the publication edition ~40,
+# 3. Or regenerate and execute the notebook  (~30 min each; the publication edition ~50,
 #    because it also runs the four sensitivity analyses)
 jupytext --to notebook --set-kernel abca4 -o ABCA4_discordance_analysis.ipynb analysis.py
 jupyter nbconvert --to notebook --execute --inplace \
@@ -213,8 +216,10 @@ was made, and which ones were corrected during the work.
 Every filtering step, with counts. The definition changed on 2026-09-24, on supervisor
 instruction: Cornelis et al. is included, as expert-curated classifications, and VUS are removed
 from every cohort, because without a reliable label there is no frame of reference for which tool
-called a variant correctly. The earlier definition (primary cohort 301) is kept as a record in
-`analysis_plan.md`.
+called a variant correctly. On 2026-09-28 the supervisor asked for AlphaMissense to be used as a
+strict cutoff, so its ambiguous band is kept. The earlier definitions (primary cohorts 301 and
+131) are kept as records in `analysis_plan.md`, and the 131 is fitted beside the primary in the
+publication edition (§6.12).
 
 ```
   3,915   variants with biophysical features, all scored by both predictors
@@ -229,21 +234,21 @@ called a variant correctly. The earlier definition (primary cohort 301) is kept 
     740   DISCORDANT  (1,908 concordant, discarded)
      │          82 AM-direction  ·  658 ESM-direction
      │
-     ├─ -263  AlphaMissense ambiguous band (0.34-0.564), which its authors
-     │        state is poorly calibrated
+     │          263 of these score 0.34-0.564, AlphaMissense's ambiguous band;
+     │          kept, as not pathogenic under the strict cutoff
      ▼
-    477   with gnomAD         82 AM-direction · 395 ESM-direction   (4.8:1)
+    740   with gnomAD         82 AM-direction · 658 ESM-direction   (8.0:1)
      │
-     ├─ -346  gnomAD-sourced variants
+     ├─ -503  gnomAD-sourced variants
      ▼
-    131   PRIMARY COHORT      40 AM-direction · 91 ESM-direction    (2.3:1)
-              at 110 distinct residue positions
+    237   PRIMARY COHORT      40 AM-direction · 197 ESM-direction   (4.9:1)
+              at 190 distinct residue positions, 2 of them holding both directions
               28 of those positions carry an AM-direction variant  <- sets the feature budget
               composition: 96.2% pathogenic, 3.8% benign
 ```
 
-The **28** sets the feature budget. At ten events per variable it would support about three
-features. The model keeps five, at 5.6 events per variable, because cutting to three would drop
+The **28** sets the feature budget. At ten events per variable it would support at most two
+features. The model keeps five, at 5.6 events per variable, because cutting down would drop
 burial, a feature that had shown an effect, and dropping a feature for what it showed would be
 post hoc. The shortfall is a stated limitation, checked by two sensitivities committed before any
 model saw the new cohort: a restricted `C` grid (stronger shrinkage) and a Firth-penalised fit.
@@ -259,9 +264,10 @@ results should be read.
 
 ### The pre-registration cannot be independently verified
 
-The plan was fixed before any model was
-fitted, but version control was initialised only after the analysis was complete, so no versioned
-state exists in which the plan predates the results. A reader requiring verifiable
+The plan was written before the first model was fitted, but version control was initialised only
+after the first analysis was complete, and the 2026-09-17 sign correction was made after at least
+one coefficient had been seen. Every design change from 2026-09-21 onward was committed before it
+ran, but no versioned state shows the original predictions predating the results. A reader requiring verifiable
 pre-registration should treat the confirmatory results as exploratory.
 
 ### The headline result is partly circular, and the notebooks measure how much
@@ -277,15 +283,15 @@ cohort, with 1,000 position-level resamples. Only features that move the two pre
 
 | feature | asymmetry | 95% CI | main-model verdict |
 |---|---|---|---|
-| `DDmut_score` | **+0.088** | [+0.054, +0.123] | confirmed |
-| `HH:1.50` | **+0.027** | [+0.006, +0.050] | not confirmed |
-| `Consurf_score` | −0.001 | [−0.029, +0.030] | not confirmed |
-| `MTR_score` | +0.001 | [−0.002, +0.005] | not confirmed |
+| `DDmut_score` | **+0.088** | [+0.055, +0.124] | confirmed |
+| `HH:1.50` | **+0.027** | [+0.005, +0.050] | not confirmed |
+| `Consurf_score` | −0.001 | [−0.030, +0.028] | not confirmed |
+| `MTR_score` | +0.001 | [−0.002, +0.006] | not confirmed |
 | `Envision_deltaPI` | −0.004 | [−0.012, +0.004] | no prediction |
 
 Both structural features have an asymmetry interval excluding zero, including burial, which the
 model no longer confirms; the others span zero. The structural pair explains AlphaMissense's own
-scores 0.099 [0.068, 0.134] better than ESM1b's, so the confirmed result sits exactly where the
+scores 0.099 [0.068, 0.132] better than ESM1b's, so the confirmed result sits exactly where the
 architectural difference between the two tools lives. An architectural reading fits, and so
 does a biological one in which ESM1b, being sequence-only, has a real structural blind spot. No
 ABCA4 ground truth exists to separate them.
@@ -301,6 +307,8 @@ as a route for population signal to re-enter, explains 0.2% of AlphaMissense and
 - The minority class is small: 40 variants at 28 positions, so five features run at 5.6 events
   per variable.
 - The cohort is defined by clinical labels, and 96% of it is labelled pathogenic.
+- The cohort was changed on 2026-09-28, after results on the earlier one had been presented. The
+  earlier cohort is reported beside it.
 - There is no experimental ground truth for ABCA4.
 - About 97% of the benign labels come from gnomAD.
 - Everything rests on a single protein.
@@ -320,6 +328,10 @@ terms are settled.
 feature table was curated by the project supervisor and derives from public databases with their
 own terms. One of them, **COSMIC**, restricts redistribution. Anyone reusing this repository
 should check those terms independently rather than assuming the code licence extends to the data.
+
+`AlphaMissense_aa_substitutions_P78363.tsv` is an extract of DeepMind's AlphaMissense release
+(Cheng et al. 2023), which is licensed CC BY-NC-SA 4.0. Its copyright and licence lines are kept at
+the top of the file, as the licence requires.
 
 ---
 

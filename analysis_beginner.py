@@ -854,11 +854,11 @@
 # >
 # > | Version | β | 95% CI |
 # > |---|---|---|
-# > | **Signed (pre-registered, primary)** | **+0.19** | [−0.15, 0.82] |
-# > | Absolute (post-hoc) | +0.02 | [−0.37, 0.35] |
+# > | **Signed (pre-registered, primary)** | **+0.08** | [−0.18, 0.64] |
+# > | Absolute (post-hoc) | +0.00 | [−0.33, 0.34] |
 # >
-# > On the current cohort **neither version can be told apart from zero**. They correlate only
-# > −0.06, but that says nothing by itself. A value and its size are nearly uncorrelated by
+# > (Both fitted together, on the current cohort.) **Neither version can be told apart from
+# > zero**. They are almost uncorrelated, but that says nothing by itself. A value and its size are nearly uncorrelated by
 # > algebra whenever the value is roughly symmetric around zero. (On the larger cohort used
 # > before the dataset was redefined, both versions were significant and direction carried about
 # > twice the signal.)
@@ -1110,16 +1110,16 @@ print("  The last column converts back, confirming nothing is lost.")
 # Our two groups are very unequal:
 #
 # ```
-#   ESM-direction:   91 variants
+#   ESM-direction:  197 variants
 #   AM-direction:    40 variants      <-- the minority
 # ```
 #
-# That is roughly **2.3 to 1**.
+# That is roughly **5 to 1**.
 #
 # ### Why that is a problem
 #
 # A model is trained to get as many predictions right as possible. With this split there is a
-# lazy strategy available: **always guess ESM-direction**. That scores 91/131 ≈ 69% correct
+# lazy strategy available: **always guess ESM-direction**. That scores 197/237 ≈ 83% correct
 # without learning anything at all.
 #
 # Imagine training a model to spot a rare disease that affects 1 person in 1,000. "Nobody has
@@ -1284,8 +1284,8 @@ print("  The last column converts back, confirming nothing is lost.")
 #
 # ### Our data has it badly
 #
-# We started with **131 candidate features**. Among them were **494 pairs correlated above
-# 0.95**, and 48 pairs at 0.999 or higher, which is the same information twice.
+# We started with **131 candidate features**. Among them were **513 pairs correlated above
+# 0.95**, and 52 pairs at 0.999 or higher, which is the same information twice.
 #
 # ### VIF: measuring it
 #
@@ -1306,10 +1306,11 @@ print("  The last column converts back, confirming nothing is lost.")
 #
 # We use **5**, which is stricter than the usual 10. VIF cutoffs are conventions without deep
 # theoretical justification (O'Brien 2007), so we fixed ours in advance and then checked how
-# much it mattered. Six of the eight chosen features are unaffected if the cutoff is loosened to
-# 10 or dropped altogether. Tightening it to 2.5 changes three, and one of those changes removes
-# the stability feature `DDmut_score` entirely. So the choice matters, which is why it had to be
-# fixed before any model was fitted.
+# much it mattered. Seven of the eight chosen features are unaffected if the cutoff is loosened
+# to 10 or dropped altogether. Tightening it to 2.5 changes two, one of them the conservation
+# feature. On the smaller cohort used until 2026-09-28, 2.5 removed the stability feature
+# `DDmut_score` entirely. So the choice matters, which is why it was fixed before any model was
+# fitted to this cohort.
 #
 # > ### ⚠️ A bug this caught
 # >
@@ -1362,7 +1363,7 @@ print("  The last column converts back, confirming nothing is lost.")
 # into the same fold together. In scikit-learn this is `StratifiedGroupKFold` with position as
 # the group.
 #
-# In our data no position holds both directions (0 of 110), so the grouping is clean.
+# In our data only 2 of 190 positions hold both directions, so the grouping is nearly clean.
 #
 # ### Nested cross-validation: two loops
 #
@@ -1427,7 +1428,7 @@ print("  The last column converts back, confirming nothing is lost.")
 #           PERFECT. In real biology, suspect a bug.
 # ```
 #
-# Our actual result is **AUC = 0.821**. The humps are clearly pulled apart, but they overlap:
+# Our actual result is **AUC = 0.753**. The humps are pulled apart, but they overlap a lot:
 #
 # ```
 #            ╱▔▔╲
@@ -1439,7 +1440,7 @@ print("  The last column converts back, confirming nothing is lost.")
 #           overlap zone: the variants
 #           the model gets wrong
 #
-#           STRONG. Most of the time it's right. Not always.
+#           FAIR. Right about three times in four. Not always.
 # ```
 #
 # ### Why 0.5 is the floor, not 0
@@ -1452,8 +1453,8 @@ print("  The last column converts back, confirming nothing is lost.")
 # | AUC | Meaning |
 # |---|---|
 # | 0.5 | coin flip, useless |
-# | 0.7 | modest |
-# | **0.8–0.9** | **strong** ← we are here, at 0.821 |
+# | **0.7–0.8** | **fair** ← we are here, at 0.753 |
+# | 0.8–0.9 | strong |
 # | 1.0 | perfect (suspect a bug) |
 
 # %% [markdown]
@@ -1461,8 +1462,8 @@ print("  The last column converts back, confirming nothing is lost.")
 #
 # ### The question
 #
-# Our analysis puts the `DDmut_score` coefficient at about −1.0. But we have only 131 variants.
-# With a **different** 131 variants, would we have got −1.0, or −0.2, or +0.4?
+# Our analysis puts the `DDmut_score` coefficient at about −0.7. But we have only 237 variants.
+# With a **different** 237 variants, would we have got −0.7, or −0.2, or +0.4?
 #
 # If the answer could plausibly be positive, we cannot claim the effect is negative.
 #
@@ -1471,24 +1472,24 @@ print("  The last column converts back, confirming nothing is lost.")
 # We can't collect more data, so we **simulate** collecting it. The mechanism is easier to
 # picture with a bucket than with an equation.
 #
-# Put 110 numbered balls in a bucket, one ball per residue position in our data.
+# Put 190 numbered balls in a bucket, one ball per residue position in our data.
 #
 # ```
 #                  ╭──────────────────────────────╮
 #                  │  o o o o o o o o o o o o o   │
-#                  │  o o o o o o o o o o o o o   │    110 balls,
+#                  │  o o o o o o o o o o o o o   │    190 balls,
 #                  │  o o o o o o o o o o o o o   │    one per position
 #                  ╰──────────────────────────────╯
 # ```
 #
-# Now do this 110 times:
+# Now do this 190 times:
 #
 # 1. Reach in and pull out **one ball**.
 # 2. Write down its number.
 # 3. Put it straight back in. **This is the important bit.**
 # 4. Shake the bucket.
 #
-# You end up with a list of 110 numbers. Because every ball went back each time, **some balls
+# You end up with a list of 190 numbers. Because every ball went back each time, **some balls
 # got drawn two or three times, and some never got drawn at all.**
 #
 # ```
@@ -1521,7 +1522,7 @@ print("  The last column converts back, confirming nothing is lost.")
 #          └─────┴──── all 1,000 answers land in here ────┴─────┴──── ZERO
 #                                                                never reached
 #
-#         95% of them fall between -2.20 and -0.08  <- the confidence interval
+#         95% of them fall between -1.66 and -0.11  <- the confidence interval
 # ```
 #
 # Zero is outside that range, so we can say the effect is negative. If the spread had
@@ -1620,8 +1621,8 @@ print("  The last column converts back, confirming nothing is lost.")
 # 3. A bootstrap gives a coefficient of +0.4 with a 95% interval of [−0.1, 0.9]. Can we claim
 #    the effect is positive? Why not?
 #
-# 4. We have 28 independent minority-class observations. At ten per feature that allows about
-#    three features, yet we use five. Explain the rule, what could go wrong with fifteen, and why
+# 4. We have 28 independent minority-class observations. At ten per feature that allows at
+#    most two features, yet we use five. Explain the rule, what could go wrong with fifteen, and why
 #    we still chose five.
 #
 # 5. A colleague finds a surprising result, then changes one of their inclusion criteria and
@@ -2306,7 +2307,7 @@ print(f"\n  gnomAD share of the benign class  : {benign_src.get('gnomAD', 0) / b
 # | **MCC** | correlation-like, −1 to +1 | a single score that stays fair when classes are unequal |
 #
 # We use MCC instead of plain accuracy because accuracy is easily fooled. With 1,803 benign and
-# 841 pathogenic, guessing "benign" every time scores 68% accuracy while being useless. MCC
+# 845 pathogenic, guessing "benign" every time scores 68% accuracy while being useless. MCC
 # would give that strategy 0, because it only rewards real agreement. **An MCC of 0 means no
 # better than chance, and 1 means perfect.**
 #
@@ -3128,9 +3129,8 @@ secondary_cv = nested_cv(SELECTION_COHORT, SECONDARY_FEATURES, "SECONDARY (8 fea
 # ROC-AUC asks whether AM-direction variants tend to score higher than ESM-direction ones. It
 # doesn't say how many calls would be right if the model had to choose. For that, each variant
 # needs one yes/no call from the fold model that never saw it. We call a variant AM-direction
-# when that model's probability is 0.5 or more (`HELDOUT_THRESHOLD`). Because the two groups
-# are weighted equally when the model is fitted (Part 2.6), 0.5 is the point where the model
-# leans neither way.
+# when that model's probability is 0.5 or more (`HELDOUT_THRESHOLD`). The two groups are
+# weighted equally when the model is fitted (Part 2.6), so at 0.5 the model leans neither way.
 #
 # The calls from all five test folds are counted together. **Sensitivity** is the share of
 # AM-direction variants the model finds. **Specificity** is the share of ESM-direction variants
@@ -3346,9 +3346,9 @@ print(f"\n  best C on the extended grid: {grid_check.best_params_['clf__C']}  "
 #
 # ### The mechanics, step by step
 #
-# Our 131 variants sit at 110 distinct positions. We do the following one thousand times:
+# Our 237 variants sit at 190 distinct positions. We do the following one thousand times:
 #
-# 1. Draw 110 positions **at random, with replacement**. Some positions get picked twice or
+# 1. Draw 190 positions **at random, with replacement**. Some positions get picked twice or
 #    three times, and some not at all. Take every variant at each drawn position.
 # 2. Run the whole modelling procedure on that resample, including re-choosing `C`.
 # 3. Write down the five coefficients.
@@ -3573,11 +3573,12 @@ changes when those variants are included.
 # %% [markdown]
 # ## 5.1 Interrogating the surprising result
 #
-# `Consurf_score` is the coefficient whose behaviour most needs explaining: inconclusive in both
-# models on the primary cohort, but significant and **contradicting** the prediction in the
-# with-gnomAD arm. (Burial also changes status between the arms, but in the predicted direction;
-# Part 6 discusses it.) Before reporting a reversal, four internal checks, run on the with-gnomAD
-# arm where it appears, ask whether it is a real effect or a specification artefact.
+# `Consurf_score` is the coefficient whose behaviour most needs explaining. It leans the opposite
+# way to its prediction in both arms, and on earlier cohorts its interval excluded zero on that
+# opposite side in the with-gnomAD arm. (Burial also changes status between the arms, but in the
+# predicted direction; Part 6 discusses it.) Before reporting a reversal, four internal checks,
+# run on the with-gnomAD arm where it first appeared, ask whether it is a real effect or a
+# specification artefact.
 #
 # Resamples reduced to 500 here (from 1,000) because several model variants are fitted; stated
 # explicitly rather than silently.
@@ -3681,7 +3682,7 @@ print(pd.DataFrame(enc_rows).to_string(index=False))
 # %% [markdown]
 # ## 5.2 Secondary analyses
 #
-# These are secondary checks. The confirmatory result is the section 7–8 primary model with its
+# These are secondary checks. The confirmatory result is the primary model of Part 4 with its
 # bootstrap intervals, and nothing below changes it.
 
 # %% [markdown]
@@ -4078,7 +4079,7 @@ print(_show.round(4).to_string())
 #
 # ### What counts against it
 #
-# The structural pair explains AlphaMissense's own scores about 0.099 [0.068, 0.134] better
+# The structural pair explains AlphaMissense's own scores about 0.099 [0.068, 0.132] better
 # than ESM1b's. The confirmed result sits precisely where the architectural difference between
 # the two tools lives. Two stories fit this equally well:
 #
@@ -4113,8 +4114,8 @@ print(_show.round(4).to_string())
 # packing (`HH:1.50`) follow each tool's score. The cell below gives a rank correlation
 # (Spearman's ρ, from −1 to 1) for each feature against AlphaMissense's score and against
 # ESM1b's, turned round so that higher means more pathogenic for both. It uses every labelled
-# variant, not just the disagreements. Among the disagreements AlphaMissense's score decides
-# the outcome, so the answer would be built in.
+# variant, including the ones the tools agree on. Among the disagreements alone,
+# AlphaMissense's score decides the outcome, so the answer would be built in.
 #
 # The third row for each feature is the difference between its two correlations. If that
 # interval excludes zero, the feature follows one tool's score more closely than the other's.
@@ -4125,6 +4126,13 @@ score_corr = core.score_correlations(df)
 print(f"{score_corr.attrs['n_variants']:,} variants at {score_corr.attrs['n_positions']:,} "
       f"positions, {N_BOOT:,} position resamples\n")
 print(score_corr.round(3).to_string())
+
+# %% [markdown]
+# Both features follow AlphaMissense's score more closely than ESM1b's. For stability the gap is
+# about 0.09 and its interval is clear of zero, with or without gnomAD variants (the publication
+# edition, §6.11, runs that check). For packing the gap is about 0.06; it is clear of zero on all
+# labelled variants, but not once the gnomAD variants are left out. This is the rank-based
+# version of the R2 comparison in 5.9, and it tells the same story.
 
 # %% [markdown]
 # ### Learning checkpoints for Parts 3 to 5
@@ -4138,8 +4146,8 @@ print(score_corr.round(3).to_string())
 # 3. The feature selection removed 126 of 131 features without ever looking at the outcome.
 #    What would have gone wrong if we had instead kept whichever five predicted best?
 #
-# 4. `MTR_score` has a coefficient of +0.05 with a 95% interval of [−0.41, 0.53], and removing
-#    it from the model slightly *improves* performance. What should we conclude?
+# 4. `Consurf_score` has a coefficient of −0.07 with a 95% interval of [−0.45, 0.22], and
+#    removing it from the model slightly *improves* performance. What should we conclude?
 #
 # 5. When gnomAD variants were added, no coefficient changed sign, but section 3.5 showed
 #    gnomAD variants behave very differently from ClinVar ones. Do those two findings
@@ -4170,64 +4178,61 @@ print(score_corr.round(3).to_string())
 # ## 6.1 What we found
 #
 # > The direction of disagreement between AlphaMissense and ESM1b is **predictable from
-# > biophysics**, with ROC-AUC **0.821 ± 0.075**.
+# > biophysics**, with ROC-AUC **0.753 ± 0.106**.
 #
 # In the terms of Part 2.10, if you pick one AM-direction and one ESM-direction variant at
-# random, the model ranks them correctly about 82% of the time. The disagreements are
+# random, the model ranks them correctly about 75% of the time. Asked for a yes/no call, it finds
+# 27 of the 40 AM-direction variants and leaves 143 of the 197 ESM-direction ones alone. The disagreements are
 # **systematic** and don't behave like noise. That is the project's central claim, and it holds.
 #
 # ### One structural prediction held, and the other now falls just short
 #
 # | We predicted | Result |
 # |---|---|
-# | Destabilising variants → AM-direction | **Confirmed** (β = −1.02, interval excludes 0, sign stability 1.000) |
-# | Buried positions → AM-direction | **Not confirmed**. It points the predicted way (β = +0.35), but the interval reaches zero |
+# | Destabilising variants → AM-direction | **Confirmed** (β = −0.67, interval excludes 0, sign stability 1.000) |
+# | Buried positions → AM-direction | **Not confirmed**. It points the predicted way (β = +0.21), but the interval includes zero |
 # | Conserved positions → ESM-direction | **Not confirmed**, and it leans the *opposite* way |
 # | Constrained regions → ESM-direction | **Not confirmed**, because the interval includes zero |
 #
 # The stability prediction held. Burial, which held on the larger cohort used before the
 # dataset was redefined, now falls just short. None of the evolutionary predictions held.
 #
-# `DDmut_score` dominates. Removing it costs 0.188 of AUC, nearly ten times as much as any
-# other feature. Protein destabilisation is the single strongest driver of a variant landing in
-# the AlphaMissense direction.
+# `DDmut_score` dominates. Removing it costs 0.181 of AUC, and no other feature costs more than
+# 0.004. It has the largest coefficient and the largest SHAP values too. That ablation wasn't
+# planned in advance and has no interval, so we call stability the largest effect in the model
+# and stop there.
 #
 # ### Why burial fell short, and why that isn't a reversal
 #
-# Burial's estimate hardly moved (+0.40 before the redefinition, +0.35 now), but its interval
-# widened until it touched zero. With 28 independent positions instead of 52, every interval
-# is wider. This is the risk Part 2.8 described when we chose to keep all five features. In
+# Burial's estimate has shrunk with each change of cohort (+0.40 before 2026-09-24, +0.35 on the
+# 131-variant cohort, +0.21 now), and its interval now includes zero. With 28 independent
+# positions instead of 52, every interval is wider, and the variants added on 2026-09-28 all sit
+# just below AlphaMissense's cutoff, where structure separates the tools less. This is the risk Part 2.8 described when we chose to keep all five features. In
 # the with-gnomAD arm, which has more data, burial's interval clears zero again. That arm is a
 # robustness check and not the test, though, so by our own rule burial is *not confirmed*.
 # Not confirmed doesn't mean shown to be wrong.
 #
 # ### The unexpected result, and how hard we tried to break it
 #
-# Conservation came out backwards. **More conserved positions tend toward AM-direction**, when
-# we predicted ESM-direction.
+# Conservation leans backwards. **More conserved positions tend toward AM-direction**, when we
+# predicted ESM-direction. On earlier cohorts that lean was clear of zero in the with-gnomAD arm.
+# On this cohort it isn't clear of zero anywhere.
 #
-# Before reporting that, we tried to knock it down (5.1):
+# The checks in 5.1 say:
 #
-# - We removed it, and the structural results were unaffected, so it isn't propping them up.
-# - We fitted it in the simplest possible model, and the effect **weakened but stayed clear of
-#   zero**.
-# - We re-encoded conservation four different ways, including a measure from a **completely
-#   different tool**. The three ConSurf-based encodings agreed in direction, and four of the
-#   five excluded zero.
+# - Removing it leaves the structural results unchanged, so it isn't propping them up.
+# - In the simplest model it shrinks, and its interval includes zero.
+# - The three ConSurf-based encodings all lean the same way, and none is clear of zero. Two
+#   measures from other tools are clear of zero, but their direction relative to conservation
+#   isn't fixed in advance, so they can't confirm or refute it.
 #
-# It survived everything, but with three limits:
-#
-# - It is **small**, well under half the size of the stability effect.
-# - It **does not reach significance in our primary arm**.
-# - Its predictive contribution is essentially **zero** (removing it changes AUC by 0.002).
-#
-# > So it is a real, reproducible association that points the same way every time. It is too
-# > small to matter for prediction, and by our own pre-registered rule it counts as
-# > **exploratory**, not confirmatory.
+# > So conservation points the same way every time, but on this cohort we can't tell it from
+# > zero, and removing it slightly *improves* the model. By our own rule it is not confirmed, and
+# > the reversal is no more than a lean.
 #
 # ### gnomAD changes who, not why
 #
-# Adding gnomAD variants produced **zero sign flips** and a near-identical AUC. Yet section 3.5
+# Adding gnomAD variants produced **zero sign flips** and a similar AUC (0.765 against 0.753). Yet section 3.5
 # showed gnomAD variants behave very differently: AlphaMissense calls only 18.8% of them
 # pathogenic, against 59.0% of LOVD variants.
 #
@@ -4254,12 +4259,14 @@ print(score_corr.round(3).to_string())
 #   and it needs no `C` at all.
 #
 # Our confirmed finding **survived all four checks**. Destabilisation still points toward
-# AlphaMissense every time, with its interval clear of zero. The *size* of the stability effect
+# AlphaMissense every time, with its interval clear of zero. It also holds on the cohort used
+# before 2026-09-28, which left the ambiguous band out. The *size* of the stability effect
 # moved around noticeably, though, which is the warning from Part 2.8: with this much data we
 # can trust the direction of an effect but not its exact size.
 #
 # The numbers and the full output are in **sections 6.7 to 6.9 of the publication edition** of
-# this notebook, and in the "Cohort redefinition" section of `analysis_plan.md`. We don't
+# this notebook, and in the "Cohort redefinition" and "Supervisor revisions" sections of
+# `analysis_plan.md`. We don't
 # repeat them here, because every number written into a sentence is a number that can quietly
 # go out of date.
 
@@ -4282,9 +4289,10 @@ print(score_corr.round(3).to_string())
 # That predicts AM-direction enrichment wherever function depends on long-range contacts. An
 # earlier version of this notebook noted that the ECD1 numbers looked consistent with it, and
 # said plainly that we had not tested it. **We have now**, and the results are below. They are
-# still exploratory, because they were run after the confirmatory analysis was locked and were
-# deliberately kept out of the model. But they are measured, where before we were judging by
-# eye.
+# still exploratory, because they were run after the confirmatory analysis was locked. ECD1
+# stays out of the main model. At the supervisor's request it is also tried as a sixth feature
+# in a separate model (item 6), which is exploratory too. But the results are measured, where
+# before we were judging by eye.
 #
 # Domain boundaries come from UniProt (accession P78363) and the per-residue confidence values
 # from AlphaFold, both cached in `external/` with URLs, access dates and checksums recorded.
@@ -4298,26 +4306,32 @@ ecd1.report()
 # %% [markdown]
 # ### What that output shows, in order
 #
-# Items 1 and 2 in that output show that the concentration is real and large. 23 of the 28 AM-direction
-# positions sit in ECD1. That is well over half of ECD1's positions, against under a tenth
-# everywhere else, with a p-value that has eight zeros after the decimal point. This is not a
-# subtle trend.
+# Items 1 and 2 show that the concentration is large. 23 of the 28 AM-direction positions sit
+# in ECD1. That is 44% of ECD1's positions, against under 4% everywhere else. The share was
+# higher on the smaller cohort used until 2026-09-28 (61% against 7%); the positions added since
+# are all ESM-direction, which dilutes both.
 #
 # Item 3 shows that it is about ECD1 itself, and being outside the membrane is not enough to
 # explain it. ECD2 is the other large lumenal domain, on the same side of the membrane and of
 # the same general character. It looks far more like the rest of the protein than like ECD1,
 # so no explanation that appeals only to topology works.
 #
-# Item 4 is the conservation story, and half of it is circular. ECD1 is less conserved than the
-# rest of ABCA4. That ESM1b relaxes there is close to circular, since ESM1b and ConSurf measure
-# overlapping things. The informative part is that **AlphaMissense does not relax there**, even
-# though overall it tracks conservation just as tightly. Something outside the evolutionary
-# signal is holding its scores up.
+# Item 4 checks the conservation scale, and it points to a story that is half circular. If ECD1
+# is less conserved than the rest of ABCA4 (not measured here), ESM1b relaxing there is close to
+# circular, since ESM1b and ConSurf measure overlapping things. The informative part would be
+# that **AlphaMissense does not relax there**, even though overall it tracks conservation just
+# as tightly.
 #
-# Items 5 and 6 rule out an AlphaFold artefact, which was the obvious objection. If AlphaFold
-# were simply unsure about ECD1, AlphaMissense's behaviour there would mean little. ECD1 *is*
-# modestly less confident, but adding ECD1 on top of pLDDT still gains most of what ECD1 gains
-# alone, so confidence accounts for only a small part of it.
+# Item 5 deals with the obvious objection, that AlphaFold is simply less sure about ECD1. It is,
+# modestly. But adding each residue's AlphaFold confidence to the model barely moves the ECD1
+# coefficient (the last line of item 6).
+#
+# Item 6 is the supervisor's request: ECD1 added as a sixth feature and the model retrained.
+# Held-out ROC-AUC rises from 0.753 to 0.908. That number is too kind, because ECD1 was picked
+# after looking at every fold's answers. So each fold also picks its own region, from its
+# training data only. All five folds pick ECD1, so here the fairer figure is the same. That
+# shows ECD1 stands out in any four-fifths of the data. It can't undo the fact that we first
+# noticed ECD1 by looking at these outcomes, so this stays exploratory.
 #
 # That leaves two candidate mechanisms, and both can be true at once. One is the long-range
 # contact argument from Part 2.3, and the other is the conservation asymmetry above. Neither is
@@ -4327,7 +4341,7 @@ ecd1.report()
 # seeing real structure that a sequence-only model misses, or is reflecting its own structural
 # inputs. There is no ABCA4 ground truth to decide it.
 #
-# ### Why the conservation result might run backwards
+# ### Why conservation might lean backwards
 #
 # We predicted conserved positions would go ESM-direction. We have no confirmed explanation for
 # why they don't. There are two possibilities, both untested:
@@ -4351,10 +4365,12 @@ ecd1.report()
 #
 # *(Added after external review. This is the most damaging criticism of this work.)*
 #
-# The plan, including the predicted coefficient signs, really was fixed before any model was
-# fitted. But version control was set up **after** the analysis was complete, so the first
-# commit contains the plan, the code and already-executed figures together. **No versioned
-# state exists in which the plan predates the results.**
+# The plan was written before the first model was fitted, but version control was set up
+# **after** the first analysis was complete, so the first commit contains the plan, the code and
+# already-executed figures together. The sign correction of Part 2.5 was also made after at
+# least one coefficient had been seen. Every design change from 2026-09-21 onward was saved
+# before it ran, but **no versioned state shows the original predictions predating the
+# results.**
 #
 # This cannot be repaired, because backdating commits would be fabrication. A reader who
 # requires a verifiable pre-registration is entitled to treat every "confirmatory" result here
@@ -4374,7 +4390,7 @@ ecd1.report()
 #
 # Section 5.9 puts a number on it. Both structural features, the confirmed one and burial,
 # explain AlphaMissense's own scores significantly better than ESM1b's. The structural pair
-# does so by 0.099 [0.068, 0.134] in R2. The confirmed result sits exactly where the
+# does so by 0.099 [0.068, 0.132] in R2. The confirmed result sits exactly where the
 # architectural difference between the tools lives.
 #
 # This analysis still cannot tell *"AlphaMissense responds to structural damage"* apart from
@@ -4391,9 +4407,10 @@ ecd1.report()
 #
 # *(Added after external review.)*
 #
-# On the cohort this was first run on, correcting the conventions (Part 2.5) changed three
-# verdicts, and **two of the three favoured us**. On the current cohort it changes one, and it
-# favours us:
+# An earlier version of this section said that on the cohort this was first run on,
+# correcting the conventions (Part 2.5) changed three verdicts. By the primary rule it changed
+# one there too: the other two "contradicted" labels came from the with-gnomAD arm. On the
+# current cohort it also changes one, and it favours us:
 #
 # | Feature | Under the original signs | After correction |
 # |---|---|---|
@@ -4401,8 +4418,9 @@ ecd1.report()
 # | `MTR_score` | inconclusive | inconclusive |
 # | `Consurf_score` | inconclusive (estimate appeared to match) | inconclusive (estimate opposes) |
 #
-# The correction was made because of what the documentation says, and the outcome played no
-# part in it. But an earlier version of this notebook highlighted the ConSurf correction, the
+# The correction was made because of what the documentation says. It was made after at least
+# one coefficient had been seen, though, so we can't claim the outcome was out of view. An
+# earlier version of this notebook highlighted the ConSurf correction, the
 # one that *hurt*, as evidence of rigour, without mentioning that the others **turned a
 # contradicted headline into a confirmed one**. The reader should be told which way it moved
 # the result.
@@ -4411,8 +4429,8 @@ ecd1.report()
 #
 # There are 40 variants in the minority class, at only 28 independent positions. That is fewer
 # than the rule of ten per feature allows for our five features (Part 2.8). Keeping five anyway
-# widens every interval. The stability effect's runs from −2.20 to −0.08, and burial's now
-# reaches zero. We are confident of the *direction* of the stability effect, and much less so
+# widens every interval. The stability effect's runs from −1.66 to −0.11, and burial's
+# includes zero. We are confident of the *direction* of the stability effect, and much less so
 # of its *size*.
 #
 # ### 2. There is no ground truth
@@ -4427,6 +4445,13 @@ ecd1.report()
 # the labels decide who is in the cohort, although they still play no part in defining our
 # outcome. And 96.7% of the benign labels come from gnomAD, so the descriptive comparison in
 # 3.5 cannot settle which tool is better.
+#
+# ### 3b. The cohort changed after results had been presented
+#
+# The ambiguous band was put back on 2026-09-28, after results on the smaller cohort had been
+# shown. That was the supervisor's instruction and not a reaction to any result, and the old
+# cohort is still reported beside the new one. But a reader should know the order things
+# happened in.
 #
 # ### 4. One protein
 #
@@ -4477,10 +4502,10 @@ ecd1.report()
 # %% [markdown]
 # ### Learning checkpoints for Part 6
 #
-# 1. The conservation result survived every robustness check we threw at it, yet we still call
-#    it exploratory rather than confirmatory. Justify that.
+# 1. The conservation result leans the same way under every encoding, yet we don't call it a
+#    reversal. Justify that.
 #
-# 2. We report ROC-AUC 0.821 as the headline. Explain to someone with no statistics background
+# 2. We report ROC-AUC 0.753 as the headline. Explain to someone with no statistics background
 #    what that number means, without using the words "area" or "curve".
 #
 # 3. Limitation 5 says the `deltaPI` label was wrong. What exactly was wrong, and why didn't we
@@ -4490,11 +4515,11 @@ ecd1.report()
 #
 # #### Answers
 #
-# 1. It does not reach significance in the pre-registered primary specification. Surviving
-#    robustness checks shows an effect is not an artefact. It does not move a result across a
-#    boundary that was set in advance.
+# 1. None of its intervals excludes zero, in the primary arm or with gnomAD. A lean that is
+#    consistent but can't be told apart from zero is not evidence of a reversal, and by the rule
+#    set in advance it is simply not confirmed.
 # 2. Pick one variant of each type at random. The model gives the AM-direction one a higher
-#    score about 82 times out of 100.
+#    score about 75 times out of 100.
 # 3. The feature measures the direction of a charge change (more basic or less basic), and says
 #    nothing about how large the change is. The group was named "severity", which implies size.
 #    We didn't swap in the absolute value because we only noticed after seeing the coefficient,
@@ -4564,12 +4589,12 @@ ecd1.report()
 # calls it pathogenic*, given that they disagree.
 #
 # *"A confirmed coefficient means we know the true effect size."* No. The interval for
-# `DDmut_score` spans −2.20 to −0.08, a more than twentyfold range. We are confident of the
+# `DDmut_score` spans −1.66 to −0.11, a fifteenfold range. We are confident of the
 # direction but not the size.
 #
 # *"The conservation result contradicts the prediction, so the prediction was wrong."* Be
-# careful here. It is not confirmed in the primary analysis, and its exploratory reversal is
-# small. "Not confirmed" and "confirmed to be the opposite" are different claims.
+# careful here. It is not confirmed in the primary analysis, and its lean the other way can't
+# be told apart from zero. "Not confirmed" and "confirmed to be the opposite" are different claims.
 #
 # *"A bigger coefficient means a more important feature."* That holds only because we
 # standardised first. On raw features with different scales, coefficient size means nothing.
@@ -4596,7 +4621,7 @@ ecd1.report()
 # 4. Why does it matter that the feature-selection procedure never sees the outcome variable,
 #    given that we later fit a model that obviously does see it?
 #
-# 5. Suppose the gnomAD comparison had shown `DDmut_score` flipping from −1.02 to +0.40. What
+# 5. Suppose the gnomAD comparison had shown `DDmut_score` flipping from −0.67 to +0.40. What
 #    would that have implied, and how would it have changed the conclusions?
 
 # %% [markdown]
@@ -4604,11 +4629,11 @@ ecd1.report()
 # ## End of notebook
 #
 # We established that the direction of AlphaMissense/ESM1b disagreement in ABCA4 can be
-# predicted from biophysical properties (ROC-AUC 0.821 ± 0.075), and that protein
-# destabilisation drives it more than anything else. Burial points the same way but, on the
-# redefined cohort, falls short of confirmation.
+# predicted from biophysical properties (ROC-AUC 0.753 ± 0.106), and that protein
+# destabilisation is the largest effect in the model. Burial points the same way but falls
+# short of confirmation.
 #
-# Three things remain open: why conservation behaves opposite to prediction, whether this
+# Three things remain open: why conservation leans opposite to prediction, whether this
 # generalises beyond ABCA4, and, underneath everything, which tool is actually right. No amount
 # of modelling can answer that last one without experimental data that does not yet exist.
 #

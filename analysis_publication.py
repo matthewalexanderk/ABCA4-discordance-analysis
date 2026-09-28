@@ -4,28 +4,31 @@
 # This is the analysis record. Methods come first and confirmatory results come before
 # exploratory ones, with the pre-registered plan, provenance and limitations stated in full.
 #
-# All analytical logic is imported from `abca4_core.py`, which is shared with the teaching
-# edition of this notebook. `test_equivalence.py` verifies that both editions produce identical
-# headline numbers and exits non-zero if they diverge.
+# All analytical logic is imported from `abca4_core.py`, which is shared with the two teaching
+# editions of this notebook. `test_equivalence.py` verifies that all three editions produce
+# identical headline numbers and exits non-zero if they diverge.
 #
 # ---
 #
 # ## Summary
 #
-# AlphaMissense and ESM1b assign discordant binary classifications to 28.0% of the 2,644 labelled
+# AlphaMissense and ESM1b assign discordant binary classifications to 27.9% of the 2,648 labelled
 # ABCA4 missense variants in this dataset at their published thresholds. We model the
 # **direction** of that discordance from biophysical features, using L2-regularised logistic
-# regression with residue-grouped cross-validation. On supervisor instruction (2026-09-24) VUS are
-# excluded throughout and the Cornelis et al. classifications are included.
+# regression with residue-grouped cross-validation. On supervisor instruction, VUS are excluded
+# throughout and the Cornelis et al. classifications are included (2026-09-24), AlphaMissense
+# scores come from DeepMind's proteome-wide release, and AlphaMissense is applied as a strict
+# cutoff at 0.564 with its ambiguous band kept (2026-09-28).
 #
 # | | |
 # |---|---|
-# | Primary cohort | **131** variants at 110 residue positions; 40 AM-direction at 28 positions (EPV 5.6) |
-# | Cross-validated ROC-AUC | **0.821 ± 0.075** |
-# | Permutation null | 0.493 ± 0.101; **p < 0.005** (0/200 shuffles reached the observed value, so this is the resolution floor) |
+# | Primary cohort | **237** variants at 190 residue positions; 40 AM-direction at 28 positions (EPV 5.6) |
+# | Cross-validated ROC-AUC | **0.753 ± 0.106** |
+# | Held-out calls at 0.5 | balanced accuracy 0.70 [0.60, 0.78], MCC 0.32 [0.15, 0.46]; average precision 0.48 ± 0.16 against a prevalence of 0.17 (§5.4) |
+# | Permutation null | 0.509 ± 0.096; **p < 0.005** (0/200 shuffles reached the observed value, so this is the resolution floor) |
 # | **Confirmed** *(pre-registered, CI excludes 0)* | destabilisation favours the AlphaMissense direction |
-# | **Not confirmed** | burial (confirmed on the superseded cohort; its interval now reaches zero) and both evolutionary predictions |
-# | **Robustness** *(pre-registered)* | the confirmed sign survives five ESM1b thresholds, a group-5 substitution, stronger shrinkage and a Firth fit (§6.7–6.9) |
+# | **Not confirmed** | burial and both evolutionary predictions |
+# | **Robustness** *(pre-registered)* | the confirmed sign survives five ESM1b thresholds, a group-5 substitution, stronger shrinkage and a Firth fit (§6.7–6.9), and holds on the band-excluded cohort (§6.12) |
 #
 # > **The response variable is the direction of disagreement, not pathogenicity.** This analysis
 # > does not predict whether variants are disease-causing and cannot adjudicate which predictor
@@ -33,11 +36,12 @@
 #
 # > ### Two limitations that qualify every result below
 # >
-# > 1. The pre-registration cannot be independently verified. The plan, including the
-# > predicted coefficient signs, was fixed before any model was fitted, but version control was
-# > initialised only after the analysis was complete. No versioned state exists in which the plan
-# > predates the results. A reader requiring verifiable pre-registration should treat the
-# > confirmatory results as exploratory.
+# > 1. The original pre-registration cannot be independently verified. Version control was
+# > initialised only after the first analysis was complete, and the sign correction of 2026-09-17
+# > was made on documentary grounds after at least one coefficient had been seen. Every design
+# > change from 2026-09-21 on was committed before it ran, but the predictions themselves predate
+# > that record. A reader requiring verifiable pre-registration should treat the confirmatory
+# > results as exploratory.
 # >
 # > 2. The primary result may be partly circular. The confirmed feature, `DDmut_score`, is
 # > structure-derived, and AlphaMissense conditions on predicted structure. The association between
@@ -50,7 +54,7 @@
 #
 # ### 1.1 Pre-specified settings
 #
-# Fixed in `analysis_plan.md` before any model was fitted. Not re-derived here.
+# Recorded in `analysis_plan.md`, with the date of each change. Not re-derived here.
 #
 # | Setting | Value | Source |
 # |---|---|---|
@@ -58,7 +62,8 @@
 # | ESM1b pathogenic | ≤ −7.5 | Brandes et al. 2023; TPR 81% / TNR 82% |
 # | Excluded sources | COSMIC | somatic cancer biology, not germline Stargardt disease |
 # | VUS | excluded from every cohort | no reliable label, so no frame of reference for which tool is right (supervisor, 2026-09-24) |
-# | AlphaMissense ambiguous band | 0.34–0.564 excluded | the authors state calibration is unreliable in 0.2–0.8 |
+# | AlphaMissense scores | DeepMind's proteome-wide release, ABCA4 rows | supervisor, 2026-09-28; replaces the per-protein web export, same scores plus position 1 |
+# | AlphaMissense ambiguous band | 0.34–0.564 kept, on the not-pathogenic side | strict cutoff on supervisor instruction (2026-09-28); excluded from 2026-09-17 because the authors state calibration is unreliable in 0.2–0.8 |
 # | Random seed | 42 | fixed throughout |
 # | Predictor scores as features | **prohibited** | they define the outcome |
 #
@@ -66,6 +71,12 @@
 # as expert-curated classifications. The redefinition, and the design changes that follow from
 # it, were committed before any model was fitted to the new cohort (see the 2026-09-24 cohort
 # redefinition entry in `analysis_plan.md`).
+#
+# The two changes of 2026-09-28 were also committed before they ran. The new AlphaMissense source
+# changes no modelled variant. Keeping the ambiguous band grows the primary cohort from 131 to 237,
+# all of the additions ESM-direction. The earlier 131-variant cohort is kept as a declared
+# comparison (§6.12). This cohort was changed after results on the old one had been presented,
+# on the supervisor's instruction and not because of any result.
 #
 # ### 1.2 Feature selection
 #
@@ -90,8 +101,8 @@
 # features that is **EPV 5.6**, below the ten events per variable this plan cited before the counts
 # were known (Peduzzi et al. 1996; Riley et al., doi:10.1002/sim.7992).
 #
-# The five-feature budget is kept regardless. Meeting EPV 10 would mean three features, and under
-# the pre-declared priority order that drops group 4, burial, one of the two findings confirmed on
+# The five-feature budget is kept regardless. Meeting EPV 10 would allow at most two features
+# (three gives 9.3), and under the pre-declared priority order that drops group 4, burial, one of the two findings confirmed on
 # the superseded cohort: a feature would be dropped because of what it had shown. The shortfall is
 # stated as a limitation (§7) and checked by two pre-registered sensitivities that reduce
 # small-sample distortion without dropping a feature: stronger shrinkage and a Firth fit (§6.9).
@@ -105,6 +116,8 @@
 # - **Nested cross-validation**: outer 5-fold for performance, inner 3-fold to select C
 # - **Bootstrap**: 1,000 resamples of *positions*, with C re-selected inside each
 # - **Permutation null**: 200 position-level label shuffles
+# - **Held-out metrics**: each variant's out-of-fold probability, called AM-direction at ≥ 0.5,
+#   pooled over the five test folds (§5.4)
 
 # %%
 import json
@@ -228,17 +241,17 @@ print(f"\nVIF of the retained features: {vif_final.min():.2f} to {vif_final.max(
 # %% [markdown]
 # ### Pre-registered predictions
 #
-# Derived from model architecture and ABCA4 biology **before fitting**. Positive coefficients
-# indicate the AlphaMissense direction.
+# Derived from model architecture and ABCA4 biology. Positive coefficients indicate the
+# AlphaMissense direction.
 #
 # > The sign conventions were checked against primary sources. `DDmut_score`: negative = destabilising
 # > (Zhou et al. 2023). `Consurf_score`: negative = more conserved (ConSurf documentation).
 # > `MTR_score`: high = more tolerant. The prediction table was originally written assuming the
-# > opposite for the first two and was corrected on documentary grounds, blind to the outcome.
-# > On the redefined cohort that correction moves one verdict in the analysis's favour,
-# > `DDmut_score` from contradicted to confirmed, and none against it. `Consurf_score`'s point
-# > estimate agrees with the tabulated sign and opposes the corrected one, but its interval spans
-# > zero, as does `MTR_score`'s.
+# > opposite for the first two and was corrected on documentary grounds on 2026-09-17, after at
+# > least one coefficient had been seen (`analysis_plan.md`, "Audit corrections"). The correction
+# > moves one verdict in the analysis's favour, `DDmut_score` from contradicted to confirmed, and
+# > none against it. `Consurf_score`'s point estimate agrees with the originally tabulated sign
+# > and opposes the corrected one, but its interval spans zero, as does `MTR_score`'s.
 #
 # | Feature | Biological prediction | Expected β |
 # |---|---|---|
@@ -380,6 +393,18 @@ fig_s, path_s = core.shap_beeswarm(
 display(fig_s)
 plt.close(fig_s)
 print(f"  wrote {path_s}")
+
+# %% [markdown]
+# At 0.5 the fold models find 27 of the 40 AM-direction variants (sensitivity 0.68) and leave 143
+# of the 197 ESM-direction variants alone (specificity 0.73). Balanced accuracy (0.70) and MCC
+# (0.32) have intervals clear of chance. Precision is low, 0.33: two in three AM-direction calls
+# are wrong. That is expected when one variant in six is AM-direction, and it is still twice the
+# prevalence. Average precision, 0.48 ± 0.16 against 0.17, says the same in ranking terms.
+#
+# In the SHAP plot `DDmut_score` dominates, with a mean |SHAP| of 0.63 log-odds against 0.18 for
+# the next feature. More destabilising variants are pushed towards the AlphaMissense direction,
+# which is the confirmed prediction. The other four rows carry no confirmed direction and none is
+# read from them.
 
 # %% [markdown]
 # ## 6. Robustness
@@ -636,16 +661,15 @@ sensitivity_esm_threshold.report()
 
 # %% [markdown]
 # The rule is met. `DDmut_score` holds, with its interval excluding zero, at all five thresholds
-# (bootstrap means −0.886 to −1.054). Cross-validated discrimination is highest at the published
-# threshold (0.821) and lower at every other (0.746 to 0.791). Burial's interval excludes zero at
-# −8.0 and −9.0 but not at the published cutoff; the primary did not confirm it, and a sensitivity
-# cannot promote a feature, so that is descriptive only. At −9.0 the outcome-blind selection would
-# have chosen a different feature set (`same_features` in part 1); the design fixes the published
-# cohort's set throughout.
+# (bootstrap means −0.582 to −0.699). Cross-validated discrimination is 0.768 at −7.0, 0.753 at
+# the published threshold and lower at the stricter cutoffs (0.688 to 0.719). Burial's interval
+# excludes zero only at −9.0; the primary did not confirm it, and a sensitivity cannot promote a
+# feature, so that is descriptive only. At every threshold the outcome-blind selection would have
+# chosen the same feature set (`same_features` in part 1).
 #
-# The design recorded a confound. Three features correlate with the ESM1b score, so moving the
-# cutoff selects on the axes being measured. It is small again here: across the grid the cohort
-# moves at most 0.21 SD along any feature (part 4), which is what makes the result interpretable.
+# The design recorded a confound: moving the cutoff selects on features that track the ESM1b
+# score. It is small here. Across the grid the cohort moves at most 0.13 SD along any feature
+# (part 4), which is what makes the result interpretable.
 #
 # So the confirmed finding holds across this range of thresholds. That does not make it
 # independent of the threshold.
@@ -665,12 +689,10 @@ import sensitivity_envision_substitution
 sensitivity_envision_substitution.report()
 
 # %% [markdown]
-# The rule is met, and on this cohort the substitution is close to benign. `DDmut_score` is
-# essentially unchanged (−1.032 [−2.181, −0.077] against −1.021), the other shared coefficients
-# move by 0.054 or less, and discrimination is almost identical (0.818 against 0.821). Neither
-# group-5 column's interval excludes zero. On the superseded cohort the two Envision columns
-# behaved differently and the substitution weakened the model; here the marginal VIF call that put
-# `Envision_deltaPI` in the slot does not determine the result.
+# The rule is met. With `Envision_deltavolume` in the group-5 slot, `DDmut_score` is
+# −0.801 [−1.720, −0.105] against −0.667, the other shared coefficients move by 0.078 or less, and
+# discrimination is 0.770 against 0.753. Neither group-5 column's interval excludes zero, so the
+# marginal VIF call that put `Envision_deltaPI` in the slot does not determine the result.
 
 # %% [markdown]
 # ### 6.9 Pre-registered sensitivities: stronger shrinkage and a Firth fit
@@ -698,26 +720,25 @@ sensitivity_small_sample.report()
 # %% [markdown]
 # The rule is met. The one confirmed finding, `DDmut_score`, survives both small-sample
 # sensitivities, its sign holding and its interval excluding zero under each. Restricted to strong
-# shrinkage the coefficient shrinks, as it must (−0.401 [−0.692, −0.028]); under the Firth fit it
-# is larger and its interval lies further from zero (−1.490 [−2.324, −0.774]). No other feature's
-# interval excludes zero under either, so there is nothing to report descriptively. Discrimination
-# is unchanged by the restricted grid (0.821) and slightly lower under Firth (0.811), and every
-# resample converged.
+# shrinkage the coefficient shrinks, as it must (−0.387 [−0.823, −0.041]). Under the Firth fit it
+# is larger and its interval lies further from zero (−1.155 [−1.734, −0.600]). No other feature's
+# interval excludes zero under either. Discrimination is 0.760 under the restricted grid and 0.764
+# under Firth, against 0.753, and every resample converged.
 #
-# There are two things to disclose. First, the grid search over the whole cohort chooses `C` = 0.003,
-# the lowest value in the extended grid, although cross-validated ROC-AUC is nearly flat across
-# the grid. The whole-cohort point estimates are therefore heavily shrunk (`DDmut_score` −0.100
-# against a bootstrap mean of −1.021); every verdict rests on the bootstrap, which re-selects `C`
-# inside each resample. Second, `Envision_deltaPI`, which carries no prediction, changes sign
-# between the whole-cohort fits and the bootstraps; all its intervals span zero.
+# Two things to disclose. First, the whole-cohort grid search chooses `C` = 0.1 on this cohort
+# (on the band-excluded cohort it chose 0.003, the bottom of the grid), and the outer folds chose
+# values from 0.003 to 10. Every verdict rests on the bootstrap, which re-selects `C` inside each
+# resample, and any coefficient size quoted is the bootstrap mean. Second, `Envision_deltaPI`,
+# which carries no prediction, changes sign between fits; all its intervals span zero.
 
 # %% [markdown]
 # ### 6.10 Exploratory: the spatial distribution of discordance
 #
-# This analysis is post hoc. It was run after the confirmatory analysis was locked, it was not
-# pre-registered, and it is deliberately kept out of the model, because adding a term after
-# seeing this is what pre-registration exists to prevent. It is reported because it was measured
-# and because it shows a large effect the specification does not account for.
+# This analysis is post hoc. It was run after the confirmatory analysis was locked and was not
+# pre-registered. It stays out of the confirmatory model, because adding a term after seeing
+# this is what pre-registration exists to prevent. At the supervisor's request (2026-09-28) it is
+# also added as a sixth feature in a separate, exploratory model, with the design committed
+# before it ran. That model gets no verdict and no p-value.
 #
 # Domain boundaries from UniProt P78363 and per-residue confidence from AlphaFold, both cached
 # in `external/` with URL, access date and SHA-256 recorded in `external/provenance.json`.
@@ -728,22 +749,32 @@ import exploratory_ecd1 as ecd1
 ecd1.report()
 
 # %% [markdown]
-# 23 of the 28 AM-direction positions (82%) lie in ECD1: 60.5% of ECD1 positions against
-# 6.9% elsewhere (odds ratio 20.5, Fisher p = 2.1 × 10⁻⁹). The effect is specific to ECD1 rather
-# than to extracellular topology: ECD2, the other large lumenal domain, has an AM-direction
-# variant at 2 of its 17 positions (11.8%; ECD1 against ECD2, odds ratio 11.5, p = 0.001). The
-# concentration is sharper than on the superseded cohort (36 of 52 positions, 69%).
+# 23 of the 28 AM-direction positions (82%) lie in ECD1: 44.2% of ECD1 positions against 3.6%
+# elsewhere (odds ratio 21.1, Fisher p = 5.5 × 10⁻¹¹). The effect is specific to ECD1 rather than
+# to extracellular topology: ECD2, the other large lumenal domain, has an AM-direction variant at
+# 2 of its 27 positions (7.4%; ECD1 against ECD2, odds ratio 9.9, p = 0.0008). On the
+# band-excluded cohort the shares were 60.5% and 6.9%. The positions added with the band are all
+# ESM-direction, which dilutes both.
 #
-# The five pre-registered features do not account for it, and neither does AlphaFold confidence:
-# ECD1 is modestly less confident than ECD2 and the nucleotide-binding domains (mean pLDDT 74.3
-# against 79.2 to 83.4), but an ECD1 term added on top of pLDDT keeps most of the log-likelihood it
-# gains alone (+5.8 against +7.9).
+# Added as a sixth feature, ECD1 raises held-out ROC-AUC from 0.753 to 0.908 (paired change
+# +0.155 ± 0.066 over the same five folds). That is an upper bound, because ECD1 was chosen after
+# seeing every fold's labels. Choosing the region again inside each fold, from training positions
+# only, picks ECD1 in all five folds, so the fairer estimate is the same number here. That shows
+# ECD1 stands out in any four-fifths of the data. It cannot undo the fact that the region was
+# first noticed in these outcomes. The ECD1 coefficient is +1.79 [+1.25, +2.51] under Firth and
+# +1.18 [+0.19, +2.47] under L2, both clear of zero.
+#
+# AlphaFold confidence does not account for it. ECD1 is modestly less confident than ECD2 and the
+# nucleotide-binding domains (mean pLDDT 74.3 against 79.2 to 83.4), but adding residue pLDDT to
+# the Firth fit moves the ECD1 coefficient only from +1.65 to +1.51. The five-feature model
+# ranks variants less well inside ECD1 (ROC-AUC 0.700) than outside it (0.782, on only 5
+# AM-direction variants).
 #
 # Two non-exclusive mechanisms are consistent with it. AlphaMissense crops by 3D distance and
 # ESM1b cannot span the sequence separation, which predicts AM-direction enrichment wherever
-# function depends on long-range contacts. Separately, ECD1 is less conserved than the rest of
-# the protein; ESM1b relaxing there is near-tautological given its correlation with ConSurf,
-# but AlphaMissense not relaxing there is not.
+# function depends on long-range contacts. Separately, if ECD1 is less conserved than the rest of
+# the protein (not measured here), ESM1b relaxing there is near-tautological given its
+# correlation with ConSurf, but AlphaMissense not relaxing there is not.
 #
 # This inherits the ambiguity of §6.6 and does not resolve it. Whether AlphaMissense is
 # detecting structure a sequence-only model cannot see, or reflecting its own structural
@@ -792,14 +823,27 @@ print(pd.DataFrame({
 }).to_string())
 
 # %% [markdown]
+# Both features follow AlphaMissense's score more closely than ESM1b's. `DDmut_score` has ρ −0.472
+# with AlphaMissense and −0.382 with ESM1b (difference −0.090 [−0.122, −0.057]). `HH:1.50` has
+# +0.390 and +0.333 (difference +0.057 [+0.023, +0.088]). Without gnomAD (905 variants) the
+# `DDmut_score` difference holds (−0.108 [−0.177, −0.041]), and the `HH:1.50` difference is
+# similar in size but its interval includes zero (+0.062 [−0.009, +0.136]). This is the same
+# pattern as the R² asymmetry in §6.6, measured by rank.
+#
+# Keeping the band lowers ROC-AUC from 0.821 to 0.753 and moves every coefficient towards zero
+# (`DDmut_score` −1.021 to −0.667). That was expected before fitting: the added variants all score
+# below 0.564, and the structural features track the AlphaMissense score. The verdicts are the
+# same in both cohorts, with `DDmut_score` confirmed and the rest not.
+
+# %% [markdown]
 # ## 7. Limitations
 #
 # 1. The pre-registration is not independently verifiable (see the summary). This is the most
 #    damaging criticism available against the work and cannot be repaired retroactively.
 # 2. Circularity, quantified in §6.6. The confirmed feature explains AlphaMissense's own
-#    scores better than ESM1b's (`DDmut_score` asymmetry 0.088 [0.054, 0.123]), as does burial,
-#    which is not confirmed (0.027 [0.006, 0.050]); the structural pair does so by 0.099
-#    [0.068, 0.134] in R². AlphaMissense conditions on predicted structure; ESM1b does not.
+#    scores better than ESM1b's (`DDmut_score` asymmetry 0.088 [0.055, 0.124]), as does burial,
+#    which is not confirmed (0.027 [0.005, 0.050]); the structural pair does so by 0.099
+#    [0.068, 0.132] in R². AlphaMissense conditions on predicted structure; ESM1b does not.
 #    Whether this reflects the predictor's architecture or a genuine sequence-only blind spot
 #    cannot be separated without experimental ground truth. Two checks limit the damage:
 #    conservation explains 35% of both tools' variance while contributing nothing directional,
@@ -807,23 +851,26 @@ print(pd.DataFrame({
 #    detectable population signal from either tool.
 # 3. The minority class is small: 40 variants at 28 positions, so five features at EPV 5.6, below
 #    the ten this plan cited before the counts were known; the budget was kept rather than cut
-#    (§1.3). Directions are reliable; magnitudes are not. `DDmut_score`'s interval spans −2.20 to
-#    −0.08, and its estimate moves from −0.40 under stronger shrinkage to −1.49 under the Firth fit
-#    (§6.9). Burial, confirmed on the larger superseded cohort, is not confirmed here. The confirmed
-#    sign survives every sensitivity in §6.7–6.9 while its magnitude moves substantially.
-# 4. There is no experimental ground truth for ABCA4, so the tools' disagreements cannot be settled.
-# 5. The labels shape the cohort. Since 2026-09-24 every cohort is restricted to labelled
+#    (§1.3). The confirmed direction survives every sensitivity in §6.7–6.9; its size does not
+#    hold still. `DDmut_score`'s interval spans −1.66 to −0.11, and its estimate moves from −0.39
+#    under stronger shrinkage to −1.16 under the Firth fit (§6.9). Burial, confirmed on the
+#    cohort used before 2026-09-24, is not confirmed here.
+# 4. The cohort was changed after results on the earlier one had been presented. Keeping the
+#    ambiguous band was the supervisor's instruction, not a response to any result, and the
+#    earlier cohort is reported beside it (§6.12), but the change came after results were seen.
+# 5. There is no experimental ground truth for ABCA4, so the tools' disagreements cannot be settled.
+# 6. The labels shape the cohort. Since 2026-09-24 every cohort is restricted to labelled
 #    variants, and without gnomAD the primary cohort is almost entirely labelled pathogenic
-#    (§3). The outcome still does not use the labels, but in this cohort the direction of
+#    (228 of 237, §3). The outcome still does not use the labels, but in this cohort the direction of
 #    disagreement nearly coincides with which tool called a labelled-pathogenic variant benign.
 #    Benign labels are ~97% gnomAD-derived, so frequency-based rather than independently
 #    curated, which prevents any verdict on which predictor is better.
-# 6. This is a single protein. ABCA4 is unusually long and highly structured, and generalisation is
+# 7. This is a single protein. ABCA4 is unusually long and highly structured, and generalisation is
 #    untested. The ECD1 result in §6.10 is a fact about ABCA4, not a claim about the predictors
 #    in general.
-# 7. Feature provenance is unconfirmed. The tools that generated the biophysical columns are
+# 8. Feature provenance is unconfirmed. The tools that generated the biophysical columns are
 #    inferred from the column names, so they are not cited as sources.
-# 8. There is no proteome-wide ESM1b baseline. ESM1b calls 61.3% of possible ABCA4 substitutions
+# 9. There is no proteome-wide ESM1b baseline. ESM1b calls 61.3% of possible ABCA4 substitutions
 #    pathogenic, which appears high, but there is no comparator. AlphaMissense's own figures
 #    (43.0% on ABCA4 against ~32% genome-wide) indicate genuine constraint in this protein, so
 #    the elevation is not purely an artefact. Still, constraint and windowing cannot be separated
@@ -833,7 +880,7 @@ print(pd.DataFrame({
 # ## 8. Reproducibility fingerprint
 #
 # Emitted in machine-readable form so `test_equivalence.py --notebooks` can verify that this
-# notebook and the teaching edition produce identical headline numbers.
+# notebook and the two teaching editions produce identical headline numbers.
 
 # %%
 # The point-estimate fit is not reported elsewhere in this edition, but its C and coefficients

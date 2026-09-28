@@ -23,10 +23,12 @@ any mismatch:
 
 ```bash
 python test_equivalence.py                 # fast: structural fingerprint + parameter and prose checks, ~1 min
-python test_equivalence.py --full          # adds bootstrap, permutation, circularity, ~3.5 min (what CI runs)
+python test_equivalence.py --full          # adds bootstrap, permutation, circularity and the frozen
+                                           # band-excluded arm, ~7 min (what CI runs)
 python test_equivalence.py --notebooks     # also compares the fingerprints emitted by all three executed notebooks
 python test_equivalence.py --update --full # rewrite reference_fingerprint.json — only for an INTENDED change,
-                                           # committed together with the change that caused it
+                                           # committed together with the change that caused it;
+                                           # --update refuses to run without --full
 ```
 
 Regenerate one notebook from its source, then execute it:
@@ -37,8 +39,9 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
     --ExecutePreprocessor.kernel_name=abca4 ABCA4_discordance_analysis_PUBLICATION.ipynb
 ```
 
-Each notebook takes roughly 25–45 minutes (1,000-resample bootstraps that re-select `C` inside every
-resample). Run the three **sequentially**: all of them write `figures/forest_primary_gnomad.png`.
+Each notebook takes roughly 30–50 minutes (1,000-resample bootstraps that re-select `C` inside every
+resample). Run the three **sequentially**: all of them write `figures/forest_primary_gnomad.png` and
+`figures/shap_heldout.png`.
 Do not edit a `.py` while a regeneration loop is running — jupytext reads each source only when that
 notebook's turn comes, so a mid-run edit silently lands in some editions and not others.
 
@@ -72,14 +75,20 @@ teaching editions describe them and point there rather than repeating their numb
 Pipeline: `load_inputs` → `build_cohorts` merges the three tracked data files on the variant key,
 drops variants missing either score, excludes COSMIC rows, then removes VUS → a dict of cohorts
 (`merged`, `labelled`, `discordant`, `with_gnomad`, `selection`), every one of them VUS-free.
-`selection` is the primary cohort: discordant variants, AlphaMissense ambiguous band (0.34–0.564)
-excluded, gnomAD excluded. Since the supervisor's redefinition of 2026-09-24 (Cornelis included,
-VUS excluded everywhere) it holds 131 variants with 28 AM-direction positions, so the five-feature
-budget runs at EPV 5.6 by decision; `sensitivity_small_sample.py` (restricted C grid, Firth fit)
-is the pre-registered check on that. `analysis_plan.md`, "Cohort redefinition", has the record.
+`selection` is the primary cohort: discordant variants, gnomAD excluded. Since the supervisor's
+revisions of 2026-09-28 AlphaMissense is a strict call at 0.564, so its ambiguous band
+(0.34–0.564) is kept; the cohort holds 237 variants with 28 AM-direction positions, and the
+five-feature budget runs at EPV 5.6 by decision (`sensitivity_small_sample.py`, restricted C grid
+and Firth fit, is the pre-registered check). The earlier band-excluded arms are returned as
+`selection_band_excluded` and `with_gnomad_band_excluded` (131 and 477), held to the frozen
+`reference_fingerprint_band_excluded.json`. `analysis_plan.md`, "Cohort redefinition" and
+"Supervisor revisions", has the record. AlphaMissense scores come from
+`AlphaMissense_aa_substitutions_P78363.tsv`, the ABCA4 rows of DeepMind's proteome-wide release
+cut by `extract_alphamissense.py`; the loader keeps only the key and score columns.
 `select_features` is **outcome-blind** — drop |r| ≥ 0.99, iteratively drop VIF > 5, take one
 representative per mechanism group from a fixed `PREFERENCE` order, cut to a budget of 5 — then
-nested CV, bootstrap, permutation null and the circularity diagnostic.
+nested CV (which also keeps out-of-fold predictions for `heldout_metrics` and `shap_heldout`),
+bootstrap, permutation null, the circularity diagnostic and `score_correlations`.
 
 **Residue positions, not variants, are the independent unit.** CV uses `StratifiedGroupKFold`
 grouped by position, the bootstrap resamples positions, and events-per-variable is counted in
@@ -87,7 +96,9 @@ positions. Outcome coding is 1 = AM-direction, so a positive coefficient pushes 
 
 ## The verification layer — files that must change together
 
-- `reference_fingerprint.json` locks the headline numbers (plus a `_provenance` block). Tolerance is
+- `reference_fingerprint.json` locks the headline numbers (plus a `_provenance` block).
+  `reference_fingerprint_band_excluded.json` is the frozen comparison arm; `--update` never
+  writes it. Tolerance is
   `1e-6`, except `1e-3` for `bootstrap_mean`. `FULL_ONLY_FIELDS` in the core names the fields a fast
   run omits; an assertion keeps it in sync with `results_fingerprint()`.
 - `analysis_plan.md` ends with a machine-readable **`## Declared parameters`** YAML block. The gate
