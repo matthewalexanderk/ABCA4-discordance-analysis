@@ -1933,6 +1933,103 @@ outside it (5 AM-direction variants outside).
 
 ---
 
+## Audit corrections — 2026-09-28
+
+A read-only audit of the code, notebooks, plan and deck was run on 2026-09-27, before the
+supervisor's revisions. It found no error in any computed number. It found statements that were
+wrong or stronger than the evidence, and a few code weaknesses. The corrections are listed here.
+Earlier text is left where it is, with this entry as the correction, as with the other
+superseded records.
+
+### Timing of the sign correction
+
+The plan says the 2026-09-17 sign correction was made "with the response variable playing no
+part" and "blind to the outcome", and four places say the predicted signs were fixed before any
+model was fitted. The same correction box quotes a fitted coefficient (`Consurf_score` at −0.23),
+and the first commit already holds fitted results. So the corrected signs were written with at
+least one coefficient in view. The correction itself rests on documentation (Zhou et al. 2023;
+ConSurf's documentation), and the documentary case stands, but the claim that no result had been
+seen does not. From now on the notebooks, README and deck say the correction was made on
+documentary grounds after at least one coefficient had been seen, and the words "true" and
+"really" are dropped from the timing claims.
+
+### How many verdicts the sign correction moved
+
+The table near the top of the plan says the correction moved three verdicts on the original
+cohort, with `MTR_score` leaving "contradicted" and `Consurf_score` becoming "contradicted". On
+the original primary cohort both intervals span zero (`MTR_score` +0.181 [−0.058, 0.567],
+`Consurf_score` −0.203), so neither was contradicted under either sign. Those two labels hold only
+in the with-gnomAD arm. By the primary rule the correction moved one verdict, `DDmut_score`.
+
+### Secondary-tier signs
+
+The pre-registered table gives group 6 (interaction disruption) a positive prediction and group 8
+(DeMaSk) a negative one, and the robustness section expects "a stable negative coefficient" for
+DeMaSk. The notebooks have always scored `d_Hbond` and `d_Hydrophobic` −1 and `Demask_matrix` +1.
+The notebooks are right. In the data `Demask_matrix` is lower for pathogenic variants and
+correlates positively with ESM1b's score (ρ +0.385) and negatively with AlphaMissense's (ρ −0.415),
+so a positive coefficient is the ESM-direction prediction the table meant. It is the same encoding
+error that was corrected for groups 1 to 3, and it was never recorded. The secondary tier carries
+no confirmatory claim, so no verdict depended on it.
+
+### Sensitivity numbering
+
+The original list numbers the sensitivities 1 (ambiguous band included), 2, 3 (VIF cutoff) and
+4 (ESM1b threshold). From 2026-09-21 the scripts and results used 1 (ESM1b threshold),
+2 (group-5 substitution), 3 (restricted C grid) and 4 (Firth). The second numbering is the one in
+use. The ambiguous-band sensitivity was declared and never run. On 2026-09-28 the band became part
+of the primary cohort ("Supervisor revisions"), so it is superseded rather than run.
+
+### Numbers in prose that did not match the output
+
+| Where | Said | Output shows |
+|---|---|---|
+| Teaching editions, feature selection | 131 → 75 → 51 features | 131 → 76 → 46 (band-excluded cohort) |
+| Teaching editions, label comparison | AlphaMissense's 285 false negatives | 304 (307 after the AlphaMissense source change) |
+| Teaching editions, direction ratio | about four ESM-direction variants per AM-direction one | 8.0 to 1 among all discordant variants |
+| Plan, publication and teaching editions, README | at EPV 10, 28 positions allow about 3 features | 28 / 10 = 2.8, and 3 features give EPV 9.3, so at most 2 meet EPV 10 |
+| Teaching editions, C grid | "our data consistently picks small values" | the outer folds chose 0.1 to 1.0; only the whole-cohort fit chose 0.003 |
+| Publication edition, sign table | ConSurf "agrees with the tabulated sign" | agrees with the originally tabulated sign |
+| Publication edition | the gate compares "both editions" | there are three |
+
+Each is now computed in a code cell where it depends on the data, or corrected in the text where
+it does not. The conclusion drawn from the EPV sentence (burial would be dropped under the rule)
+is unchanged.
+
+### Claims stronger than the evidence
+
+- The permutation test was called conservative because "the observed model had its own tuned"
+  C. The observed ROC-AUC is computed at the same fixed C as the shuffles, so the claim is
+  removed. The p-value is also a bound: with 200 shuffles the smallest it can be is 1/201.
+- "The single strongest driver" and "drives it more than anything else" rested on an ablation that
+  was not pre-specified and has no interval. They become "the largest coefficient".
+- "Items 5 and 6 rule out an AlphaFold artefact" and "real and large, not a subtle trend" went
+  further than an in-sample log-likelihood comparison could support. That comparison is replaced
+  (see "Supervisor revisions", ECD1 as a feature), and the wording follows the new output.
+
+### Code
+
+- `binary_metrics` returned wrong true-negative counts, specificity and MCC on 0/1 integers,
+  because `~` on an integer is a bitwise NOT. No reported number went through that path. It now
+  refuses non-boolean input.
+- `verdicts()` took the sign from the bootstrap mean. It now takes it from the interval, which is
+  what the verdict rule describes. No verdict changed.
+- The publication edition re-implemented the verdict rule inline. It now calls `core.verdicts()`.
+- `test_equivalence.py --update` without `--full` wrote a reference with no bootstrap fields, which
+  switched the prose check off without a message. It now refuses.
+- `exploratory_ecd1.py` labelled pooled labels from every source as "ClinVar". Relabelled.
+
+### Left as they are
+
+- The declared-parameters check still skips dict constants (`PREFERENCE`, `GROUP_NAMES`). The
+  selected features are in the fingerprint, which catches a change to `PREFERENCE` that matters.
+- `supervisor_report.html` keeps its superseded sign table under its superseded banner.
+- The ConSurf sign convention was confirmed partly from correlations with the two tools' scores,
+  which also define the outcome. The documentary source agrees, so the convention stands, and this
+  is noted here.
+
+---
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
