@@ -324,6 +324,11 @@ def main() -> int:
     ap.add_argument("--notebooks", action="store_true",
                     help="also compare fingerprints emitted by executed notebooks")
     args = ap.parse_args()
+    # A fast reference has no bootstrap fields, and check_prose_values reads the bootstrap means,
+    # so a fast --update would switch the prose check off without any message.
+    if args.update and not args.full:
+        ap.error("--update rewrites the reference and needs --full; a fast reference would "
+                 "silently switch off the prose check")
 
     import abca4_core as core
 

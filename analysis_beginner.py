@@ -3957,7 +3957,10 @@ def fixed_c_auc(y_vec: pd.Series, C: float = PERM_C) -> float:
 observed_auc = fixed_c_auc(y_perm_true)
 
 # One label per position, then shuffle those - preserving the clustering structure.
-position_labels = SELECTION_COHORT.groupby("position")["direction"].first()
+# A position with variants going both ways counts as AlphaMissense-only if any of its
+# variants is, the same rule used when positions are counted for the feature budget.
+position_labels = SELECTION_COHORT.groupby("position")["direction"].agg(
+    lambda d: "AM_direction" if (d == "AM_direction").any() else "ESM_direction")
 perm_rng = np.random.default_rng(RANDOM_STATE)
 null_aucs = []
 for _ in range(N_PERM):

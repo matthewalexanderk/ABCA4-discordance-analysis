@@ -63,6 +63,16 @@ N_PERM, PERM_C = 200, 0.03
 CORR_CUTOFF, VIF_CUTOFF = 0.99, 5.0
 PRIMARY_BUDGET, SECONDARY_BUDGET = 5, 8
 
+# Supervisor revisions of 2026-09-28 (analysis_plan.md, "Supervisor revisions").
+# A held-out probability at or above this calls a variant AlphaMissense-only. With balanced
+# class weights this is the sign of the class-balanced log-odds, not a calibrated probability.
+HELDOUT_THRESHOLD = 0.5
+# UniProt's first extracellular domain, from external/uniprot_P78363.json. Declared because the
+# exploratory ECD1 feature is built from it.
+ECD1_RANGE = (43, 646)
+# The stability and packing representatives, correlated with each tool's score.
+CORR_FEATURES = ["DDmut_score", "HH:1.50"]
+
 # The pre-registered predictions, as corrected on documentary grounds on 2026-09-17 ("Sign
 # conventions" in analysis_plan.md). Positive = the AlphaMissense direction. Envision_deltaPI is
 # absent on purpose: its group's prediction rested on "severity", which a signed difference does
@@ -73,6 +83,9 @@ METADATA_COLUMNS = {
     "key", "Variant", "Significance", "Source", "Annotation", "Position", "position",
     "esm1b", "am", "am_class", "am_pathogenic", "esm_pathogenic", "direction",
     "discordant", "is_gnomad", "region", "am_ambiguous",
+    # Added by exploratory_ecd1.py. Listed so that, if either ever reaches a cohort frame,
+    # it cannot be picked up by feature selection as a candidate.
+    "ecd1", "plddt",
 }
 
 
@@ -180,7 +193,14 @@ def build_cohorts(raw: dict[str, pd.DataFrame]) -> dict:
 # Metrics
 # --------------------------------------------------------------------------------------
 def binary_metrics(y_true: pd.Series, y_pred: pd.Series) -> dict:
-    """Confusion counts plus MCC, precision, recall, F1 and specificity."""
+    """Confusion counts plus MCC, precision, recall, F1 and specificity.
+
+    Both inputs must be boolean. On 0/1 integers `~` is a bitwise NOT (~1 == -2, ~0 == -1), so
+    the true-negative count, specificity and MCC came out wrong without any error.
+    """
+    y_true, y_pred = np.asarray(y_true), np.asarray(y_pred)
+    if y_true.dtype != bool or y_pred.dtype != bool:
+        raise TypeError(f"binary_metrics needs boolean arrays, got {y_true.dtype} and {y_pred.dtype}")
     tp = int((y_true & y_pred).sum())
     fp = int((~y_true & y_pred).sum())
     fn = int((y_true & ~y_pred).sum())
@@ -348,21 +368,183 @@ def make_pipeline(C: float | None = None) -> Pipeline:
     ])
 
 
-def nested_cv(frame: pd.DataFrame, features: list[str], c_grid=None) -> dict:
-    """Outer loop estimates performance; inner loop chooses C on training data only."""
-    c_grid = c_grid or C_GRID_EXTENDED
-    X, y, groups = build_xy(frame, features)
+def outer_splits(X: pd.DataFrame, y: pd.Series, groups: pd.Series) -> list:
+    """The outer cross-validation folds. They depend only on y, the positions and the seed, so
+    every model fitted to the same cohort is tested on the same five folds."""
     outer = StratifiedGroupKFold(n_splits=N_OUTER, shuffle=True, random_state=RANDOM_STATE)
-    aucs, chosen = [], []
-    for tr, te in outer.split(X, y, groups):
-        inner = StratifiedGroupKFold(n_splits=N_INNER, shuffle=True, random_state=RANDOM_STATE)
-        search = GridSearchCV(make_pipeline(), {"clf__C": c_grid},
-                              scoring="roc_auc", cv=inner, refit=True)
-        search.fit(X.iloc[tr], y.iloc[tr], groups=groups.iloc[tr])
-        aucs.append(roc_auc_score(y.iloc[te], search.predict_proba(X.iloc[te])[:, 1]))
+    return list(outer.split(X, y, groups))
+
+
+def inner_search(X: pd.DataFrame, y: pd.Series, groups: pd.Series, c_grid=None) -> GridSearchCV:
+    """Choose C by grouped inner cross-validation on training data, then refit on all of it."""
+    inner = StratifiedGroupKFold(n_splits=N_INNER, shuffle=True, random_state=RANDOM_STATE)
+    search = GridSearchCV(make_pipeline(), {"clf__C": c_grid or C_GRID_EXTENDED},
+                          scoring="roc_auc", cv=inner, refit=True)
+    return search.fit(X, y, groups=groups)
+
+
+def nested_cv(frame: pd.DataFrame, features: list[str], c_grid=None) -> dict:
+    """Outer loop estimates performance; inner loop chooses C on training data only.
+
+    Also returns each variant's out-of-fold probability (predicted by the one model that never
+    saw its position) and the five fold models, for the held-out metrics and SHAP values.
+    """
+    X, y, groups = build_xy(frame, features)
+    aucs, chosen, models, splits = [], [], [], outer_splits(X, y, groups)
+    oof = pd.Series(np.nan, index=frame.index, name="oof_probability")
+    fold = pd.Series(-1, index=frame.index, name="fold")
+    for k, (tr, te) in enumerate(splits):
+        search = inner_search(X.iloc[tr], y.iloc[tr], groups.iloc[tr], c_grid)
+        p = search.predict_proba(X.iloc[te])[:, 1]
+        aucs.append(roc_auc_score(y.iloc[te], p))
         chosen.append(search.best_params_["clf__C"])
+        models.append(search.best_estimator_)
+        oof.iloc[te], fold.iloc[te] = p, k
     return {"aucs": aucs, "mean": float(np.mean(aucs)),
-            "sd": float(np.std(aucs, ddof=1)), "chosen_C": chosen}
+            "sd": float(np.std(aucs, ddof=1)), "chosen_C": chosen,
+            "oof": oof, "fold": fold, "models": models, "splits": splits}
+
+
+def heldout_metrics(frame: pd.DataFrame, cv: dict, threshold: float = HELDOUT_THRESHOLD,
+                    n_boot: int = N_BOOT) -> dict:
+    """Performance of the nested-CV models on the variants they never saw, beyond ROC-AUC.
+
+    Threshold metrics come from confusion counts pooled over the five outer test folds. Ranking
+    metrics (ROC-AUC, average precision) are the mean and SD over folds, like the ROC-AUC
+    reported everywhere else, because each fold model chose its own C and their probabilities
+    are not on one scale. The 95% intervals resample positions of the out-of-fold predictions
+    without refitting, so they cover test-set sampling only, not model uncertainty.
+    """
+    from sklearn.metrics import average_precision_score
+
+    y = (frame["direction"] == "AM_direction").to_numpy()
+    p, fold = cv["oof"].to_numpy(), cv["fold"].to_numpy()
+
+    def threshold_metrics(yy: np.ndarray, pp: np.ndarray) -> dict:
+        m = binary_metrics(yy, pp >= threshold)
+        return {"balanced_accuracy": (m["recall"] + m["specificity"]) / 2,
+                "sensitivity": m["recall"], "specificity": m["specificity"],
+                "precision": m["precision"], "F1": m["F1"], "MCC": m["MCC"],
+                "TP": m["TP"], "FP": m["FP"], "TN": m["TN"], "FN": m["FN"]}
+
+    point = threshold_metrics(y, p)
+    ap = [average_precision_score(y[fold == k], p[fold == k]) for k in range(len(cv["models"]))]
+
+    pos = frame["position"].to_numpy()
+    positions = np.unique(pos)
+    idx_by_pos = {q: np.flatnonzero(pos == q) for q in positions}
+    rng = np.random.default_rng(RANDOM_STATE)
+    rates = ["balanced_accuracy", "sensitivity", "specificity", "precision", "F1", "MCC"]
+    draws = {k: [] for k in rates}
+    for _ in range(n_boot):
+        idx = np.concatenate([idx_by_pos[q] for q in rng.choice(positions, len(positions))])
+        m = threshold_metrics(y[idx], p[idx])
+        for k in rates:
+            draws[k].append(m[k])
+    baseline = {"balanced_accuracy": 0.5, "MCC": 0.0, "precision": float(y.mean())}
+    ci = lambda v, q: float(np.nanpercentile(v, q)) if v else np.nan    # noqa: E731  n_boot=0
+    table = pd.DataFrame({
+        "value": {k: point[k] for k in rates},
+        "CI_2.5%": {k: ci(v, 2.5) for k, v in draws.items()},
+        "CI_97.5%": {k: ci(v, 97.5) for k, v in draws.items()},
+        "chance": {k: baseline.get(k, np.nan) for k in rates},
+    })
+    return {"table": table, "counts": {k: point[k] for k in ("TP", "FP", "TN", "FN")},
+            "roc_auc_mean": cv["mean"], "roc_auc_sd": cv["sd"],
+            "pr_auc_mean": float(np.mean(ap)), "pr_auc_sd": float(np.std(ap, ddof=1)),
+            "prevalence": float(y.mean()), "threshold": threshold}
+
+
+def shap_heldout(frame: pd.DataFrame, features: list[str], cv: dict) -> dict:
+    """SHAP values of the fold models on their own test rows, in log-odds.
+
+    For a linear model with the training fold as background, a SHAP value is the coefficient
+    times the feature's distance from the background mean. The scaler inside each fold model
+    was fitted on that training fold, so the background mean is 0 on the standardised scale and
+    the SHAP value is simply coefficient x standardised value. It is computed that way here and
+    checked against shap.LinearExplainer by shap_check(). It restates the fitted model: it adds
+    no evidence beyond the coefficients and carries no uncertainty of its own.
+    """
+    X, _, _ = build_xy(frame, features)
+    shap_parts, z_parts = [], []
+    for model, (_, te) in zip(cv["models"], cv["splits"]):
+        z = model.named_steps["scale"].transform(X.iloc[te])
+        beta = model.named_steps["clf"].coef_[0]
+        shap_parts.append(pd.DataFrame(z * beta, index=X.index[te], columns=features))
+        z_parts.append(pd.DataFrame(z, index=X.index[te], columns=features))
+    shap = pd.concat(shap_parts).loc[frame.index]
+    return {"shap": shap, "z": pd.concat(z_parts).loc[frame.index],
+            "mean_abs": shap.abs().mean()}
+
+
+def shap_check(frame: pd.DataFrame, features: list[str], cv: dict) -> float:
+    """Largest absolute difference between shap_heldout and shap.LinearExplainer, all folds.
+
+    Kept apart from shap_heldout because the shap package is slow to import and only needed
+    for this one check.
+    """
+    import shap
+    X, _, _ = build_xy(frame, features)
+    ours = shap_heldout(frame, features, cv)["shap"]
+    worst = 0.0
+    for model, (tr, te) in zip(cv["models"], cv["splits"]):
+        scale, clf = model.named_steps["scale"], model.named_steps["clf"]
+        # The whole training fold as background: by default shap subsamples it to 100 rows,
+        # which moves the background mean off zero and the values with it.
+        background = scale.transform(X.iloc[tr])
+        masker = shap.maskers.Independent(background, max_samples=len(background))
+        explainer = shap.LinearExplainer(clf, masker)
+        theirs = explainer.shap_values(scale.transform(X.iloc[te]))
+        worst = max(worst, float(np.abs(theirs - ours.loc[X.index[te]].to_numpy()).max()))
+    return worst
+
+
+def score_correlations(frame: pd.DataFrame, features: list[str] = CORR_FEATURES,
+                       n_boot: int = N_BOOT) -> pd.DataFrame:
+    """Spearman correlation of each feature with each tool's score, and their difference.
+
+    ESM1b's score is negated so that, for both tools, higher means more pathogenic. The
+    difference is rho(AlphaMissense) - rho(ESM1b). Run on the analysis cohort, not on the
+    discordant variants, where AlphaMissense >= 0.564 defines the outcome and the correlation
+    would restate it. Intervals resample positions, as every other bootstrap here does.
+    Descriptive: it can show AlphaMissense's scores track a feature more closely than ESM1b's,
+    not that AlphaMissense uses structure.
+    """
+    from scipy.stats import spearmanr
+
+    df = frame[features + ["am", "esm1b", "position"]].apply(pd.to_numeric, errors="coerce")
+    df = df.dropna().reset_index(drop=True)
+    am, esm = df["am"].to_numpy(), -df["esm1b"].to_numpy()
+
+    def stats(idx: np.ndarray) -> dict:
+        out = {}
+        for f in features:
+            x = df[f].to_numpy()[idx]
+            r_am = spearmanr(x, am[idx]).statistic
+            r_esm = spearmanr(x, esm[idx]).statistic
+            out[f] = (r_am, r_esm, r_am - r_esm)
+        return out
+
+    point = stats(np.arange(len(df)))
+    positions = df["position"].unique()
+    idx_by_pos = {q: np.flatnonzero(df["position"].to_numpy() == q) for q in positions}
+    rng = np.random.default_rng(RANDOM_STATE)
+    draws = []
+    for _ in range(n_boot):
+        drawn = rng.choice(positions, size=len(positions), replace=True)
+        draws.append(stats(np.concatenate([idx_by_pos[q] for q in drawn])))
+
+    rows = {}
+    for f in features:
+        for j, name in enumerate(("rho_am", "rho_esm", "difference")):
+            d = np.array([b[f][j] for b in draws])
+            lo, hi = (np.percentile(d, [2.5, 97.5]) if len(d) else (np.nan, np.nan))  # n_boot=0
+            rows[(f, name)] = {"value": point[f][j], "CI_2.5%": float(lo), "CI_97.5%": float(hi)}
+    out = pd.DataFrame(rows).T
+    out.index.names = ["feature", "statistic"]
+    out["excludes_0"] = np.sign(out["CI_2.5%"]) == np.sign(out["CI_97.5%"])
+    out.attrs["n_variants"], out.attrs["n_positions"] = len(df), len(positions)
+    return out
 
 
 def fit_final(frame: pd.DataFrame, features: list[str], c_grid=None):
@@ -523,11 +705,7 @@ def bootstrap_coefficients(frame: pd.DataFrame, features: list[str],
             else:
                 gb = pd.Series(np.concatenate([[p] * len(idx_by_pos[p]) for p in drawn]),
                                index=Xb.index)
-                inner = StratifiedGroupKFold(n_splits=N_INNER, shuffle=True,
-                                             random_state=RANDOM_STATE)
-                search = GridSearchCV(make_pipeline(), {"clf__C": c_grid},
-                                      scoring="roc_auc", cv=inner, refit=True)
-                fitted = search.fit(Xb, yb, groups=gb).best_estimator_
+                fitted = inner_search(Xb, yb, gb, c_grid).best_estimator_
             rows.append(fitted.named_steps["clf"].coef_[0])
         except ValueError:
             # The two expected failures: a resample too unbalanced for the inner stratified
@@ -570,7 +748,9 @@ def verdicts(summary: pd.DataFrame) -> dict[str, str]:
         elif not r["excludes_0"]:
             out[f] = "not confirmed"
         else:
-            out[f] = "CONFIRMED" if np.sign(r["mean"]) == want else "CONTRADICTED"
+            # The sign of the interval, not of the mean: when the interval excludes zero both
+            # bounds share one sign, and that sign is what the interval shows.
+            out[f] = "CONFIRMED" if np.sign(r["CI_2.5%"]) == want else "CONTRADICTED"
     return out
 
 
@@ -588,6 +768,13 @@ def permutation_null(frame: pd.DataFrame, features: list[str],
     """Shuffle the outcome AT POSITION LEVEL and refit, to test the procedure itself.
 
     A null centred anywhere but 0.5 would mean the machinery manufactures signal.
+
+    One label is shuffled per position. A position holding variants of both directions is
+    labelled AlphaMissense-only if any of its variants is, the rule events per variable are
+    counted by (analysis_plan.md, "Supervisor revisions"); in the null such a position's
+    ESM-direction variants are relabelled with it, so the null has slightly more
+    AlphaMissense-only rows than the data. With 200 shuffles the smallest p it can report is
+    1/201 = 0.005, so p is a bound rather than an estimate when no shuffle beats the observed.
     """
     X, y, g = build_xy(frame, features)
 
@@ -601,7 +788,8 @@ def permutation_null(frame: pd.DataFrame, features: list[str],
         return float(np.mean(scores))
 
     observed = cv_auc(y)
-    pos_labels = frame.groupby("position")["direction"].first()
+    pos_labels = frame.groupby("position")["direction"].agg(
+        lambda d: "AM_direction" if (d == "AM_direction").any() else "ESM_direction")
     rng = np.random.default_rng(RANDOM_STATE)
     null = []
     for _ in range(n_perm):
@@ -755,7 +943,26 @@ def forest_plot(summaries: dict[str, pd.DataFrame], expected_sign: dict, title: 
 # output pass unnoticed — the exact failure the gate exists to catch.
 FULL_ONLY_FIELDS = ("bootstrap_mean", "bootstrap_excludes_0",
                     "permutation_observed", "permutation_null_mean", "permutation_p",
-                    "circularity_asymmetry", "circularity_excludes_0")
+                    "circularity_asymmetry", "circularity_excludes_0",
+                    "score_correlation_ci")
+
+
+def revision_fields(cohorts: dict, features: list[str], cv: dict) -> dict:
+    """Fast-run fingerprint fields added with the supervisor's revisions of 2026-09-28: held-out
+    metrics, mean |SHAP| and the correlations' point values. One function, so the core and every
+    notebook edition emit them identically. No bootstrap runs here (n_boot=0): the intervals
+    are printed by the notebooks, and the correlation intervals are a full-run field."""
+    h = heldout_metrics(cohorts["selection"], cv, n_boot=0)
+    heldout = {**h["counts"], **h["table"]["value"].to_dict(),
+               "pr_auc_mean": h["pr_auc_mean"], "pr_auc_sd": h["pr_auc_sd"]}
+    shap = shap_heldout(cohorts["selection"], features, cv)["mean_abs"]
+    corr = score_correlations(cohorts["merged"], n_boot=0)["value"]
+    # Counts stay integers; rounding them through float would print 29 as 29.0.
+    return {"heldout": {k: v if k in h["counts"] else round(float(v), 6)
+                        for k, v in heldout.items()},
+            "shap_mean_abs": {k: round(float(v), 6) for k, v in shap.items()},
+            "score_correlations": {f"{f}.{stat}": round(float(v), 6)
+                                   for (f, stat), v in corr.items()}}
 
 
 def results_fingerprint(data_dir: Path | str = ".", full: bool = True) -> dict:
@@ -776,6 +983,7 @@ def results_fingerprint(data_dir: Path | str = ".", full: bool = True) -> dict:
     cv = nested_cv(cohorts["selection"], sel["primary"])
     fp["primary_auc_mean"] = round(cv["mean"], 6)
     fp["primary_auc_sd"] = round(cv["sd"], 6)
+    fp.update(revision_fields(cohorts, sel["primary"], cv))
 
     _, C, coefs = fit_final(cohorts["selection"], sel["primary"])
     fp["final_C"] = C
@@ -792,6 +1000,10 @@ def results_fingerprint(data_dir: Path | str = ".", full: bool = True) -> dict:
         circ = circularity_asymmetry(cohorts["merged"], sel["primary"])
         fp["circularity_asymmetry"] = {k: round(float(v), 6) for k, v in circ["asymmetry"].items()}
         fp["circularity_excludes_0"] = {k: bool(v) for k, v in circ["excludes_0"].items()}
+        corr = score_correlations(cohorts["merged"])
+        fp["score_correlation_ci"] = {
+            f"{f}.{stat}": [round(float(r["CI_2.5%"]), 6), round(float(r["CI_97.5%"]), 6)]
+            for (f, stat), r in corr.iterrows()}
 
     # Keep FULL_ONLY_FIELDS honest: if a field is added or renamed above without updating the
     # tuple, the gate would quietly stop checking it.

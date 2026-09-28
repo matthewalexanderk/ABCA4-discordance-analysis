@@ -1,14 +1,14 @@
 {
   "_provenance": {
     "blas": "accelerate",
-    "git_commit": "ff7ae698af6f276faa8acfbffdc353948f048a57",
+    "git_commit": "45227e0c8218d96aaf40b1ceb77ecb42b34970a9",
     "git_dirty": true,
     "mode": "full",
     "numpy": "2.5.3",
     "pandas": "3.0.5",
     "platform": "macOS-26.5.2-arm64-arm-64bit",
     "python": "3.12.11",
-    "recorded_utc": "2026-09-27T23:50:25Z",
+    "recorded_utc": "2026-09-28T00:05:12Z",
     "scikit_learn": "1.9.1",
     "scipy": "1.18.1"
   },
@@ -85,11 +85,66 @@
     "HH:1.50": 0.019603,
     "MTR_score": 0.015352
   },
+  "heldout": {
+    "F1": 0.659091,
+    "FN": 11,
+    "FP": 19,
+    "MCC": 0.49342,
+    "TN": 72,
+    "TP": 29,
+    "balanced_accuracy": 0.758104,
+    "pr_auc_mean": 0.723078,
+    "pr_auc_sd": 0.07687,
+    "precision": 0.604167,
+    "sensitivity": 0.725,
+    "specificity": 0.791209
+  },
   "n_after_vif": 46,
   "n_eligible": 131,
   "permutation_null_mean": 0.493094,
   "permutation_observed": 0.821053,
   "permutation_p": 0.004975,
   "primary_auc_mean": 0.821053,
-  "primary_auc_sd": 0.075303
+  "primary_auc_sd": 0.075303,
+  "score_correlation_ci": {
+    "DDmut_score.difference": [
+      -0.122447,
+      -0.056619
+    ],
+    "DDmut_score.rho_am": [
+      -0.514081,
+      -0.431665
+    ],
+    "DDmut_score.rho_esm": [
+      -0.42343,
+      -0.339424
+    ],
+    "HH:1.50.difference": [
+      0.023459,
+      0.088145
+    ],
+    "HH:1.50.rho_am": [
+      0.347558,
+      0.431563
+    ],
+    "HH:1.50.rho_esm": [
+      0.286509,
+      0.376003
+    ]
+  },
+  "score_correlations": {
+    "DDmut_score.difference": -0.089858,
+    "DDmut_score.rho_am": -0.47186,
+    "DDmut_score.rho_esm": -0.382002,
+    "HH:1.50.difference": 0.057118,
+    "HH:1.50.rho_am": 0.390361,
+    "HH:1.50.rho_esm": 0.333243
+  },
+  "shap_mean_abs": {
+    "Consurf_score": 0.134732,
+    "DDmut_score": 0.834401,
+    "Envision_deltaPI": 0.114998,
+    "HH:1.50": 0.261174,
+    "MTR_score": 0.066357
+  }
 }
