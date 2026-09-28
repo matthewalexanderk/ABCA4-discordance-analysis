@@ -330,7 +330,7 @@ own terms. One of them, **COSMIC**, restricts redistribution. Anyone reusing thi
 should check those terms independently rather than assuming the code licence extends to the data.
 
 `AlphaMissense_aa_substitutions_P78363.tsv` is an extract of DeepMind's AlphaMissense release
-(Cheng et al. 2023), which is licensed CC BY-NC-SA 4.0. Its copyright and licence lines are kept at
+(Cheng et al. 2023; Zenodo, doi:10.5281/zenodo.8208688), which is licensed CC BY-NC-SA 4.0. Its copyright and licence lines are kept at
 the top of the file, as the licence requires.
 
 ---

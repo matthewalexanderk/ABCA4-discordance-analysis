@@ -1685,15 +1685,16 @@ retained, M1T enters the primary cohort.
 
 | | |
 |---|---|
-| File | `AlphaMissense_aa_substitutions.tsv`, uncompressed, from DeepMind's AlphaMissense release on Zenodo |
+| File | `AlphaMissense_aa_substitutions.tsv`, uncompressed, from "Predictions for AlphaMissense", Zenodo record 8208688, v1, 19 Sep 2023 (doi:10.5281/zenodo.8208688; checked 2026-09-28) |
 | Size | 6,278,235,353 bytes |
 | SHA-256 | `e6b9ae6eaa8aac14085649ffe98a50bfabde025e3c691109a528cc3d2945c6fe` |
 | Header | "Copyright 2023 DeepMind Technologies Limited", CC BY-NC-SA 4.0 |
 | Local copy dated | 2026-09-16 |
-| Tracked extract SHA-256 | recorded by the extraction script at commit time |
+| Tracked extract SHA-256 | `5b8b3c2d02037713d387d82a0e7af002ee6414f199bd7eebc059161f4eeab8de` (`AlphaMissense_aa_substitutions_P78363.tsv`, 43,187 rows, committed in `f957f43`) |
 
-Zenodo publishes checksums for the compressed `.gz` file only, so the SHA-256 above cannot be
-matched against Zenodo directly.
+Zenodo publishes checksums for the compressed `.gz` file only (MD5
+`b9ccb339e0de6cb0a8d1973ad2026576`), so the SHA-256 above cannot be matched against Zenodo directly.
+The `.gz` was not kept after unpacking, and re-compressing does not reproduce the original bytes.
 
 ---
 
