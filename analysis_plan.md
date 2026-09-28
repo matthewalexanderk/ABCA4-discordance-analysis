@@ -2030,6 +2030,70 @@ is unchanged.
 
 ---
 
+## Correlations for every selected feature, ablation, and a neighbouring-residue check — 2026-09-28, design committed before running
+
+Written after the results in "Result 2026-09-28" were seen; that entry is committed first. No quantity that is new to this entry has been computed. What was already seen is listed under each part.
+
+### 1. Correlations with each tool's score
+
+The supervisor clarified that every feature the model chooses should be correlated with both tools' scores. This part replaces the two-feature list in "Supervisor revisions" (`DDmut_score` and `HH:1.50`), which is kept as written.
+
+The main table covers the eight features the outcome-blind selection chooses, the five primary features and the three secondary representatives: `DDmut_score`, `Consurf_score`, `MTR_score`, `HH:1.50`, `Envision_deltaPI`, `d_Hbond`, `IUPRED_score`, `Demask_matrix`. `CORR_FEATURES` is declared with all eight. For each feature it gives Spearman ρ against the AlphaMissense score, ρ against the negated ESM1b score, and their difference. It is computed on the 2,648-variant analysis cohort with 95% intervals from 1,000 position resamples, seed 42, and again on the 905 non-gnomAD variants as a sensitivity, for all eight.
+
+Two supplements give point values only, with no intervals and no claims:
+
+- the 50 features that survive the VIF step, grouped by mechanism, with the eight representatives marked, which covers "chosen through VIF" read literally;
+- ρ against distance cutoff for the three graph-based signature families (HH, PP and HP, 23 cutoffs from 1.5 to 12 Å, 69 columns), drawn as one figure, because the request named graph-based burial signatures in the plural.
+
+With the ESM1b score negated, so that higher means more pathogenic for both tools, the expected sign is negative for `DDmut_score` (negative means destabilising), `Consurf_score` (negative means more conserved) and `MTR_score` (low means constrained), and positive for `HH:1.50`. These follow from the features' conventions. They are not tested and no verdict attaches to them. The expectation in "Supervisor revisions" of a larger magnitude with AlphaMissense applies to `DDmut_score` and `HH:1.50` only. `d_Hbond` takes 12 distinct values and is zero for 56% of variants, so its ρ rests on large blocks of ties, and a footnote says so. The intervals are not corrected for the eight comparisons.
+
+Already seen before this entry:
+
+- the R² of each primary feature with each tool, from the circularity diagnostic, which is the square of Pearson r;
+- Pearson r for `DDmut_score`, `HH:1.50` and `Consurf_score`;
+- Spearman ρ for `Consurf_score` (−0.716 with AlphaMissense, −0.659 with the negated ESM1b score, in the review of 2026-09-28) and `Demask_matrix` (−0.415 and −0.385, in the audit);
+- every `DDmut_score` and `HH:1.50` value in "Result 2026-09-28", including the non-gnomAD ones.
+
+So the expected signs for `DDmut_score`, `Consurf_score` and `HH:1.50` had already been observed.
+
+### 2. Ablation
+
+Ablation was listed in the plan as a secondary robustness check (§10) and has run since the first analysis, reporting only the change in mean ROC-AUC. From this entry it is a declared analysis with a rule.
+
+For each of the five primary features, the model is refitted without it by the same nested cross-validation as the primary model (`C_GRID_EXTENDED`, 5 outer folds, 3 inner folds), on the same five outer folds. Each reduced model chooses its own `C`. In each fold, the change is the reduced model's held-out ROC-AUC minus the full model's. For each feature the report gives the mean change, its SD (ddof = 1), the number of folds in which the change is below zero, the `C` each reduced model chose in each fold, and the change in mean average precision.
+
+The rule: removing a feature costs discrimination if its mean change is −0.02 or lower and the change is below zero in at least four of the five folds. Otherwise the feature shows no detectable contribution to discrimination. The verdict is computed in the core, never typed. The SD describes the spread and is not a test, because the five training sets overlap. Ablation measures what a chosen feature adds and plays no part in choosing features. It runs on the primary cohort only.
+
+Already seen before this entry:
+
+- the mean changes on this cohort (`DDmut_score` −0.181, the other four between −0.003 and +0.019), so the magnitude half of the rule is already settled for every feature, and the four features other than `DDmut_score` cannot meet it;
+- each reduced model's fold-to-fold SD of ROC-AUC, printed in the teaching editions;
+- the ablation on the band-excluded cohort (0.821 falling to 0.633 without `DDmut_score`, and −0.020 for burial).
+
+The per-fold paired changes have not been printed or inspected.
+
+### 3. Neighbouring residues
+
+Cross-validation groups by exact residue position, so residues a few apart can fall on opposite sides of a split. Some features are shared across a neighbourhood. `MTR_score` is consistent with MTR's 31-codon sliding window (Traynelis et al. 2017), and the structural features reflect the local fold. Held-out performance may therefore be optimistic.
+
+Removing every training position within 15 residues of a test position was considered and rejected. It would remove 36 to 58% of each training fold and up to two-thirds of its AM-direction positions, so any fall in ROC-AUC would mostly reflect the smaller training set.
+
+The check repeats the nested cross-validation of the primary model with positions grouped into blocks of `NEIGHBOUR_BLOCK` = 31 consecutive residues, block = (position − 1 + offset) // 31, in both the outer and inner folds. It is run at each of the 31 offsets from 0 to 30, which removes the arbitrary choice of where blocks start. The report gives the mean and range of ROC-AUC over the 31 offsets, beside `primary_auc_mean`. At offset 0 the primary cohort's 190 positions fall into 62 blocks, and 15 of them hold an AM-direction position, 10 of those in ECD1. Block grouping therefore also asks how well the model carries across regions, not only across neighbours.
+
+The rule is descriptive, because the comparison is not paired and the primary model's fold SD (0.106) is twice the margin. If the mean over offsets is lower than `primary_auc_mean` by more than 0.05, the limitations say that neighbouring residues may inflate the headline and give the block-grouped value. Otherwise they say the check found no material inflation. A block-grouped value above the headline is reported without comment. The run stops if any fold lacks AM-direction rows. The bootstrap stays grouped by position, and the dependence between neighbours is stated as a limitation.
+
+### Implementation
+
+- Declared parameters: `CORR_FEATURES` with the eight names, and `NEIGHBOUR_BLOCK: 31`.
+- `abca4_core` gains an ablation function that returns the per-fold changes, the chosen `C` and the verdict, and a block option for `nested_cv` that takes the offset. The three editions all call the core ablation function in place of their own copies.
+- The fingerprint gains, as fast fields, the correlation point values for the eight features, the ablation results (mean change, SD, folds below zero, verdict) and the block-grouped ROC-AUC (mean, minimum, maximum). The correlation intervals stay a full-run field. The supplements are not fingerprinted and no number from them is typed into prose.
+- The six existing correlation fields must reproduce exactly.
+- Ablation and the block check are not computed for the band-excluded arm. `reference_fingerprint_band_excluded.json` stays byte-identical, and the gate's frozen comparison ignores keys the frozen file does not hold, while still failing on any key that is missing or changed.
+- The publication edition reports all of it. The teaching editions report the eight-feature table and the ablation, and point to the publication edition for the supplements and the block check.
+- `CLAUDE.md` and the ablation wording in the teaching editions ("wasn't planned in advance and has no interval") are updated.
+
+---
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
