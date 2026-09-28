@@ -1,14 +1,14 @@
 {
   "_provenance": {
     "blas": "accelerate",
-    "git_commit": "45227e0c8218d96aaf40b1ceb77ecb42b34970a9",
+    "git_commit": "e02adc20d4a6005f9f99f060028c504b52dd78d8",
     "git_dirty": true,
     "mode": "full",
     "numpy": "2.5.3",
     "pandas": "3.0.5",
     "platform": "macOS-26.5.2-arm64-arm-64bit",
     "python": "3.12.11",
-    "recorded_utc": "2026-09-28T00:05:12Z",
+    "recorded_utc": "2026-09-28T00:10:42Z",
     "scikit_learn": "1.9.1",
     "scipy": "1.18.1"
   },
@@ -20,11 +20,11 @@
     "MTR_score": false
   },
   "bootstrap_mean": {
-    "Consurf_score": -0.165073,
-    "DDmut_score": -1.021332,
-    "Envision_deltaPI": 0.20028,
-    "HH:1.50": 0.35315,
-    "MTR_score": 0.048166
+    "Consurf_score": -0.068572,
+    "DDmut_score": -0.666543,
+    "Envision_deltaPI": 0.092422,
+    "HH:1.50": 0.212711,
+    "MTR_score": 0.109422
   },
   "circularity_asymmetry": {
     "Consurf_score": -0.001282,
@@ -53,12 +53,12 @@
     "annotated": 3915,
     "discordant": 740,
     "dual_scored": 3915,
-    "primary": 131,
+    "primary": 237,
     "primary_am_direction": 40,
     "primary_am_positions": 28,
-    "primary_esm_direction": 91,
-    "primary_positions": 110,
-    "with_gnomad": 477
+    "primary_esm_direction": 197,
+    "primary_positions": 190,
+    "with_gnomad": 740
   },
   "features_primary": [
     "DDmut_score",
@@ -73,39 +73,39 @@
     "MTR_score",
     "HH:1.50",
     "Envision_deltaPI",
-    "d_Hydrophobic",
+    "d_Hbond",
     "IUPRED_score",
     "Demask_matrix"
   ],
-  "final_C": 0.003,
+  "final_C": 0.1,
   "final_coefficients": {
-    "Consurf_score": -0.026028,
-    "DDmut_score": -0.099742,
-    "Envision_deltaPI": -0.003352,
-    "HH:1.50": 0.019603,
-    "MTR_score": 0.015352
+    "Consurf_score": -0.102558,
+    "DDmut_score": -0.875653,
+    "Envision_deltaPI": 0.116463,
+    "HH:1.50": 0.262583,
+    "MTR_score": 0.156689
   },
   "heldout": {
-    "F1": 0.659091,
-    "FN": 11,
-    "FP": 19,
-    "MCC": 0.49342,
-    "TN": 72,
-    "TP": 29,
-    "balanced_accuracy": 0.758104,
-    "pr_auc_mean": 0.723078,
-    "pr_auc_sd": 0.07687,
-    "precision": 0.604167,
-    "sensitivity": 0.725,
-    "specificity": 0.791209
+    "F1": 0.446281,
+    "FN": 13,
+    "FP": 54,
+    "MCC": 0.316579,
+    "TN": 143,
+    "TP": 27,
+    "balanced_accuracy": 0.700444,
+    "pr_auc_mean": 0.475666,
+    "pr_auc_sd": 0.16003,
+    "precision": 0.333333,
+    "sensitivity": 0.675,
+    "specificity": 0.725888
   },
-  "n_after_vif": 46,
+  "n_after_vif": 50,
   "n_eligible": 131,
-  "permutation_null_mean": 0.493094,
-  "permutation_observed": 0.821053,
+  "permutation_null_mean": 0.509062,
+  "permutation_observed": 0.760096,
   "permutation_p": 0.004975,
-  "primary_auc_mean": 0.821053,
-  "primary_auc_sd": 0.075303,
+  "primary_auc_mean": 0.752596,
+  "primary_auc_sd": 0.105697,
   "score_correlation_ci": {
     "DDmut_score.difference": [
       -0.122447,
@@ -141,10 +141,10 @@
     "HH:1.50.rho_esm": 0.333243
   },
   "shap_mean_abs": {
-    "Consurf_score": 0.134732,
-    "DDmut_score": 0.834401,
-    "Envision_deltaPI": 0.114998,
-    "HH:1.50": 0.261174,
-    "MTR_score": 0.066357
+    "Consurf_score": 0.047644,
+    "DDmut_score": 0.630043,
+    "Envision_deltaPI": 0.132147,
+    "HH:1.50": 0.184422,
+    "MTR_score": 0.111121
   }
 }

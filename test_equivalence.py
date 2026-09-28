@@ -48,6 +48,10 @@ warnings.filterwarnings("ignore")
 warnings.filterwarnings("error", message=r"bootstrap: .* discarded", category=RuntimeWarning)
 
 REFERENCE = Path("reference_fingerprint.json")
+# The band-excluded cohort (131 without gnomAD, 477 with), the primary definition until
+# 2026-09-28 and now a pre-declared comparison. Frozen when it was replaced: --update never
+# writes it, so any change to how the old cohort computes fails here instead of drifting.
+FROZEN_REFERENCE = Path("reference_fingerprint_band_excluded.json")
 
 import abca4_core as _core     # after the warning filters above, so they apply to its imports
 
@@ -318,7 +322,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--full", action="store_true",
-                    help="include bootstrap and permutation (slow, ~3 min)")
+                    help="include bootstrap, permutation and the frozen comparison arm (slow, ~7 min)")
     ap.add_argument("--update", action="store_true",
                     help="overwrite the reference with current results")
     ap.add_argument("--notebooks", action="store_true",
@@ -368,6 +372,15 @@ def main() -> int:
         expected = {k: v for k, v in expected.items() if k not in core.FULL_ONLY_FIELDS}
 
     problems = compare(expected, actual)
+    if FROZEN_REFERENCE.exists():
+        frozen = json.loads(FROZEN_REFERENCE.read_text())
+        if not args.full:
+            frozen = {k: v for k, v in frozen.items() if k not in core.FULL_ONLY_FIELDS}
+        old_arm = core.results_fingerprint(".", full=args.full, arm="band_excluded")
+        problems += [f"{p}   [band-excluded comparison, {FROZEN_REFERENCE}]"
+                     for p in compare(frozen, old_arm)]
+    else:
+        problems.append(f"MISSING   {FROZEN_REFERENCE}: the frozen band-excluded reference")
     prose = check_prose_values(json.loads(REFERENCE.read_text()))
     prose += check_declared_parameters(core)
     n_fields = len(flatten(actual))

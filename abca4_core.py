@@ -138,6 +138,12 @@ def build_cohorts(raw: dict[str, pd.DataFrame]) -> dict:
 
     Returns a dict whose keys are the cohort names used in the notebooks, plus a `counts`
     entry recording the size at each filtering step (the cohort-flow diagram in the README).
+
+    `selection` and `with_gnomad` are the primary arms. Since the supervisor's revisions of
+    2026-09-28 they keep AlphaMissense's ambiguous band: a strict cutoff calls everything below
+    0.564 non-pathogenic, so those variants are ESM-direction discordants like any other.
+    `selection_band_excluded` and `with_gnomad_band_excluded` are the earlier definition, kept
+    as a pre-declared comparison, with their counts in `counts_band_excluded`.
     """
     esm = raw["esm"].rename(columns={"variant": "key", "score": "esm1b", "pos": "position"})
     # The release already writes each variant as one key ("G1961E"). Only the key and the score
@@ -175,18 +181,26 @@ def build_cohorts(raw: dict[str, pd.DataFrame]) -> dict:
     counts["discordant"] = len(disc)
     counts["ambiguous_band"] = int(disc["am_ambiguous"].sum())
 
-    primary = disc[~disc["am_ambiguous"]].copy()          # ambiguous band excluded
-    counts["with_gnomad"] = len(primary)
-    selection = primary[~primary["is_gnomad"]].copy()     # the arm that fixes the feature set
-    counts["primary"] = len(selection)
-    counts["primary_am_direction"] = int((selection["direction"] == "AM_direction").sum())
-    counts["primary_esm_direction"] = int((selection["direction"] == "ESM_direction").sum())
-    counts["primary_positions"] = int(selection["position"].nunique())
-    counts["primary_am_positions"] = int(
-        selection.loc[selection["direction"] == "AM_direction", "position"].nunique())
+    def arm(with_gnomad: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+        selection = with_gnomad[~with_gnomad["is_gnomad"]].copy()   # the arm that fixes the features
+        am_rows = selection["direction"] == "AM_direction"
+        return with_gnomad, selection, {
+            **counts,
+            "with_gnomad": len(with_gnomad),
+            "primary": len(selection),
+            "primary_am_direction": int(am_rows.sum()),
+            "primary_esm_direction": int((~am_rows).sum()),
+            "primary_positions": int(selection["position"].nunique()),
+            "primary_am_positions": int(selection.loc[am_rows, "position"].nunique()),
+        }
+
+    with_gnomad, selection, arm_counts = arm(disc.copy())                        # band retained
+    wg_excl, sel_excl, excl_counts = arm(disc[~disc["am_ambiguous"]].copy())      # band excluded
 
     return {"merged": df, "labelled": labelled, "discordant": disc,
-            "with_gnomad": primary, "selection": selection, "counts": counts}
+            "with_gnomad": with_gnomad, "selection": selection, "counts": arm_counts,
+            "with_gnomad_band_excluded": wg_excl, "selection_band_excluded": sel_excl,
+            "counts_band_excluded": excl_counts}
 
 
 # --------------------------------------------------------------------------------------
@@ -938,6 +952,55 @@ def forest_plot(summaries: dict[str, pd.DataFrame], expected_sign: dict, title: 
     return fig, path
 
 
+# Features whose raw scale runs against the biology, flipped for display only so that red reads
+# as "more of the property" on every row. A SHAP value does not change when a feature is
+# flipped: it is the feature's contribution to the log-odds either way.
+SHAP_DISPLAY = {"DDmut_score": ("more destabilising (DDmut)", -1),
+                "Consurf_score": ("more conserved (ConSurf)", -1),
+                "MTR_score": ("more constrained (MTR)", -1),
+                "HH:1.50": ("more hydrophobic packing (HH:1.50)", +1),
+                "Envision_deltaPI": ("larger rise in pI (Envision)", +1)}
+
+
+def shap_beeswarm(shap_result: dict, verdict: dict, title: str, path=None):
+    """Beeswarm of held-out SHAP values, one row per feature, coloured by the feature's value.
+
+    Rows are ordered by mean |SHAP|. Each row is labelled with its bootstrap verdict, because
+    a SHAP value restates the fitted model and says nothing about whether a direction holds up:
+    that is what the bootstrap interval decides. Returns (figure, path or None).
+    """
+    import matplotlib.pyplot as plt
+
+    shap, z = shap_result["shap"], shap_result["z"]
+    order = list(shap_result["mean_abs"].sort_values().index)
+    rng = np.random.default_rng(RANDOM_STATE)          # jitter only, fixed so the figure is stable
+    fig, ax = plt.subplots(figsize=(8.2, 0.75 * len(order) + 1.6))
+    for i, f in enumerate(order):
+        name, flip = SHAP_DISPLAY.get(f, (f, +1))
+        colour = np.clip(flip * z[f].to_numpy(), -2, 2)
+        y = i + rng.uniform(-0.28, 0.28, len(shap))
+        pts = ax.scatter(shap[f], y, c=colour, cmap="coolwarm", vmin=-2, vmax=2, s=14,
+                         alpha=0.85, linewidths=0)
+    labels = []
+    for f in order:
+        name = SHAP_DISPLAY.get(f, (f, +1))[0]
+        labels.append(f"{name}\n{verdict.get(f, '')}")
+    ax.set_yticks(range(len(order)))
+    ax.set_yticklabels(labels, fontsize=8.5)
+    ax.axvline(0, color="#131a20", linewidth=1, linestyle="--", alpha=0.6)
+    ax.set_xlabel("SHAP value, log-odds  (positive = towards AlphaMissense-only)", fontsize=9)
+    ax.grid(axis="x", alpha=0.25)
+    bar = fig.colorbar(pts, ax=ax, pad=0.01, ticks=[-2, 0, 2])
+    bar.ax.set_yticklabels(["low", "", "high"])
+    bar.set_label("feature value (standardised)", fontsize=8.5)
+    ax.set_title(title, fontsize=10)
+    fig.tight_layout()
+    if path is not None:
+        Path(path).parent.mkdir(exist_ok=True, parents=True)
+        fig.savefig(path, dpi=300, bbox_inches="tight")
+    return fig, path
+
+
 # Fingerprint fields that exist only in a full run. The gate needs these by name: without
 # them it can only compare the intersection of reference and result, which lets a DROPPED
 # output pass unnoticed — the exact failure the gate exists to catch.
@@ -965,15 +1028,24 @@ def revision_fields(cohorts: dict, features: list[str], cv: dict) -> dict:
                                    for (f, stat), v in corr.items()}}
 
 
-def results_fingerprint(data_dir: Path | str = ".", full: bool = True) -> dict:
+def results_fingerprint(data_dir: Path | str = ".", full: bool = True,
+                        arm: str = "primary") -> dict:
     """Compute the headline numbers that define whether the analysis reproduced.
 
     Every notebook edition should emit an identical fingerprint. `test_equivalence.py`
     compares them and exits non-zero on any mismatch.
 
     Set `full=False` to skip the bootstrap and permutation (fast structural check only).
+    arm="band_excluded" computes the same fields on the earlier cohort definition, which the
+    gate holds to a frozen reference so that the comparison cohort cannot drift.
     """
+    if arm not in ("primary", "band_excluded"):
+        raise ValueError(f"arm must be 'primary' or 'band_excluded', not {arm!r}")
     cohorts = build_cohorts(load_inputs(data_dir))
+    if arm == "band_excluded":
+        cohorts = {**cohorts, "selection": cohorts["selection_band_excluded"],
+                   "with_gnomad": cohorts["with_gnomad_band_excluded"],
+                   "counts": cohorts["counts_band_excluded"]}
     sel = select_features(cohorts["selection"])
     fp: dict = {"counts": dict(cohorts["counts"]),
                 "features_primary": list(sel["primary"]),

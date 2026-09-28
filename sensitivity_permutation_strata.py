@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Sensitivity: a permutation null that keeps each position's label composition intact.
 
-The primary null (`abca4_core.permutation_null`) gives every position one label via
-`groupby("position").first()`, so a mixed-direction position is never mixed in a shuffle and
-the AM-direction row count can drift from the observed one. This null instead moves each
+The primary null (`abca4_core.permutation_null`) gives every position one label, AM-direction
+if any of its variants is, so a mixed-direction position is never mixed in a shuffle and the
+AM-direction row count can drift from the observed one. This null instead moves each
 position's whole label vector, intact, to another position with the same number of variants.
 That changes the null in two ways: mixed positions stay mixed, and shuffles are restricted to
 same-size positions (which is what keeps the class totals exact).
 
 Design, options and decision rule were written into analysis_plan.md and committed BEFORE this
 was run ("Permutation null collapses mixed-direction positions" -> addendum 2026-09-22), and it
-is re-run unchanged on the cohort redefined on 2026-09-24. There, no position carries both
-directions, so only the size restriction distinguishes it from the primary null.
+is re-run unchanged on each later cohort. On the 131-variant cohort of 2026-09-24 no position
+carried both directions; the cohort of 2026-09-28, which keeps AlphaMissense's ambiguous band,
+has two (positions 60 and 1100).
 It does not replace the primary null or touch the fingerprint.
 
     python sensitivity_permutation_strata.py
