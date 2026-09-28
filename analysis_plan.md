@@ -2092,6 +2092,64 @@ The rule is descriptive, because the comparison is not paired and the primary mo
 - The publication edition reports all of it. The teaching editions report the eight-feature table and the ablation, and point to the publication edition for the supplements and the block check.
 - `CLAUDE.md` and the ablation wording in the teaching editions ("wasn't planned in advance and has no interval") are updated.
 
+### Result of the amendment, 2026-09-28
+
+Run after the amendment was committed (`6a8a47c`), with the code in `dbbbd41`. Numbers are from
+`reference_fingerprint.json` and the executed publication notebook. The new reference differs
+from the previous one only by added fields; the six correlation values and intervals it already
+held reproduce exactly, and `reference_fingerprint_band_excluded.json` is unchanged.
+
+One correction to the amendment's text: it describes the graph-based signatures as 23 cutoffs
+and 69 columns. The file holds 22 cutoffs, 1.5 to 12 Å in 0.5 Å steps, so 66 columns. All 66
+are included.
+
+#### Ablation, against its rule
+
+| Removed | Mean change in ROC-AUC | SD | Folds lower | Change in average precision | Verdict |
+|---|---|---|---|---|---|
+| `DDmut_score` | −0.181 | 0.106 | 5 of 5 | −0.238 | costs discrimination |
+| `MTR_score` | −0.003 | 0.032 | 3 of 5 | −0.011 | no detectable contribution |
+| `HH:1.50` | −0.002 | 0.023 | 4 of 5 | +0.072 | no detectable contribution |
+| `Consurf_score` | +0.013 | 0.023 | 0 of 5 | +0.002 | no detectable contribution |
+| `Envision_deltaPI` | +0.019 | 0.027 | 2 of 5 | +0.038 | no detectable contribution |
+
+`HH:1.50` is lower in four folds but by 0.002 on average, so the size floor decides its verdict.
+Without it, average precision rises by 0.072.
+
+#### Neighbouring residues, against its rule
+
+Grouped by 31-residue blocks, the mean ROC-AUC over the 31 block offsets is 0.719 (0.671 to
+0.762), 0.033 below `primary_auc_mean` (0.753). That is inside the 0.05 margin, so the check
+finds no material inflation from neighbouring residues, and the limitations say so. No fold
+lacked AM-direction rows at any offset.
+
+#### Correlations with each tool's score (2,648 variants, 1,588 positions)
+
+| Feature | ρ with AlphaMissense | ρ with ESM1b (negated) | Difference |
+|---|---|---|---|
+| `DDmut_score` | −0.472 | −0.382 | −0.090 [−0.122, −0.057] |
+| `Consurf_score` | −0.716 | −0.659 | −0.057 [−0.083, −0.032] |
+| `MTR_score` | +0.041 [−0.011, 0.094] | +0.001 [−0.049, 0.051] | +0.040 [0.007, 0.078] |
+| `HH:1.50` | +0.390 | +0.333 | +0.057 [0.023, 0.088] |
+| `Envision_deltaPI` | +0.025 [−0.018, 0.066] | −0.047 [−0.090, −0.002] | +0.072 [0.044, 0.100] |
+| `d_Hbond` | +0.090 | +0.073 | +0.016 [−0.015, 0.047] |
+| `IUPRED_score` | −0.187 | −0.189 | +0.003 [−0.029, 0.036] |
+| `Demask_matrix` | −0.414 | −0.384 | −0.030 [−0.061, 0.000] |
+
+Intervals are given where one reaches zero. The expected signs hold for `DDmut_score`,
+`Consurf_score` and `HH:1.50`. The negative sign expected for `MTR_score` is not seen: it barely
+correlates with either tool. Without gnomAD (905 variants) the difference stays clear of zero
+for `DDmut_score` (−0.108), `Consurf_score` (−0.094) and `Envision_deltaPI` (+0.086), clears
+zero for `IUPRED_score` (+0.080), and no longer does for `HH:1.50` (+0.062 [−0.009, 0.136]).
+
+#### Supplements, point values only
+
+Of the 50 VIF survivors, 14 differ between the tools by more than 0.05 in ρ. All 66 graph
+signatures correlate positively with both scores and more strongly with AlphaMissense's at
+every cutoff (difference 0.04 to 0.10). The HH series rises from 0.39 at 1.5 Å to 0.54 at 12 Å,
+so `HH:1.50` is the weakest of its family. PP stays near 0.58 at every cutoff and HP peaks at
+6 Å (0.60).
+
 ---
 
 ## Declared parameters
