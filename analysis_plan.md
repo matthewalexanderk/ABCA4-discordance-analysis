@@ -1870,6 +1870,67 @@ this entry is descriptive and reported with intervals and without p-values.
     notice.
   - `ecd1` and `plddt` are added to `METADATA_COLUMNS`, so they cannot enter feature selection.
 
+### Result 2026-09-28
+
+Run after the design above was committed (`45227e0`), on the 237-variant primary. Numbers are from
+the executed publication notebook and `reference_fingerprint.json`.
+
+**What counts as a result.** The bootstrap verdicts are unchanged. `DDmut_score` is confirmed,
+−0.667 [−1.659, −0.105]. `Consurf_score` (−0.069 [−0.445, 0.216]), `MTR_score` (+0.109
+[−0.196, 0.542]) and `HH:1.50` (+0.213 [−0.094, 0.878]) are not confirmed. `Envision_deltaPI`
+carries no prediction. All 1,000 resamples succeeded.
+
+**As expected before fitting,** discrimination fell and the coefficients moved towards zero.
+ROC-AUC is 0.753 ± 0.106 (0.821 ± 0.075 on the band-excluded cohort). The permutation null
+centres on 0.509 ± 0.096 and no shuffle reached the observed 0.760, so p < 0.005. The
+whole-cohort fit now chooses C = 0.1 (it chose 0.003, the grid floor, on the band-excluded
+cohort); the outer folds chose 0.003, 0.03, 0.1, 3 and 10.
+
+**Features.** The same five were selected. The secondary tier takes `d_Hbond` for group 6, and
+50 features survive VIF, both as stated in the design. The secondary model's ROC-AUC is 0.741 ±
+0.109; only `DDmut_score` is clear of zero there.
+
+**Held-out performance at 0.5.** TP 27, FN 13, FP 54, TN 143. Balanced accuracy 0.700
+[0.600, 0.783], sensitivity 0.675 [0.483, 0.814], specificity 0.726 [0.656, 0.791], precision
+0.333 [0.183, 0.470] against a prevalence of 0.169, F1 0.446 [0.272, 0.584], MCC 0.317
+[0.150, 0.459]. Average precision 0.476 ± 0.160.
+
+**SHAP.** The held-out values match `shap.LinearExplainer` to 4e-16. Mean |SHAP|: `DDmut_score`
+0.630, `HH:1.50` 0.184, `Envision_deltaPI` 0.132, `MTR_score` 0.111, `Consurf_score` 0.048.
+
+**Correlations** (2,648 variants, 1,588 positions). `DDmut_score`: ρ −0.472 with AlphaMissense,
+−0.382 with ESM1b, difference −0.090 [−0.122, −0.057]. `HH:1.50`: +0.390 and +0.333, difference
++0.057 [+0.023, +0.088]. Without gnomAD (905 variants) the `DDmut_score` difference holds
+(−0.108 [−0.177, −0.041]); the `HH:1.50` difference does not clear zero (+0.062 [−0.009, 0.136]).
+Signs are as expected in the design, and both are larger in magnitude with AlphaMissense.
+
+**Sensitivities, against their rules.**
+- ESM1b threshold: `DDmut_score` holds at all five cutoffs (means −0.582 to −0.699). The
+  selected feature set is the same at every cutoff. Rule met.
+- Group-5 substitution: `DDmut_score` −0.801 [−1.720, −0.105]. Rule met.
+- Restricted C: −0.387 [−0.823, −0.041]. Firth: −1.155 [−1.734, −0.600]. Survives. Rule met.
+- Stratified permutation null: p = 0.010, null mean 0.554. As on the earlier cohorts, the
+  null-mean band in the rule is not met, and the deviation recorded on 2026-09-22 applies; the
+  primary null is kept.
+- With gnomAD (740): no sign flips, ROC-AUC 0.765. `DDmut_score` (−0.750), `HH:1.50` (+0.345)
+  and `Envision_deltaPI` (+0.582) are clear of zero; `Consurf_score` (−0.177 [−0.491, 0.063]) no
+  longer is.
+
+**Band-excluded comparison.** `reference_fingerprint_band_excluded.json` reproduces exactly. Same
+verdicts in both cohorts.
+
+**Circularity.** It runs on the analysis cohort and is unchanged by the band: structural pair
+asymmetry 0.099 [0.068, 0.132], `DDmut_score` 0.088 [0.055, 0.124], `HH:1.50` 0.027
+[0.005, 0.050].
+
+**ECD1, exploratory.** 23 of 52 ECD1 positions hold an AM-direction variant against 5 of 138
+elsewhere (odds ratio 21.1). With the indicator added, held-out ROC-AUC rises from 0.753 to
+0.908 (paired change +0.155 ± 0.066). The region chosen inside each fold was ECD1 in all five
+folds, so the within-fold estimate equals the upper bound. ECD1 coefficient +1.79 [+1.25, +2.51]
+(Firth) and +1.18 [+0.19, +2.47] (L2). Adding residue pLDDT moves the whole-cohort Firth
+coefficient from +1.65 to +1.51. The five-feature model's ROC-AUC is 0.700 inside ECD1 and 0.782
+outside it (5 AM-direction variants outside).
+
 ---
 
 ## Declared parameters
