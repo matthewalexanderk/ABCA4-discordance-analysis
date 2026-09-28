@@ -1194,9 +1194,9 @@ print("  The last column converts back, confirming nothing is lost.")
 # | **Small** (0.01) | **Strong** | coefficients shrunk hard, model kept simple |
 # | **Large** (10) | **Weak** | model nearly free to do as it likes |
 #
-# We don't guess `C`. Cross-validation chooses it (Part 2.10). Our data consistently picks
-# **small** values, and on the whole cohort it picks the smallest on offer, so it wants heavy
-# shrinkage. That is what you'd expect with only 40 minority examples.
+# We don't guess `C`. Cross-validation chooses it (Part 2.10), separately inside each training
+# fold, and the chosen values are printed in Part 4.2. With only 40 minority examples we expect
+# it to want fairly strong shrinkage.
 
 # %% [markdown]
 # ## 2.8 Events per variable: how many features are we allowed?
@@ -1231,7 +1231,7 @@ print("  The last column converts back, confirming nothing is lost.")
 # The 40 AM-direction variants sit at only **28 distinct positions**.
 #
 # ```
-#   28 / 10  =  2.8  ->  about 3 features
+#   28 / 10  =  2.8  ->  at most 2 whole features (3 would give 28 / 3 = 9.3, below 10)
 # ```
 #
 # **We still use five**, which is fewer examples per feature than the rule asks for, and we do
@@ -1240,7 +1240,7 @@ print("  The last column converts back, confirming nothing is lost.")
 # The five were fixed when the dataset held 52 such positions, and the rule then allowed five.
 # On 2026-09-24 the supervisor redefined the dataset: variants of uncertain significance (VUS)
 # were removed everywhere, and the Cornelis et al. classifications were brought in. The count fell
-# to 28. Obeying the rule would now mean cutting to three features, and the priority order fixed
+# to 28. Obeying the rule would now mean cutting to two features, and the priority order fixed
 # in advance would then drop burial (`HH:1.50`), one of the two features that had shown an
 # effect. Dropping a feature *because of what it showed* is the kind of after-the-fact choice
 # this analysis is designed to avoid (Part 2.12).
@@ -1638,9 +1638,9 @@ print("  The last column converts back, confirming nothing is lost.")
 #    by variant puts near-identical rows in both train and test, which inflates the score.
 # 3. No. The interval includes zero, so a true effect of zero, or even a negative one, fits the
 #    data.
-# 4. At about 10 events per feature, 28 supports about 3. With fifteen the model would fit
-#    noise, and coefficient signs would flip between resamples. We kept five because cutting to
-#    three would have dropped a feature because of what it had shown (Part 2.8). The price is
+# 4. At 10 events per feature, 28 supports at most 2 (three would give 9.3). With fifteen the
+#    model would fit noise, and coefficient signs would flip between resamples. We kept five
+#    because cutting down would have dropped a feature because of what it had shown (Part 2.8). The price is
 #    wider intervals, checked by two extra analyses planned in advance.
 # 5. Report both, label the changed version exploratory, and state that the change came after
 #    seeing the result.
@@ -2426,7 +2426,8 @@ cannot settle which one is right.
 # %% [markdown]
 # #### Complementarity: which pathogenic variants does each tool uniquely recover?
 #
-# AlphaMissense's 285 false negatives are **not** all rescued by ESM1b. Only the subset that
+# AlphaMissense's false negatives (the pathogenic variants it calls benign, counted above) are
+# **not** all rescued by ESM1b. Only the subset that
 # ESM1b independently calls pathogenic represents genuine complementarity.
 
 # %%
@@ -2485,8 +2486,8 @@ print(f"\n  union recall (either tool)  : {(both + only_esm + only_am) / len(pat
 #
 # ### What to expect from the output
 #
-# The two groups will be **very unequal**, with roughly four ESM-direction variants for every
-# AM-direction one. That imbalance is a real property of the data and not a mistake, and Part
+# The two groups will be **very unequal**, with several ESM-direction variants for every
+# AM-direction one (the cell prints the ratio). That imbalance is a real property of the data and not a mistake, and Part
 # 2.6 explained how the model is told to handle it.
 #
 # Watch also for the breakdown by source and by clinical significance. Both show a pattern
@@ -2588,13 +2589,15 @@ print(tab2.round(1).to_string())
 # %% [markdown]
 # ### The AlphaMissense ambiguous band
 #
-# AlphaMissense defines 0.34–0.564 as *ambiguous*, not benign. Our binarisation collapses it
-# into "benign", so ESM-direction variants in this band represent **"AlphaMissense is
-# uncertain"** rather than **"AlphaMissense disagrees"**.
+# AlphaMissense calls 0.34–0.564 *ambiguous*, not benign. Our cutoff is strict: anything below
+# 0.564 counts as not pathogenic. So an ESM-direction variant in this band is one where
+# AlphaMissense is unsure, not one where it confidently disagrees.
 #
 # Cheng et al. state directly that *"as the majority of predictions are close to 0 or 1, the
 # calibrations for scores between 0.2 and 0.8 are likely less accurate."* The entire ambiguous
-# band falls inside that range.
+# band falls inside that range. Until 2026-09-28 these variants were left out of the model for
+# that reason. The supervisor then asked for the strict cutoff to be used as it stands, so they
+# are now kept. The cell below counts them.
 
 # %%
 disc["am_ambiguous"] = disc["am"].between(AM_AMBIGUOUS_LOW, AM_PATHOGENIC, inclusive="left")
@@ -2635,12 +2638,11 @@ DISCORDANT = disc
 
 # %%
 # Computed from `disc` directly: the PRIMARY cohort object is not defined until the
-# ambiguous-band section below, and a cell must never depend on a name created after it.
-_band_excluded = disc[~disc["am_ambiguous"]]
-
+# cohort-definition section below, and a cell must never depend on a name created after it.
+# Every discordant variant is modelled, ambiguous band included (2026-09-28).
 print("Clinical label composition of the modelling cohorts\n")
-for nm, s in [("with gnomAD", _band_excluded),
-              ("PRIMARY (without gnomAD)", _band_excluded[~_band_excluded["is_gnomad"]])]:
+for nm, s in [("with gnomAD", disc),
+              ("PRIMARY (without gnomAD)", disc[~disc["is_gnomad"]])]:
     vc = s["Significance"].value_counts()
     print(f"  {nm}  (n = {len(s)})")
     for k in ["Pathogenic", "Benign"]:
@@ -2648,7 +2650,7 @@ for nm, s in [("with gnomAD", _band_excluded),
         print(f"    {k:<12} {n:>5}  ({n / len(s):5.1%})")
     print()
 
-prim = _band_excluded[~_band_excluded["is_gnomad"]]
+prim = disc[~disc["is_gnomad"]]
 path_share = (prim["Significance"] == "Pathogenic").mean()
 print(f"""In the primary cohort, {path_share:.1%} of variants carry a pathogenic label. VUS were
 removed in section 3.4, so every variant here has a label to judge against.
@@ -2667,10 +2669,9 @@ ev_rows = int((small["direction"] == "AM_direction").sum())
 ev_pos = small.loc[small["direction"] == "AM_direction", "position"].nunique()
 print(f"  by rows              : {ev_rows} events")
 print(f"  by residue position  : {ev_pos} independent units  <- the binding number")
-# Round to the nearest feature, as Part 2.8 does (28 / 10 = 2.8, so about 3); floor division
-# would print 2 and contradict the narration.
+# Whole features only, so round down: with 28 units, 3 features would give EPV 9.3, below 10.
 print(f"\n  At 10 events per variable, {ev_pos} units would allow {ev_pos / 10:.1f}, "
-      f"so about {round(ev_pos / 10)} features.")
+      f"so at most {ev_pos // 10} features.")
 print(f"  The analysis keeps {PRIMARY_BUDGET}, at EPV {ev_pos / PRIMARY_BUDGET:.1f}. Part 2.8 explains why, and")
 print(f"  which two checks, planned in advance, stand in for the rule.")
 
@@ -2684,24 +2685,29 @@ print(f"""
 
 {disc['am_ambiguous'].sum():,} ({disc['am_ambiguous'].mean():.1%}) sit in AlphaMissense's ambiguous band, all of them
 ESM-direction by construction. Cheng et al. flag scores in 0.2-0.8 as poorly calibrated,
-which covers the whole band. So the band is left out of the primary cohort (decided on
-2026-09-17, below).
+which covers the whole band. They stay in the primary cohort: the strict 0.564 cutoff counts
+them as not pathogenic (the supervisor's decision of 2026-09-28, below).
 
 Feature budget: {PRIMARY_BUDGET} features at EPV {ev_pos / PRIMARY_BUDGET:.1f}, counted by residue position in the
 without-gnomAD arm (Part 2.8).
 """)
 
 # %% [markdown]
-# ### Primary cohort definition (decision confirmed 2026-09-17)
+# ### Primary cohort definition (revised 2026-09-28)
 #
-# The ambiguous band is **excluded from the primary analysis**. It cannot contain AM-direction
-# variants, so the minority class and feature budget are unchanged, while the variants scored
-# in a range Cheng et al. call *"likely less accurate"* (262 on the current cohort) are removed
-# and imbalance improves.
+# From 2026-09-17 to 2026-09-28 the ambiguous band was **left out** of the primary analysis,
+# because Cheng et al. call scores in that range *"likely less accurate"*. On 2026-09-28 the
+# supervisor asked for AlphaMissense to be used as a strict yes/no call at 0.564, with the
+# ambiguous variants counted on the not-pathogenic side. So they are now **kept**. The band
+# cannot hold AM-direction variants, so the minority class, and with it the feature budget, is
+# unchanged. What changes is that the ESM-direction group grows.
+#
+# The earlier definition is kept as a comparison. The publication edition (§6.12) fits the
+# model to both and sets the results side by side.
 
 # %%
-PRIMARY = disc[~disc["am_ambiguous"]].copy()          # ambiguous band excluded
-SENSITIVITY_FULL_BAND = disc.copy()                    # inclusion = sensitivity check
+PRIMARY = disc.copy()                                  # ambiguous band kept (2026-09-28)
+BAND_EXCLUDED = disc[~disc["am_ambiguous"]].copy()     # the earlier definition, for comparison
 
 SELECTION_COHORT = PRIMARY[~PRIMARY["is_gnomad"]].copy()   # feature set is fixed here
 VERIFY_COHORT = PRIMARY.copy()                             # VIF disclosure check only
@@ -2745,11 +2751,11 @@ for nm, s in [("PRIMARY (with gnomAD)", PRIMARY), ("SELECTION (without gnomAD)",
 #
 # In **stage 2a** we remove near-duplicates. Any feature correlated above **0.99** with another
 # is dropped. Several pairs are at exactly 1.00, the same number twice under different names.
-# *(131 → 75 features.)*
 #
 # In **stage 2b** we run VIF repeatedly. We compute VIF for everything (Part 2.9), drop the
 # single worst if it exceeds 5, recompute, and repeat. It goes one at a time because removing
-# one feature changes everyone else's VIF. *(75 → 51 features.)*
+# one feature changes everyone else's VIF. The cells below print how many features are left
+# after each stage.
 #
 # In **stage 3** we sort the survivors into mechanism groups. Each is assigned to one of eight
 # biological mechanisms: stability, conservation, regional constraint, packing, chemical
@@ -2765,10 +2771,11 @@ for nm, s in [("PRIMARY (with gnomAD)", PRIMARY), ("SELECTION (without gnomAD)",
 #
 # ### Why "one per group" matters more than it looks
 #
-# Look at how unevenly the 51 survivors are spread:
+# Look at how unevenly the survivors are spread. These are the counts on the current cohort,
+# where 50 features survive; the stage 3 cell below prints them.
 #
 # ```
-#   Packing / burial ............ 22 features
+#   Packing / burial ............ 21 features
 #   Interaction disruption ...... 17
 #   Physicochemical .............  3
 #   DMS preference ..............  3
@@ -2936,7 +2943,7 @@ else:
 
 # %%
 print(f"""
-131 eligible features -> {X_dedup.shape[1]} after |r| >= {CORR_CUTOFF} de-duplication
+{X_all.shape[1]} eligible features -> {X_dedup.shape[1]} after |r| >= {CORR_CUTOFF} de-duplication
 -> {X_vif.shape[1]} after iterative VIF at {VIF_CUTOFF} -> {len(representatives)} mechanism representatives.
 
 PRIMARY   ({len(PRIMARY_FEATURES)}): {', '.join(PRIMARY_FEATURES)}
@@ -3107,11 +3114,45 @@ def nested_cv(frame: pd.DataFrame, features: list[str], label: str,
     print(folds.round(3).to_string(index=False))
     print(f"\n  outer ROC-AUC : {res['mean']:.3f} +/- {res['sd']:.3f}  (mean +/- SD)")
     print(f"  selected C    : {dict(pd.Series(res['chosen_C']).value_counts().sort_index())}")
-    return {"aucs": res["aucs"], "C": res["chosen_C"], "folds": folds}
+    # "core" keeps the full result (held-out predictions and fold models) for Part 4.2's
+    # extra metrics and the SHAP values in 5.2.3.
+    return {"aucs": res["aucs"], "C": res["chosen_C"], "folds": folds, "core": res}
 
 
 primary_cv = nested_cv(SELECTION_COHORT, PRIMARY_FEATURES, "PRIMARY (5 features, no gnomAD)")
 secondary_cv = nested_cv(SELECTION_COHORT, SECONDARY_FEATURES, "SECONDARY (8 features, no gnomAD)")
+
+# %% [markdown]
+# ### Beyond ROC-AUC: how often is the held-out call right?
+#
+# ROC-AUC asks whether AM-direction variants tend to score higher than ESM-direction ones. It
+# doesn't say how many calls would be right if the model had to choose. For that, each variant
+# needs one yes/no call from the fold model that never saw it. We call a variant AM-direction
+# when that model's probability is 0.5 or more (`HELDOUT_THRESHOLD`). Because the two groups
+# are weighted equally when the model is fitted (Part 2.6), 0.5 is the point where the model
+# leans neither way.
+#
+# The calls from all five test folds are counted together. **Sensitivity** is the share of
+# AM-direction variants the model finds. **Specificity** is the share of ESM-direction variants
+# it leaves alone. **Balanced accuracy** is the average of the two, so the bigger ESM-direction
+# group can't dominate it. **Precision** is the share of AM-direction calls that were right,
+# and **MCC** sums up the whole table in one number (0 is chance, 1 is perfect). Each has a 95%
+# interval from resampling positions.
+#
+# Precision depends on how rare AM-direction variants are, so its chance level is their share
+# of the cohort, not 0.5. The same goes for average precision.
+
+# %%
+held = core.heldout_metrics(SELECTION_COHORT, primary_cv["core"])
+k = held["counts"]
+print(f"Held-out calls at probability >= {held['threshold']}, all {N_OUTER} test folds together\n")
+print("                      called AM-direction   called ESM-direction")
+print(f"  AM-direction        {k['TP']:>12}          {k['FN']:>12}")
+print(f"  ESM-direction       {k['FP']:>12}          {k['TN']:>12}\n")
+print(held["table"].round(3).to_string())
+print(f"""
+  ROC-AUC            {held['roc_auc_mean']:.3f} +/- {held['roc_auc_sd']:.3f}   (chance 0.5)
+  average precision  {held['pr_auc_mean']:.3f} +/- {held['pr_auc_sd']:.3f}   (chance = share of AM-direction, {held['prevalence']:.3f})""")
 
 # %% [markdown]
 # ### Final model for coefficient reporting
@@ -3451,7 +3492,7 @@ print(pd.DataFrame(sec_rows).to_string(index=False))
 # information and says nothing about which arm is more valid.
 
 # %%
-WITH_GNOMAD = PRIMARY.copy()                 # ambiguous band already excluded
+WITH_GNOMAD = PRIMARY.copy()                 # ambiguous band kept, as in the primary
 WITHOUT_GNOMAD = SELECTION_COHORT.copy()
 
 for nm, s in [("with gnomAD", WITH_GNOMAD), ("without gnomAD", WITHOUT_GNOMAD)]:
@@ -3710,59 +3751,41 @@ fp2 = forest_plot({"SECONDARY (8 features, no gnomAD)": secondary_boot},
 # %% [markdown]
 # ### 5.2.3 SHAP
 #
-# For a linear model with near-independent features, SHAP values reduce analytically to
-# `beta_i * (x_i - E[x_i])`. Our features have VIF 1.04–1.22, i.e. close to independent, so SHAP
-# importance is expected to be a rescaling of |beta| and to add no information the coefficients do
-# not already carry. The check below verifies that equivalence rather than presenting SHAP as
-# independent evidence.
+# SHAP splits the model's output for one variant into a contribution from each feature. The
+# supervisor asked for it because it shows each feature's direction as well as its size.
+#
+# For a straight-line model like ours, a feature's SHAP value is simply its coefficient times
+# how far the variant sits from the average on that feature, in standard units. So SHAP restates
+# the coefficients one variant at a time. It adds no new evidence and has no interval of its
+# own. Whether a direction holds up is still decided by the bootstrap in Part 4.3, and each row
+# of the plot carries that verdict.
+#
+# Two choices keep it fair. The values come from the five cross-validation models, each on the
+# variants it never saw, not from one model fitted to everything. And three features are flipped
+# for display so that red always means "more of the property": more destabilising
+# (`DDmut_score`), more conserved (`Consurf_score`) and more constrained (`MTR_score`). Flipping
+# a feature for display doesn't change its SHAP value.
+#
+# ### How to read the plot
+#
+# Each dot is one variant. Dots to the right pushed the model towards AM-direction, dots to the
+# left towards ESM-direction. Red dots are variants high on that feature. If the red dots sit on
+# the right, more of that property pushes the call towards AlphaMissense.
 
 # %%
-import shap
+shap_res = core.shap_heldout(WITHOUT_GNOMAD, PRIMARY_FEATURES, primary_cv["core"])
+# The shortcut (coefficient x standardised value) checked against the shap package itself.
+shap_gap = core.shap_check(WITHOUT_GNOMAD, PRIMARY_FEATURES, primary_cv["core"])
+print(f"Largest difference from the shap package's LinearExplainer: {shap_gap:.1e}\n")
+print("Average size of each feature's contribution (mean |SHAP|, log-odds):")
+print(shap_res["mean_abs"].sort_values(ascending=False).round(3).to_string())
 
-X_sh, y_sh, _ = build_xy(WITHOUT_GNOMAD, PRIMARY_FEATURES)
-scaler = primary_model.named_steps["scale"]
-clf = primary_model.named_steps["clf"]
-Xs = pd.DataFrame(scaler.transform(X_sh), columns=PRIMARY_FEATURES, index=X_sh.index)
-
-explainer = shap.LinearExplainer(clf, Xs, feature_perturbation="interventional")
-sv = explainer.shap_values(Xs)
-
-shap_imp = pd.Series(np.abs(sv).mean(axis=0), index=PRIMARY_FEATURES)
-analytic = (pd.Series(clf.coef_[0], index=PRIMARY_FEATURES).abs()
-            * Xs.sub(Xs.mean()).abs().mean())
-
-# The equivalence to test is SHAP vs the coefficients of THE SAME fitted model. Comparing against
-# the bootstrap means would be a different quantity (a distribution mean, not this model's betas)
-# and any rank discrepancy would reflect that mismatch rather than SHAP behaviour.
-model_beta = pd.Series(clf.coef_[0], index=PRIMARY_FEATURES)
-
-cmp = pd.DataFrame({
-    "mean |SHAP|": shap_imp,
-    "analytic |beta| * E|x - mean|": analytic,
-    "this model |beta|": model_beta.abs(),
-}).sort_values("mean |SHAP|", ascending=False)
-cmp["SHAP rank"] = cmp["mean |SHAP|"].rank(ascending=False).astype(int)
-cmp["analytic rank"] = cmp["analytic |beta| * E|x - mean|"].rank(ascending=False).astype(int)
-cmp["|beta| rank"] = cmp["this model |beta|"].rank(ascending=False).astype(int)
-print(cmp.round(4).to_string())
-
-max_diff = float((cmp["mean |SHAP|"] - cmp["analytic |beta| * E|x - mean|"]).abs().max())
-rel_diff = float(((cmp["mean |SHAP|"] - cmp["analytic |beta| * E|x - mean|"]).abs()
-                  / cmp["mean |SHAP|"]).max())
-same_rank = bool((cmp["SHAP rank"] == cmp["analytic rank"]).all())
-same_rank_beta = bool((cmp["SHAP rank"] == cmp["|beta| rank"]).all())
-print(f"\n  max |SHAP - analytic|            : {max_diff:.2e}  ({rel_diff:.1%} of the SHAP value)")
-print(f"  SHAP ranking == analytic ranking : {same_rank}")
-print(f"  SHAP ranking == |beta| ranking   : {same_rank_beta}")
-_vif5 = vif_series(X_sh)
-print("\n  Residual deviation is expected: LinearExplainer's interventional perturbation accounts")
-print(f"  for the residual feature correlation (VIF {_vif5.min():.2f}-{_vif5.max():.2f}), which the "
-      "independent-feature")
-print("  analytic form ignores.")
-
-# Bootstrap means are a different estimand; shown separately rather than ranked against SHAP.
-print("\n  For reference, bootstrap mean |beta| (NOT the quantity SHAP explains here):")
-print(primary_boot["mean"].abs().sort_values(ascending=False).round(4).to_string())
+fig_s, path_s = core.shap_beeswarm(shap_res, core.verdicts(primary_boot),
+                                   "Held-out SHAP values, five fold models",
+                                   FIGURES / "shap_heldout.png")
+display(fig_s)
+plt.close(fig_s)
+print(f"  wrote {path_s}")
 
 # %% [markdown]
 # ### Recap: secondary analyses
@@ -3773,10 +3796,8 @@ Ablation, forest plots and SHAP are secondary. None of them alters the primary r
 
   Ablation  : the largest AUC loss on removal identifies the feature carrying unique signal.
   Forest    : {fp1.name}, {fp2.name}
-  SHAP      : max deviation from the analytic linear form {max_diff:.1e};
-              ranking identical to |beta| = {same_rank}. SHAP only restates what the
-              coefficients already show, as expected for a linear model with
-              near-independent features (VIF {_vif5.min():.2f}-{_vif5.max():.2f}).
+  SHAP      : {path_s.name}, from held-out variants; matches the shap package to {shap_gap:.0e}.
+              It restates the fold models' coefficients one variant at a time.
 """)
 
 # %% [markdown]
@@ -3926,9 +3947,8 @@ if cmp_other.loc["Consurf_score", "sig (signed)"] != cmp_other.loc["Consurf_scor
 #
 # > `C` is fixed at 0.03 here instead of being re-tuned inside every permutation. That value is
 # > declared in the analysis plan, and it was the most common choice on the cohort this was
-# > first run on. Fixing it keeps 200 × 5 model fits manageable, and it makes the test slightly
-# > *conservative*, because the null models get a fixed penalty while the observed model had
-# > its own tuned.
+# > first run on. Fixing it keeps 200 × 5 model fits manageable. The observed score is computed
+# > at the same fixed `C`, so the real labels and the shuffled ones are treated alike.
 
 # %%
 from sklearn.metrics import roc_auc_score as _auc
@@ -4085,6 +4105,26 @@ print(_show.round(4).to_string())
 # `MTR_score` is reassuring as well. It was proposed as a back door through which
 # population-frequency signal, which AlphaMissense was fine-tuned on, might get back in. It
 # explains 0.2% of AlphaMissense and 0.1% of ESM1b, so that door is shut.
+
+# %% [markdown]
+# ## 5.10 Stability and packing against each tool's score
+#
+# The supervisor also asked how closely predicted stability (`DDmut_score`) and hydrophobic
+# packing (`HH:1.50`) follow each tool's score. The cell below gives a rank correlation
+# (Spearman's ρ, from −1 to 1) for each feature against AlphaMissense's score and against
+# ESM1b's, turned round so that higher means more pathogenic for both. It uses every labelled
+# variant, not just the disagreements. Among the disagreements AlphaMissense's score decides
+# the outcome, so the answer would be built in.
+#
+# The third row for each feature is the difference between its two correlations. If that
+# interval excludes zero, the feature follows one tool's score more closely than the other's.
+# This describes the scores. It can't show that AlphaMissense uses structure.
+
+# %%
+score_corr = core.score_correlations(df)
+print(f"{score_corr.attrs['n_variants']:,} variants at {score_corr.attrs['n_positions']:,} "
+      f"positions, {N_BOOT:,} position resamples\n")
+print(score_corr.round(3).to_string())
 
 # %% [markdown]
 # ### Learning checkpoints for Parts 3 to 5
@@ -4618,6 +4658,13 @@ _fingerprint = {
     "permutation_p": round(float(p_value), 6),
     "circularity_asymmetry": {k: round(float(v), 6) for k, v in circ["asymmetry"].items()},
     "circularity_excludes_0": {k: bool(v) for k, v in circ["excludes_0"].items()},
+    # Added 2026-09-28: held-out metrics, SHAP and correlations, emitted the same way as
+    # the core and the publication edition.
+    **core.revision_fields({"selection": SELECTION_COHORT, "merged": df}, PRIMARY_FEATURES,
+                           primary_cv["core"]),
+    "score_correlation_ci": {
+        f"{f}.{stat}": [round(float(r["CI_2.5%"]), 6), round(float(r["CI_97.5%"]), 6)]
+        for (f, stat), r in score_corr.iterrows()},
 }
 print("FINGERPRINT_JSON:")
 print(_json.dumps(_fingerprint, indent=2, sort_keys=True))

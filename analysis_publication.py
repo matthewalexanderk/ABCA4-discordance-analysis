@@ -164,6 +164,7 @@ for name, digest in env["checksums"].items():
 raw = core.load_inputs(".")
 cohorts = core.build_cohorts(raw)
 c = cohorts["counts"]
+cb = cohorts["counts_band_excluded"]          # the earlier definition, kept as a comparison
 
 print(f"""Cohort flow
 
@@ -175,7 +176,8 @@ print(f"""Cohort flow
   {c['analysis_cohort']:>6,}   analysis cohort
       |     apply published thresholds
   {c['discordant']:>6,}   DISCORDANT   ({c['analysis_cohort'] - c['discordant']:,} concordant, discarded)
-     -{c['ambiguous_band']:<5}  AlphaMissense ambiguous band (0.34-0.564)
+            {c['ambiguous_band']} of them score 0.34-0.564, AlphaMissense's ambiguous band. Kept:
+            a strict 0.564 cutoff counts them as not pathogenic (supervisor, 2026-09-28)
   {c['with_gnomad']:>6,}   with gnomAD
      -{c['with_gnomad'] - c['primary']:<5}  gnomAD-sourced
   {c['primary']:>6,}   PRIMARY COHORT
@@ -183,9 +185,16 @@ print(f"""Cohort flow
   Primary: {c['primary_am_direction']} AM-direction, {c['primary_esm_direction']} ESM-direction  ({c['primary_esm_direction']/c['primary_am_direction']:.1f}:1)
            {c['primary_positions']} distinct residue positions
            {c['primary_am_positions']} carry an AM-direction variant  <- sets the feature budget
+
+  Comparison cohort, ambiguous band excluded as before 2026-09-28:
+           {cb['primary']} without gnomAD ({cb['primary_am_direction']} AM / {cb['primary_esm_direction']} ESM, {cb['primary_positions']} positions), {cb['with_gnomad']} with gnomAD
 """)
 
 sel_cohort = cohorts["selection"]
+_dirs = sel_cohort.groupby("position")["direction"].nunique()
+_mixed = sel_cohort[sel_cohort["position"].isin(_dirs[_dirs > 1].index)]
+print(f"Positions holding variants of both directions: {int((_dirs > 1).sum())} of {len(_dirs)}"
+      + (f"  ({', '.join(_mixed.sort_values('position')['key'])})" if len(_mixed) else "") + "\n")
 print("Clinical label composition of the primary cohort, by direction:")
 print(pd.crosstab(sel_cohort["direction"], sel_cohort["Significance"], margins=True).to_string())
 _path = sel_cohort.groupby("direction")["Significance"].apply(lambda s: (s == "Pathogenic").mean())
@@ -245,6 +254,9 @@ print(f"\nVIF of the retained features: {vif_final.min():.2f} to {vif_final.max(
 # ### 5.1 Model performance
 
 # %%
+import matplotlib.pyplot as plt
+from IPython.display import display
+
 cv = core.nested_cv(sel_cohort, sel["primary"])
 print(f"PRIMARY (5 features), nested grouped CV, outer {core.N_OUTER}-fold / inner {core.N_INNER}-fold\n")
 print(f"  outer ROC-AUC : {cv['mean']:.3f} +/- {cv['sd']:.3f}")
@@ -275,23 +287,15 @@ EXPECTED = {"DDmut_score": (-1, "destabilisation -> AM-direction"),
 # The signs here and the declared ones in the core must be the same predictions.
 assert {f: s for f, (s, _) in EXPECTED.items() if s is not None} == core.PREDICTED_SIGN
 
+VERDICT = core.verdicts(boot)      # one verdict rule, kept in the core
 rows = []
 for f, r in boot.iterrows():
-    exp, claim = EXPECTED[f]
-    if exp is None:
-        verdict = "n/a"
-    elif not r["excludes_0"]:
-        verdict = "not confirmed (CI spans 0)"
-    else:
-        verdict = "CONFIRMED" if np.sign(r["mean"]) == exp else "CONTRADICTED"
     rows.append({"feature": f, "beta": round(r["mean"], 3),
                  "95% CI": f"[{r['CI_2.5%']:.3f}, {r['CI_97.5%']:.3f}]",
                  "sign stab.": round(r["sign_stability"], 3),
-                 "expected": {1: "+", -1: "-", None: "?"}[exp],
-                 "verdict": verdict})
+                 "expected": {1: "+", -1: "-", None: "?"}[EXPECTED[f][0]],
+                 "verdict": VERDICT[f]})
 print(pd.DataFrame(rows).to_string(index=False))
-
-VERDICT = core.verdicts(boot)
 for label, key in [("Confirmed (interval excludes zero on the predicted side)", "CONFIRMED"),
                    ("Contradicted (interval excludes zero on the other side)", "CONTRADICTED"),
                    ("Not confirmed (interval spans zero)", "not confirmed")]:
@@ -330,6 +334,54 @@ print(f"""
 """)
 
 # %% [markdown]
+# ### 5.4 Held-out performance beyond ROC-AUC
+#
+# Every variant gets one held-out probability, from the fold model that never saw its position.
+# A variant is called AlphaMissense-only when that probability is at least `HELDOUT_THRESHOLD`
+# (0.5). With balanced class weights this is the sign of the class-balanced log-odds, not a
+# calibrated probability. The threshold metrics use confusion counts pooled over the five test
+# folds. ROC-AUC and average precision are the mean ± SD over folds, because each fold model
+# chose its own `C`. Intervals resample positions of the held-out predictions without refitting,
+# so they cover test-set sampling only. Precision, F1 and average precision depend on how rare
+# AlphaMissense-only variants are, so their chance level is the prevalence.
+
+# %%
+held = core.heldout_metrics(sel_cohort, cv)
+k = held["counts"]
+print(f"Held-out calls at probability >= {held['threshold']}, pooled over {core.N_OUTER} test folds\n")
+print("                      called AM-only   called ESM-only")
+print(f"  AM-direction        {k['TP']:>10}        {k['FN']:>10}")
+print(f"  ESM-direction       {k['FP']:>10}        {k['TN']:>10}\n")
+print(held["table"].round(3).to_string())
+print(f"""
+  ROC-AUC            {held['roc_auc_mean']:.3f} +/- {held['roc_auc_sd']:.3f}   (chance 0.5)
+  average precision  {held['pr_auc_mean']:.3f} +/- {held['pr_auc_sd']:.3f}   (chance = prevalence, {held['prevalence']:.3f})""")
+
+# %% [markdown]
+# ### 5.5 SHAP values on held-out variants
+#
+# SHAP values from the five fold models, each on its own test variants, with its training fold
+# as background. For a linear model a SHAP value is the coefficient times the standardised
+# feature value, so it is computed directly and checked against `shap.LinearExplainer`. It
+# restates the fitted model and adds no evidence beyond the coefficients. Each row carries its
+# bootstrap verdict from §5.2, and no direction is claimed for a feature whose interval spans
+# zero. `DDmut_score`, `Consurf_score` and `MTR_score` are flipped for display, so red means
+# more destabilising, more conserved and more constrained. The whole-cohort fit is not used.
+
+# %%
+shap_res = core.shap_heldout(sel_cohort, sel["primary"], cv)
+print(f"Largest difference from shap.LinearExplainer: "
+      f"{core.shap_check(sel_cohort, sel['primary'], cv):.1e}\n")
+print("Mean |SHAP| (log-odds), held-out variants:")
+print(shap_res["mean_abs"].sort_values(ascending=False).round(3).to_string())
+fig_s, path_s = core.shap_beeswarm(
+    shap_res, VERDICT, "Held-out SHAP values, five fold models",
+    Path("figures") / "shap_heldout.png")
+display(fig_s)
+plt.close(fig_s)
+print(f"  wrote {path_s}")
+
+# %% [markdown]
 # ## 6. Robustness
 #
 # Each subsection tests whether a specific result survives a change of specification. They are
@@ -359,9 +411,6 @@ print(f"\n  AUC: {cv['mean']:.3f} without gnomAD, {cv_g['mean']:.3f} with.")
 # green confirms, red contradicts, grey means the interval spans zero or no prediction was made.
 
 # %%
-import matplotlib.pyplot as plt
-from IPython.display import display
-
 fig1, path1 = core.forest_plot(
     {"PRIMARY (5 features, no gnomAD)": boot, "PRIMARY features, with gnomAD": boot_g},
     {f: v[0] for f, v in EXPECTED.items()},
@@ -701,6 +750,48 @@ ecd1.report()
 # inputs, is not separable without experimental ground truth for ABCA4.
 
 # %% [markdown]
+# ### 6.11 Stability and packing against each tool's score
+#
+# Requested by the supervisor. Spearman ρ of `DDmut_score` (stability) and `HH:1.50` (hydrophobic
+# packing, an mCSM graph-based signature) with AlphaMissense's score, and with ESM1b's score
+# negated so that higher means more pathogenic for both. Computed on the whole analysis cohort,
+# not on the discordant variants, where AlphaMissense ≥ 0.564 defines the outcome and the
+# correlation would restate it. The non-gnomAD subset is the sensitivity. This is descriptive. It
+# can show that AlphaMissense's scores track a feature more closely than ESM1b's do. It cannot
+# show that AlphaMissense uses structure.
+
+# %%
+corr = core.score_correlations(cohorts["merged"])
+corr_ng = core.score_correlations(cohorts["merged"][~cohorts["merged"]["is_gnomad"]])
+for label, table in (("Analysis cohort", corr), ("Without gnomAD (sensitivity)", corr_ng)):
+    print(f"{label}: {table.attrs['n_variants']:,} variants at {table.attrs['n_positions']:,} "
+          f"positions, {core.N_BOOT:,} position resamples\n")
+    print(table.round(3).to_string(), "\n")
+
+# %% [markdown]
+# ### 6.12 Comparison with the band-excluded cohort
+#
+# Before 2026-09-28 the cohort left out AlphaMissense's ambiguous band. It is kept as a declared
+# comparison, and `test_equivalence.py` holds its results to a frozen reference. It is a subset of
+# the primary with the same 28 AlphaMissense-only positions, so the comparison shows what the
+# added ESM-direction variants change. It is not an independent check.
+
+# %%
+excl = cohorts["selection_band_excluded"]
+cv_x = core.nested_cv(excl, sel["primary"])
+boot_x = core.bootstrap_coefficients(excl, sel["primary"])
+VERDICT_X = core.verdicts(boot_x)
+print(f"Band retained (primary): n = {len(sel_cohort)}, ROC-AUC {cv['mean']:.3f} +/- {cv['sd']:.3f}")
+print(f"Band excluded          : n = {len(excl)}, ROC-AUC {cv_x['mean']:.3f} +/- {cv_x['sd']:.3f}\n")
+_ci = lambda b: [f"[{lo:.3f}, {hi:.3f}]" for lo, hi in zip(b["CI_2.5%"], b["CI_97.5%"])]  # noqa: E731
+print(pd.DataFrame({
+    "beta (retained)": boot["mean"].round(3), "95% CI (retained)": _ci(boot),
+    "verdict (retained)": pd.Series(VERDICT),
+    "beta (excluded)": boot_x["mean"].round(3), "95% CI (excluded)": _ci(boot_x),
+    "verdict (excluded)": pd.Series(VERDICT_X),
+}).to_string())
+
+# %% [markdown]
 # ## 7. Limitations
 #
 # 1. The pre-registration is not independently verifiable (see the summary). This is the most
@@ -765,6 +856,10 @@ fingerprint = {
     "permutation_p": round(perm["p_value"], 6),
     "circularity_asymmetry": {k: round(float(v), 6) for k, v in circ["asymmetry"].items()},
     "circularity_excludes_0": {k: bool(v) for k, v in circ["excludes_0"].items()},
+    **core.revision_fields(cohorts, sel["primary"], cv),
+    "score_correlation_ci": {
+        f"{f}.{stat}": [round(float(r["CI_2.5%"]), 6), round(float(r["CI_97.5%"]), 6)]
+        for (f, stat), r in corr.iterrows()},
 }
 print("FINGERPRINT_JSON:")
 print(json.dumps(fingerprint, indent=2, sort_keys=True))
