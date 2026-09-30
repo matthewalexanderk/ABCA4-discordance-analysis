@@ -24,3 +24,7 @@ exports/
 
 # Written by the skills installer; tooling state, not part of the analysis.
 skills-lock.json
+
+# Local copies of the papers used to check claims in the notebook and the plan. Some are not open
+# access, and all are cited rather than redistributed.
+literature/papers/
