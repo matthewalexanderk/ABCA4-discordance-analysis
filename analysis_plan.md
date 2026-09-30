@@ -2152,6 +2152,75 @@ so `HH:1.50` is the weakest of its family. PP stays near 0.58 at every cutoff an
 
 ---
 
+## Single-notebook rebuild, 2026-10-01, design committed before fitting
+
+The supervisor accepted the results of 2026-09-28 but found the three notebook editions and `abca4_core.py` too complex. The analysis is being rebuilt as one notebook, `ABCA4_discordance_analysis.ipynb`, which does not import `abca4_core.py`. This entry fixes its design before any model in it is fitted. It was written after every result of 2026-09-28 had been seen, so it is a revised design and not a pre-registration. The earlier entries and the three editions stay as the record of the analysis they describe. The declared-parameters block below governs `abca4_core.py` only; the new notebook's settings are listed at the end of this entry.
+
+### Cohort
+
+COSMIC and VUS are removed by literal string. AlphaMissense calls a variant pathogenic at a score of 0.564 or above and not pathogenic below it. ESM1b calls a variant pathogenic at −7.5 or below. No ambiguous class is created, and no variant is removed, flagged or given a feature because of where its AlphaMissense score falls below 0.564. gnomAD-sourced variants are excluded and there is no with-gnomAD comparison. The outcome is 1 for AM-direction. The notebook's cohort section gives 237 variants, 40 AM-direction at 28 positions.
+
+### Features
+
+Five features, one from each of mechanism groups 1 to 5: stability, evolutionary conservation, regional constraint, packing and burial, and physicochemical change. Candidates in each group are tried in the order of the lists below, copied verbatim from `PREFERENCE` in `abca4_core.py`. Group 4's list is written there as four named columns followed by `PHARMACOPHORES` and `ARPEGGIO_TYPES`, and is given here in full, in that order.
+
+1. Stability / ddG: `DDmut_score`
+2. Evolutionary conservation: `Consurf_score`, `Envision_delta_PSIC`, `Envision_AA2_PSIC`, `Envision_AA1_PSIC`
+3. Regional constraint: `MTR_score`
+4. Packing / burial: `HH:1.50`, `HH:3.00`, `PP:3.00`, `HP_1_50`, `Hydro`, `Pos`, `Neg`, `Acc`, `Don`, `Aro`, `Sul`, `Neutral`, `Covalent`, `VDWClash`, `VDW`, `Proximal`, `Hbond`, `WeakHbond`, `Ionic`, `Aromatic`, `Hydrophobic`, `Carbonyl`, `Polar`, `WeakPolar`, `PI-PI`, `Carbon-PI`, `Cation-PI`, `Donor-PI`, `MetalSulphur-PI`, `Amide-Amide`, `Amide-Ring`
+5. Physicochemical change (directional): `Envision_deltavolume`, `Envision_deltaPI`, `Envision_deltaWeight`, `Envision_AA2_pI`, `Envision_AA2_weight`
+
+Working through the groups in order, a candidate is skipped if it is constant in the cohort, if its absolute Pearson correlation with a feature already chosen is 0.90 or more, or if adding it takes any chosen feature's VIF above 10. Pearson correlation is used because the VIF check and the model are both linear. The next candidate on that group's list is then tried. If every candidate on a group's list is skipped, that group is left out and the model has fewer than five features. Column order in the data file plays no part, and the outcome is never consulted.
+
+The correlation and VIF checks are made only among the chosen features. The earlier analysis applied both to all candidates before choosing.
+
+Features are chosen once, from the full cohort's feature values, without the outcome. The cross-validation and bootstrap intervals are conditional on that choice and do not include uncertainty in it.
+
+On the 237-variant cohort this is expected to give `DDmut_score`, `Consurf_score`, `MTR_score`, `HH:1.50` and `Envision_deltavolume`. The earlier analysis used `Envision_deltaPI` for group 5. In the original selection, `Envision_deltavolume`, first on the group-5 list, passed the 0.99 correlation screen and was removed at the VIF step with a VIF of 5.4 against a cutoff of 5.0 ("Resolution of the three TBDs"). In the outcome-blind preview made for this entry, at the new 0.90 cutoff, its Pearson correlation with `Envision_deltaWeight` is 0.907, so a screen over all candidates that keeps the column earlier in the file would remove it. Under this entry's rule the list decides and it is kept. No sign was predicted for group 5. The original table predicted a positive sign for `Envision_deltavolume` as a measure of severity. Like `Envision_deltaPI`, it is a signed difference, mutant minus wild type, so the reasoning of 2026-09-17 applies and no prediction attaches to it.
+
+### Model and validation
+
+L2 logistic regression (`l1_ratio=0`) on standardised features, with the scaler fitted inside each training fold, C fixed at 1.0 and balanced class weights. Validation is five-fold `StratifiedGroupKFold` grouped by residue position, shuffled with seed 42, with no inner search. The report gives ROC-AUC in each fold with its mean and SD. From the out-of-fold probabilities, calls at 0.5 give balanced accuracy, MCC, precision, recall, F1 and specificity, and average precision is given beside the prevalence. There is no Brier score. The reported coefficients come from one fit on all 237 variants.
+
+### Coefficient intervals
+
+1,000 bootstrap resamples of residue positions, seed 42, refitted at the same C, give 95% percentile intervals. A coefficient's sign is called clear when its interval excludes zero. Each clear sign is compared with the sign-corrected predictions of 2026-09-17. Because this design was written after the earlier results were seen, agreement is reported as consistent with the prediction and not as confirmation.
+
+### SHAP and ablation
+
+SHAP values are computed by each fold model on its own held-out variants and are used to explain the model only. For ablation, each feature is removed in turn and the model refitted at the same C on the same five folds. The rule is unchanged from 2026-09-28. Removing a feature costs discrimination if its mean change in held-out ROC-AUC is −0.02 or lower and the change is below zero in at least four of the five folds. Ablation plays no part in choosing features.
+
+### Correlations with each tool's score
+
+This keeps the supervisor's request of 2026-09-28 that every chosen feature be correlated with both tools' scores. For each of the five features the notebook gives Spearman ρ with the AlphaMissense score, ρ with the negated ESM1b score, so that higher means more pathogenic for both, and the difference between the two. They are computed on every variant left after COSMIC and VUS are removed, concordant or not, with gnomAD variants excluded as in the primary cohort. Excluding gnomAD changes the population the correlations describe, so they may differ from the earlier values computed with gnomAD included. Intervals are 95% percentiles from 1,000 resamples of residue positions, seed 42. The correlations are descriptive and carry no verdict.
+
+### ECD1
+
+Post hoc. Its design will be written as a separate entry before it runs.
+
+### Limitations count
+
+The limitations report one computed count. The numerator is the number of ESM-direction variants in the primary cohort whose AlphaMissense score is at least 0.34 and below 0.564. The denominator is all ESM-direction variants in the primary cohort. No class, feature, table or refit is built on this range, and no earlier count is typed in.
+
+### Not carried over
+
+The permutation null, the Firth fit, the restricted-C sensitivity, the ESM1b threshold sweep, the ambiguous-band arm, the with-gnomAD arm, the eight-feature secondary tier, the neighbouring-residue check and the circularity diagnostic. The partial circularity of the structural result stays a stated limitation.
+
+### Settings
+
+Seed 42; AlphaMissense cutoff 0.564; ESM1b cutoff −7.5; excluded sources COSMIC; excluded significance VUS; Pearson correlation cutoff 0.90; VIF ceiling 10; five features; C 1.0; balanced class weights; five folds; 1,000 bootstrap resamples for coefficients and for correlations; held-out threshold 0.5; ablation rule −0.02 and four of five folds.
+
+### Already seen before this entry
+
+- Every result of 2026-09-28.
+- The notebook's cohort counts, the clinical labels of the 905 non-gnomAD variants, and AlphaMissense's pathogenic-call rate among gnomAD variants and the rest.
+- The number of ESM-direction variants in the primary cohort scoring from 0.34 to below 0.564.
+- The correlations of the earlier selected features with each tool's score, computed in the earlier analysis on both the 2,648-variant cohort and the 905 non-gnomAD variants. On the 905, the `HH:1.50` difference between the two tools did not exclude zero.
+- `Envision_deltavolume` fitted as the group-5 substitution three times (sensitivity 2), most recently on the same 237-variant cohort ("Result 2026-09-28").
+- An outcome-blind preview of the feature screen at 0.90 and 10 on the cohorts with and without gnomAD, and the Pearson and Spearman correlations and VIF among the five expected features. No pair reaches 0.90 under either.
+
+No model has been fitted under this design.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
