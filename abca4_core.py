@@ -1117,7 +1117,9 @@ SHAP_DISPLAY = {"DDmut_score": ("more destabilising (DDmut)", -1),
                 "Consurf_score": ("more conserved (ConSurf)", -1),
                 "MTR_score": ("more constrained (MTR)", -1),
                 "HH:1.50": ("more hydrophobic packing (HH:1.50)", +1),
-                "Envision_deltaPI": ("larger rise in pI (Envision)", +1)}
+                # Named as the deck and the tables name it, "charge change (ΔpI)", so the SHAP
+                # figure and the ablation and correlation slides use one name for one feature.
+                "Envision_deltaPI": ("higher ΔpI (charge change)", +1)}
 
 
 def shap_beeswarm(shap_result: dict, verdict: dict, title: str, path=None):
