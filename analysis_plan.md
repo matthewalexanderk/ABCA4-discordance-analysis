@@ -2374,6 +2374,14 @@ The ablation changes are mean changes in held-out ROC-AUC when the feature is re
 - In the ablation, the change in average precision and the C chosen by each reduced model.
 - For ECD1, everything beyond section H's counts: the breakdown by region with Fisher's tests (ECD2 included), ECD1 as a model feature (as an upper bound and chosen inside each fold), its Firth and L2 coefficients, AlphaFold pLDDT, and the five-feature model's ROC-AUC inside and outside ECD1.
 
+## Earlier design removed from master, 2026-10-02
+
+From this date the analysis is `ABCA4_discordance_analysis.ipynb` alone. The earlier design, used from 2026-09-17 to 2026-09-28, was removed from master in `37dbfc8`: `abca4_core.py` and the sources of its three editions, `test_equivalence.py` with its reference fingerprints, the sensitivity and exploratory scripts, `figures/`, `scripts/`, the deck scripts that used the core, and other files that served only that design. The CI workflow went with them, so nothing runs `test_equivalence.py` now.
+
+The commit before it, `3b4c5f6`, is tagged `v21-record`. It holds the state the v21 deck was built from, including the label edit to `abca4_core.py` and the scripts that made v20 and v21 of the deck, which were committed there for the first time. No history was rewritten, so every commit cited in this plan still resolves.
+
+The declared-parameters block below governed `abca4_core.py` only. It is left as written, as the record of that design, and nothing checks it now. The notebook's settings are in the design entry of 2026-10-01, under "Settings".
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
