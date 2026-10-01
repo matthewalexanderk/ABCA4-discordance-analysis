@@ -2248,6 +2248,132 @@ No model is fitted and no feature is added. There is no test, p-value, odds rati
 - 2026-09-25, the results on the redefined cohort, with AlphaMissense's ambiguous band excluded: 23 of the 28 positions with an AM-direction variant lay in ECD1 (23 of 38 ECD1 positions against 5 of 72 elsewhere), and ECD2 held 2 of 17.
 - 2026-09-28, the "Supervisor revisions" entry, on the same 237-variant cohort as now: 23 of the 52 ECD1 positions held an AM-direction variant against 5 of the 138 elsewhere, and 5 AM-direction variants lay outside ECD1. Section H's position counts, and its count of AM-direction variants outside ECD1, are therefore already known. With an ECD1 indicator added, the earlier model's held-out ROC-AUC rose from 0.753 to 0.908, an upper bound because ECD1 was chosen from the same outcomes. The ECD1 coefficient was +1.79 [+1.25, +2.51] in a Firth fit and +1.18 [+0.19, +2.47] with L2, and the five-feature model's ROC-AUC was 0.700 inside ECD1 and 0.782 outside it.
 
+## Results of the single-notebook rebuild, 2026-10-01
+
+### Order of work
+
+The design entry ("Single-notebook rebuild, 2026-10-01, design committed before fitting") was committed in `66ad5a7`. Section D chose the five features without the outcome and was run and committed in `74d3dba`, with sections E and G1 still unexecuted, so no model had been fitted by then. Sections E and G were then run for the first time and committed in `1b376e9`, and section I in `a277939`. The ECD1 entry was committed in `0e6c817` before section H was written, and H was run after it and committed in `63f1734`. The rebuild's numbers are from the notebook as executed at `63f1734`. v21, the analysis of 2026-09-28 presented in the v21 deck, is quoted from its executed publication notebook (`fdd14c4`) and `reference_fingerprint.json`.
+
+### Cohort and features
+
+Of 3,915 annotated variants, 3,460 remain after COSMIC is removed and 2,648 after VUS. The tools disagree on 740 of these, 82 AM-direction and 658 ESM-direction. Removing the 503 from gnomAD leaves the primary cohort: 237 variants, 40 AM-direction and 197 ESM-direction, at 190 positions, 28 of them with an AM-direction variant. That gives 5.6 events per variable for five features. 228 of the 237 (96%) are labelled pathogenic. The count the design declared for the limitations is 106 of the 197 ESM-direction variants (54%), which score at least 0.34 and below 0.564.
+
+Section D chose `DDmut_score`, `Consurf_score`, `MTR_score`, `HH:1.50` and `Envision_deltavolume`, the five the design expected. Each was the first candidate on its group's list, and none was skipped. The largest |r| between two chosen features is 0.304 and the largest VIF is 1.14.
+
+### G1, held-out performance
+
+ROC-AUC is 0.766 ± 0.115 over the five test folds (0.881, 0.781, 0.872, 0.667, 0.631). The pooled out-of-fold calls at 0.5 give TP 27, FP 55, TN 142 and FN 13: balanced accuracy 0.698, sensitivity 0.675, specificity 0.721, precision 0.329, F1 0.443 and MCC 0.312. Average precision is 0.463, against a prevalence of 0.169.
+
+### G2, coefficients
+
+The coefficients come from one fit to all 237 variants at C = 1.0, per SD, with 95% intervals from 1,000 bootstrap resamples of the 190 positions. One interval excludes zero. `DDmut_score` is −1.118 [−1.791, −0.617], negative, and this is consistent with the prediction of 2026-09-17. The intervals for `Consurf_score` (−0.028 [−0.518, 0.359]), `MTR_score` (+0.203 [−0.256, 0.701]) and `HH:1.50` (+0.442 [−0.139, 1.048]) include zero, so their signs are not compared. `Envision_deltavolume` (+0.367 [−0.120, 0.868]) has no prediction.
+
+### G3, SHAP
+
+Mean |SHAP| on the held-out variants, in log-odds, is 0.905 for `DDmut_score`, 0.344 for `HH:1.50`, 0.309 for `Envision_deltavolume`, 0.162 for `MTR_score` and 0.066 for `Consurf_score`. The values from shap equal each coefficient times the variant's distance from the training-fold average (largest difference 0.0e+00).
+
+### G4, ablation
+
+Removing `DDmut_score` changes held-out ROC-AUC by −0.179 on average (SD 0.111) and lowers it in 5 of 5 folds, so under the rule it costs discrimination. The other four show no detectable contribution: `HH:1.50` −0.003 (lower in 2 of 5 folds), `Envision_deltavolume` −0.002 (3 of 5), `Consurf_score` +0.004 (2 of 5) and `MTR_score` +0.016 (1 of 5).
+
+### G5, correlations with each tool's score
+
+These use the 905 variants left after COSMIC, VUS and gnomAD are removed, at 577 positions (845 labelled pathogenic, 60 benign), with 95% intervals from 1,000 bootstrap resamples of positions. They are descriptive.
+
+| Feature | ρ with AlphaMissense | ρ with ESM1b (negated) | Difference |
+|---|---|---|---|
+| `DDmut_score` | −0.382 [−0.450, −0.305] | −0.275 [−0.346, −0.196] | −0.108 [−0.179, −0.038] |
+| `Consurf_score` | −0.593 [−0.645, −0.535] | −0.499 [−0.559, −0.438] | −0.094 [−0.152, −0.030] |
+| `MTR_score` | +0.030 [−0.052, +0.103] | +0.017 [−0.066, +0.097] | +0.013 [−0.059, +0.085] |
+| `HH:1.50` | +0.256 [+0.179, +0.338] | +0.194 [+0.112, +0.275] | +0.062 [−0.011, +0.137] |
+| `Envision_deltavolume` | +0.074 [+0.001, +0.147] | +0.040 [−0.031, +0.114] | +0.034 [−0.030, +0.098] |
+
+All five correlations are larger in size with AlphaMissense's score. The interval for the difference excludes zero for `DDmut_score` and `Consurf_score` and includes it for the other three.
+
+### H, ECD1, post hoc
+
+ECD1 was picked after the pattern had been seen, so these counts describe it and test nothing. ECD1, residues 43 to 646 of 2,273, holds 35 of the 40 AM-direction variants and 34 of the 197 ESM-direction variants. 23 of its 52 positions hold an AM-direction variant, against 5 of the 138 positions in the rest of the protein. The position counts are the ones already seen on 2026-09-28.
+
+### B6, added context outside the design
+
+Section B6 compares each tool's calls with the database labels on the 2,648 variants. It was added after the design was committed. It involves no model, and nothing later in the notebook uses it.
+
+- AlphaMissense: TP 538, FP 328, TN 1,475, FN 307; sensitivity 0.637, specificity 0.818, precision 0.621, MCC 0.452, F1 0.629.
+- ESM1b: TP 686, FP 756, TN 1,047, FN 159; sensitivity 0.812, specificity 0.581, precision 0.476, MCC 0.367, F1 0.600.
+
+1,743 of the 1,803 benign labels (97%) come from gnomAD, so the table describes agreement with the database labels. It cannot show which tool is right.
+
+### Compared with v21
+
+Five decisions in the design account for the differences, and each row of the table names the ones behind it.
+
+- (a) C is fixed at 1.0 in every fit. v21 chose C by an inner three-fold grouped search over 0.003 to 10, separately in each outer fold, bootstrap resample and reduced model. Its five outer folds chose 0.003, 0.03, 0.1, 3 and 10.
+- (b) The G2 coefficients come from one fit to all 237 variants. v21 reported the mean of its 1,000 bootstrap coefficients. Its own whole-cohort fit, at C = 0.1, gave −0.876 for `DDmut_score`.
+- (c) Group 5 is represented by `Envision_deltavolume`, first on its list, which passes the screen among the chosen features. v21 screened all 131 candidates at |r| 0.99 and VIF 5.0 before choosing. `Envision_deltavolume` was not among the 50 that survived, so v21 took `Envision_deltaPI`. Every number from a model changes with this. v21's sensitivity 2, which put `Envision_deltavolume` in place of `Envision_deltaPI` at tuned C, gave ROC-AUC 0.770 ± 0.119. With `Envision_deltavolume` at tuned C, sensitivity 2's ROC-AUC (0.770) is close to the rebuild's (0.766), so most of the change in ROC-AUC from v21 comes from this decision rather than from (a).
+- (d) The correlations use the 905 variants left after COSMIC, VUS and gnomAD are removed, at 577 positions. v21 used all 2,648, at 1,588 positions, and gave the 905 as a sensitivity. That sensitivity has the same point values as the rebuild for the four shared features, for example −0.382, −0.275 and −0.108 for `DDmut_score`.
+- (e) Average precision is computed once from the pooled out-of-fold probabilities, which come from fold models fitted at the same C. v21 gave the mean ± SD of the five per-fold values, because its fold models used different values of C.
+
+The five folds are the same in both analyses. `StratifiedGroupKFold` assigns whole positions to folds using only the positions, the outcome counts at each position and the seed, which is 42 in both, and the cohort is unchanged. Two folds give the same ROC-AUC in both (0.781 and 0.667). Both analyses also draw 1,000 bootstrap resamples of positions with seed 42, but v21's code lists the positions in file order and the rebuild's in numerical order, so the same seed gives different resamples. This is why the rebuild's correlation intervals differ slightly from v21's 905-variant sensitivity, for example [−0.179, −0.038] against [−0.177, −0.041] for the `DDmut_score` difference.
+
+| Quantity | v21 | Rebuild | Behind the difference |
+|---|---|---|---|
+| Primary cohort | 237 variants, 40 AM-direction and 197 ESM-direction, at 190 positions, 28 with an AM-direction variant | the same | no difference |
+| Labelled pathogenic | 228 of 237 | 228 of 237 | no difference |
+| ESM-direction variants scoring at least 0.34 and below 0.564 | 106 | 106 | no difference |
+| B6, AlphaMissense against the labels | TP 538, FP 328, TN 1,475, FN 307; sensitivity 64%, specificity 82%, precision 62%, MCC 0.45, F1 0.63 | TP 538, FP 328, TN 1,475, FN 307; sensitivity 0.637, specificity 0.818, precision 0.621, MCC 0.452, F1 0.629 | no difference; the slides round |
+| B6, ESM1b against the labels | TP 686, FP 756, TN 1,047, FN 159; sensitivity 81%, specificity 58%, precision 48%, MCC 0.37, F1 0.60 | TP 686, FP 756, TN 1,047, FN 159; sensitivity 0.812, specificity 0.581, precision 0.476, MCC 0.367, F1 0.600 | no difference; the slides round |
+| Group-5 feature | `Envision_deltaPI` | `Envision_deltavolume` | (c) |
+| Other four features | `DDmut_score`, `Consurf_score`, `MTR_score`, `HH:1.50` | the same | no difference |
+| G1 ROC-AUC, mean ± SD | 0.753 ± 0.106 | 0.766 ± 0.115 | (a), (c) |
+| G1 ROC-AUC by fold | 0.837, 0.781, 0.859, 0.667, 0.619 | 0.881, 0.781, 0.872, 0.667, 0.631 | (a), (c) |
+| G1 TP / FP / TN / FN | 27 / 54 / 143 / 13 | 27 / 55 / 142 / 13 | (a), (c) |
+| G1 balanced accuracy | 0.700 | 0.698 | (a), (c) |
+| G1 sensitivity | 0.675 | 0.675 | no difference |
+| G1 specificity | 0.726 | 0.721 | (a), (c) |
+| G1 precision | 0.333 | 0.329 | (a), (c) |
+| G1 F1 | 0.446 | 0.443 | (a), (c) |
+| G1 MCC | 0.317 | 0.312 | (a), (c) |
+| G1 average precision | 0.476 ± 0.160 | 0.463 | (e), (a), (c) |
+| G1 prevalence | 0.169 | 0.169 | no difference |
+| G2 `DDmut_score` | −0.667 [−1.659, −0.105] | −1.118 [−1.791, −0.617] | (b), (a), (c) |
+| G2 `Consurf_score` | −0.069 [−0.445, 0.216] | −0.028 [−0.518, 0.359] | (b), (a), (c) |
+| G2 `MTR_score` | +0.109 [−0.196, 0.542] | +0.203 [−0.256, 0.701] | (b), (a), (c) |
+| G2 `HH:1.50` | +0.213 [−0.094, 0.878] | +0.442 [−0.139, 1.048] | (b), (a), (c) |
+| G2 group-5 feature | `Envision_deltaPI` +0.092 [−0.169, 0.603] | `Envision_deltavolume` +0.367 [−0.120, 0.868] | (c), (b), (a) |
+| G2 intervals excluding zero | 1 of 5: `DDmut_score`, negative, consistent with the prediction | 1 of 5: `DDmut_score`, negative, consistent with the prediction | no difference |
+| G3 mean \|SHAP\|, `DDmut_score` | 0.630 | 0.905 | (a), (c) |
+| G3 `HH:1.50` | 0.184 | 0.344 | (a), (c) |
+| G3 group-5 feature | 0.132 (`Envision_deltaPI`) | 0.309 (`Envision_deltavolume`) | (c), (a) |
+| G3 `MTR_score` | 0.111 | 0.162 | (a), (c) |
+| G3 `Consurf_score` | 0.048 | 0.066 | (a), (c) |
+| G4 `DDmut_score` removed | −0.181 (SD 0.106), lower in 5 of 5, costs discrimination | −0.179 (SD 0.111), lower in 5 of 5, costs discrimination | (a), (c) |
+| G4 `Consurf_score` removed | +0.013 (SD 0.023), lower in 0 of 5 | +0.004 (SD 0.007), lower in 2 of 5 | (a), (c) |
+| G4 `MTR_score` removed | −0.003 (SD 0.032), lower in 3 of 5 | +0.016 (SD 0.035), lower in 1 of 5 | (a), (c) |
+| G4 `HH:1.50` removed | −0.002 (SD 0.023), lower in 4 of 5 | −0.003 (SD 0.037), lower in 2 of 5 | (a), (c) |
+| G4 group-5 feature removed | `Envision_deltaPI` +0.019 (SD 0.027), lower in 2 of 5 | `Envision_deltavolume` −0.002 (SD 0.012), lower in 3 of 5 | (c), (a) |
+| G5 `DDmut_score`, ρ with AlphaMissense / ρ with ESM1b / difference | −0.472 / −0.382 / −0.090 [−0.122, −0.057] | −0.382 / −0.275 / −0.108 [−0.179, −0.038] | (d) |
+| G5 `Consurf_score` | −0.716 / −0.659 / −0.057 [−0.083, −0.032] | −0.593 / −0.499 / −0.094 [−0.152, −0.030] | (d) |
+| G5 `MTR_score` | +0.041 / +0.001 / +0.040 [+0.007, +0.078] | +0.030 / +0.017 / +0.013 [−0.059, +0.085] | (d) |
+| G5 `HH:1.50` | +0.390 / +0.333 / +0.057 [+0.023, +0.088] | +0.256 / +0.194 / +0.062 [−0.011, +0.137] | (d) |
+| G5 group-5 feature | `Envision_deltaPI` +0.025 / −0.047 / +0.072 [+0.044, +0.100] | `Envision_deltavolume` +0.074 / +0.040 / +0.034 [−0.030, +0.098] | (c), (d) |
+| H, ECD1, post hoc | 23 of 52 positions against 5 of 138; 35 of the 40 AM-direction variants | the same | no difference |
+
+The ablation changes are mean changes in held-out ROC-AUC when the feature is removed. The G2 values are per SD, with 95% intervals. The v21 values for B6 are from slides 11 and 12 and the notes to slide 11.
+
+### v21 analyses not carried over
+
+- The permutation null (200 position-level shuffles) and its stratified version.
+- Intervals for the held-out measures at 0.5, from resampling positions in the out-of-fold predictions.
+- The eight-feature secondary model, and the correlations of its three extra features (`d_Hbond`, `IUPRED_score`, `Demask_matrix`).
+- The with-gnomAD arm (740 variants) and the band-excluded comparison cohort (131 variants).
+- The four declared sensitivities: the ESM1b threshold sweep, the group-5 substitution, the restricted C grid and the Firth fit.
+- The conservation checks (the structural coefficients without `Consurf_score`, reduced models, other encodings of conservation) and signed against absolute ΔpI.
+- The circularity diagnostic.
+- The neighbouring-residue check with 31-residue blocks.
+- The correlations on all 2,648 variants, and their two supplements: the 50 features that survived v21's screen, and the 66 graph-based signatures.
+- In the ablation, the change in average precision and the C chosen by each reduced model.
+- For ECD1, everything beyond section H's counts: the breakdown by region with Fisher's tests (ECD2 included), ECD1 as a model feature (as an upper bound and chosen inside each fold), its Firth and L2 coefficients, AlphaFold pLDDT, and the five-feature model's ROC-AUC inside and outside ECD1.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
