@@ -19,13 +19,12 @@ verifies the cache on demand.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-
-import abca4_core as core
 
 OUT = Path("external")
 PROVENANCE = OUT / "provenance.json"
@@ -39,6 +38,16 @@ UNIPROT = ("uniprot_P78363.json",
 AF_API = f"https://alphafold.ebi.ac.uk/api/prediction/{ACCESSION}"
 
 
+def sha256(path: Path) -> str:
+    """SHA-256 of a file's bytes, read in 1 MB blocks. Defined here so the script does not
+    depend on abca4_core.py, which is no longer on master."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def get(url: str, dest: Path) -> None:
     with urllib.request.urlopen(url, timeout=120) as r:
         dest.write_bytes(r.read())
@@ -47,7 +56,7 @@ def get(url: str, dest: Path) -> None:
 def record(path: Path, url: str, note: str, extra: dict | None = None) -> dict:
     return {"url": url, "note": note,
             "accessed_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "bytes": path.stat().st_size, "sha256": core.sha256(path), **(extra or {})}
+            "bytes": path.stat().st_size, "sha256": sha256(path), **(extra or {})}
 
 
 def fetch(force: bool) -> int:
@@ -99,7 +108,7 @@ def verify() -> int:
         if not path.exists():
             problems.append(f"MISSING   {name}")
             continue
-        got = core.sha256(path)
+        got = sha256(path)
         if got != rec["sha256"]:
             problems.append(f"CHANGED   {name}: recorded {rec['sha256'][:16]}…, "
                             f"on disk {got[:16]}…")
