@@ -2221,6 +2221,33 @@ Seed 42; AlphaMissense cutoff 0.564; ESM1b cutoff −7.5; excluded sources COSMI
 
 No model has been fitted under this design.
 
+## ECD1, a post hoc description, 2026-10-01, written before it runs
+
+ECD1 is the first extracellular domain of ABCA4. The earlier analysis singled it out after looking at where AM-direction variants fall, so any look at it here is post hoc. This entry fixes what section H of the rebuilt notebook shows, before that section is written or run. Section H is labelled post hoc in its heading and its text, and nothing in it is confirmatory or pre-registered.
+
+### Region
+
+ECD1 is residues 43 to 646, the first topological domain that UniProt entry P78363 labels Extracellular. The notebook reads the boundaries from `external/uniprot_P78363.json`, saved on 2026-09-21, after checking the file's SHA-256 against `external/provenance.json`, and prints them. Every other residue counts as the rest of the protein. A variant's residue is the `Position` column of the features table.
+
+### What section H shows
+
+One table for the primary cohort, with a row for ECD1 and a row for the rest of the protein:
+
+- variants: AM-direction, ESM-direction and all;
+- residue positions: those with at least one AM-direction variant, those with only ESM-direction variants, and all. Each position is counted once.
+
+A short text written from the same counts describes the table.
+
+### Not done
+
+No model is fitted and no feature is added. There is no test, p-value, odds ratio or interval. The region was picked after the pattern had been seen, so any of these would overstate the evidence. ECD2, the other UniProt regions, AlphaFold pLDDT and a domain figure are left out, and nothing else in the notebook uses the ECD1 counts.
+
+### Already seen about ECD1 in the earlier analysis
+
+- 2026-09-21, the "Exploratory findings" entry, on the cohort of that date: 36 of the 52 positions with an AM-direction variant lay in ECD1, where 49.3% of positions held one, against 8.5% in the rest of the protein and 8.3% in ECD2. An ECD1 term improved the fit of that date's five features. ECD1 was less conserved by `Consurf_score`, and per-residue AlphaFold pLDDT, lower in ECD1, did not account for the pattern.
+- 2026-09-25, the results on the redefined cohort, with AlphaMissense's ambiguous band excluded: 23 of the 28 positions with an AM-direction variant lay in ECD1 (23 of 38 ECD1 positions against 5 of 72 elsewhere), and ECD2 held 2 of 17.
+- 2026-09-28, the "Supervisor revisions" entry, on the same 237-variant cohort as now: 23 of the 52 ECD1 positions held an AM-direction variant against 5 of the 138 elsewhere, and 5 AM-direction variants lay outside ECD1. Section H's position counts, and its count of AM-direction variants outside ECD1, are therefore already known. With an ECD1 indicator added, the earlier model's held-out ROC-AUC rose from 0.753 to 0.908, an upper bound because ECD1 was chosen from the same outcomes. The ECD1 coefficient was +1.79 [+1.25, +2.51] in a Firth fit and +1.18 [+0.19, +2.47] with L2, and the five-feature model's ROC-AUC was 0.700 inside ECD1 and 0.782 outside it.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
