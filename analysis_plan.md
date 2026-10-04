@@ -2780,6 +2780,42 @@ ESM1b, recalibrated:
 - AlphaMissense as released has a Brier score of 0.182 and a Brier skill of 0.165. After the logistic recalibration they are 0.166 and 0.234, so the recalibration lowers the Brier score by 0.016.
 - 97% of the benign labels come from gnomAD, and AlphaMissense was fine-tuned on population data. ESM1b's probabilities come from a mapping fitted to this dataset, so they show how well its score can be read as a probability here, and not that its released score is calibrated. None of this shows which tool is right.
 
+## Self-contained notebook text and a repair of the VIF fallback, 2026-10-05, design committed before running
+
+A review of the notebook and the deck found a defect in the VIF step, text in the notebook that describes earlier versions of the analysis and so reads as history to a reader who has not seen them, and a justification for the comparison model that does not hold. This entry fixes the changes before the notebook is edited or run. It changes no cohort, outcome, cutoff, candidate, fold, seed, threshold, grid of k or model setting, and it leaves section G7 alone. The older entries are not edited.
+
+### The VIF fallback
+
+`variance_inflation` takes every VIF from the inverse of the correlation matrix. If the inversion raises `LinAlgError`, it returns infinity for every column, and `vif_prune` then drops the lowest-ranked column, which can be unrelated to the dependence. The repair returns, in that case, the VIF of each column by the regression definition (`vif_by_regression`) with the same threshold for infinity, so that only the columns exactly explained by the others are infinite. The checks gain a matrix whose inversion fails, with an unrelated column, and assert that the unrelated column is kept. A re-execution of the main nested evaluation with a counter recorded 268 calls to the function and no failed inversion; the bootstrap and the seed check were not counted. The repair is expected to change no reported number. That is tested by comparing every output of the rerun with the notebook at `40d3c23`.
+
+### Text that describes earlier versions
+
+The notebook is rewritten to describe the analysis as it stands. Removed: the comparison model of five features, its construction (section D), its fits and its column in the performance table (sections E and G1), the table of where its features fell, the sentences that say the design was fixed after an earlier analysis, and the pointer in the opening cell to the analysis's history. Kept, in words that refer only to this dataset: that ECD1 was identified by exploratory inspection of the data and is post hoc; that the expected directions of four coefficients came from biophysical reasoning and exploratory inspection of the same data, so agreement with them is not a test; and that independent validation is needed. The record of the comparison stays in the older entries of this file.
+
+### The trace of DDmut_score
+
+The table of rank by mutual information, fate in the filters, k and selection in each fold is kept for `DDmut_score` alone, as an audit of the current selection. It reads the same fold results and fits nothing. The text says what the procedure did, and that this does not establish whether destabilisation is related to the direction of disagreement.
+
+### Other wording and checks
+
+- The VIF background no longer says that the VIF multiplies the variance of a coefficient in this penalised logistic model, and `vif_prune` no longer says that only exact collinearity gives equal highest values.
+- B4 explains the exclusion of VUS as the chosen scope of the cohort.
+- The notebook says that the first k survivors are kept in mutual-information order with the alphabetical tie rule, that the documentation of `SelectKBest` leaves the handling of ties unspecified, and that the check against `SelectKBest` is kept.
+- `choose_k` stops with a clear message if no value of k is feasible, and the joins assert unique keys and complete scores. Neither changes a result.
+- Section F says that the Brier score and the reliability plot are given for the two tools because this study assesses calibration for the variant effect predictors, with no claim about other models.
+
+### How it is run
+
+The rewritten notebook is built and run on a copy, with copies of the three input files. The committed notebook is replaced only after the outputs of the copy have been compared with it by analysis section, separating the removals described above from any change to a reported result of the current model.
+
+### Not done
+
+No change to the selection steps, the thresholds, the grid of k, the folds, the seeds, C, the class weights, the candidate set, the cohort, the outcome or section G7. No new analysis. The seed check and the pool-level ablation stay. `SelectKBest` is not substituted.
+
+### Already seen
+
+The results of the notebook at `40d3c23`; the behaviour of the VIF functions on synthetic matrices; and the absence of a failed inversion in the main nested evaluation. Not seen: any output of the rewritten notebook.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
