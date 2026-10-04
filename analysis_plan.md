@@ -2712,6 +2712,74 @@ No change to the cutoffs or the calls. No isotonic regression, temperature scali
 
 Section B6's counts for each tool's calls against the labels (sensitivity, specificity, precision, MCC and F1), and that 97% of the benign labels come from gnomAD. Not seen: any Brier score, reliability table or recalibration of the tools. The cells were run once on a synthetic outcome and synthetic labels to check that they run, and that output is not a result.
 
+## Results of the tool calibration, 2026-10-05
+
+### Order of work
+
+The design entry ("Calibration moved from the disagreement model to the two tools, 2026-10-05, design committed before running") was committed in `1315fad`. The cells were then added to the notebook, which was run twice with the two commands in the README, the second time on the first run's output. The two runs left the same file, byte for byte, and no cell raised an error or wrote a warning. The cells had been run once before on a synthetic outcome and synthetic labels, to check that they run. The numbers below are from the notebook as executed at `40d3c23`. That notebook no longer holds the disagreement model's Brier score and reliability plot, so it does not reproduce the figures of "Results of the supervisor revisions, 2026-10-04" for them. Those figures stay in that entry as a record of the run at `48ccda9`.
+
+### The three probabilities
+
+The variants are the 2,648 left after B4, 845 labelled pathogenic and 1,803 benign, so 32% are pathogenic. The Brier score of the baseline is 0.217.
+
+| Probability | Brier score | Brier skill | Mean predicted probability |
+|---|---|---|---|
+| AlphaMissense, as released | 0.182 | 0.165 | 0.405 |
+| AlphaMissense, recalibrated | 0.166 | 0.234 | 0.319 |
+| ESM1b, recalibrated | 0.178 | 0.182 | 0.319 |
+
+### Reliability
+
+For each of the ten bins of equal width, the number of variants, the number labelled pathogenic, the mean predicted probability and the share labelled pathogenic. Bins that no variant falls in are not listed.
+
+AlphaMissense, as released:
+
+| Bin | Variants | Labelled pathogenic | Mean predicted probability | Share labelled pathogenic |
+|---|---|---|---|---|
+| 0.0 to 0.1 | 551 | 38 | 0.079 | 0.069 |
+| 0.1 to 0.2 | 606 | 76 | 0.140 | 0.125 |
+| 0.2 to 0.3 | 230 | 57 | 0.244 | 0.248 |
+| 0.3 to 0.4 | 163 | 59 | 0.348 | 0.362 |
+| 0.4 to 0.5 | 148 | 53 | 0.447 | 0.358 |
+| 0.5 to 0.6 | 131 | 46 | 0.551 | 0.351 |
+| 0.6 to 0.7 | 126 | 72 | 0.651 | 0.571 |
+| 0.7 to 0.8 | 150 | 83 | 0.751 | 0.553 |
+| 0.8 to 0.9 | 206 | 125 | 0.856 | 0.607 |
+| 0.9 to 1.0 | 337 | 236 | 0.955 | 0.700 |
+
+AlphaMissense, recalibrated:
+
+| Bin | Variants | Labelled pathogenic | Mean predicted probability | Share labelled pathogenic |
+|---|---|---|---|---|
+| 0.0 to 0.1 | 2 | 0 | 0.100 | 0.000 |
+| 0.1 to 0.2 | 1351 | 164 | 0.133 | 0.121 |
+| 0.2 to 0.3 | 254 | 84 | 0.248 | 0.331 |
+| 0.3 to 0.4 | 169 | 59 | 0.349 | 0.349 |
+| 0.4 to 0.5 | 150 | 80 | 0.450 | 0.533 |
+| 0.5 to 0.6 | 171 | 91 | 0.552 | 0.532 |
+| 0.6 to 0.7 | 288 | 185 | 0.659 | 0.642 |
+| 0.7 to 0.8 | 263 | 182 | 0.730 | 0.692 |
+
+ESM1b, recalibrated:
+
+| Bin | Variants | Labelled pathogenic | Mean predicted probability | Share labelled pathogenic |
+|---|---|---|---|---|
+| 0.0 to 0.1 | 350 | 22 | 0.076 | 0.063 |
+| 0.1 to 0.2 | 648 | 94 | 0.141 | 0.145 |
+| 0.2 to 0.3 | 362 | 80 | 0.249 | 0.221 |
+| 0.3 to 0.4 | 384 | 148 | 0.349 | 0.385 |
+| 0.4 to 0.5 | 344 | 156 | 0.449 | 0.453 |
+| 0.5 to 0.6 | 255 | 148 | 0.548 | 0.580 |
+| 0.6 to 0.7 | 198 | 122 | 0.645 | 0.616 |
+| 0.7 to 0.8 | 84 | 57 | 0.743 | 0.679 |
+| 0.8 to 0.9 | 23 | 18 | 0.834 | 0.783 |
+
+### What it shows
+
+- The Brier score is lowest for AlphaMissense, recalibrated (0.166) and highest for AlphaMissense, as released (0.182). All three are below the baseline's 0.217. The differences between the tools are described, not tested.
+- AlphaMissense as released has a Brier score of 0.182 and a Brier skill of 0.165. After the logistic recalibration they are 0.166 and 0.234, so the recalibration lowers the Brier score by 0.016.
+- 97% of the benign labels come from gnomAD, and AlphaMissense was fine-tuned on population data. ESM1b's probabilities come from a mapping fitted to this dataset, so they show how well its score can be read as a probability here, and not that its released score is calibrated. None of this shows which tool is right.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
