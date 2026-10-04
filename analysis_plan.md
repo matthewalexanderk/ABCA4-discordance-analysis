@@ -2660,6 +2660,32 @@ No change to the pipeline, to k, to the candidate set or to any earlier result b
 
 From "Results of the supervisor revisions, 2026-10-04": which reference features were selected in which folds (`Consurf_score` and `MTR_score` in four folds each, the other three in none) and the k of each fold. The ranks, the mutual information scores and what removed a feature have not been seen. The cell was run once on a synthetic outcome and synthetic labels to check that it runs, and that output is not a result.
 
+## Results of the reference-feature table, 2026-10-04
+
+### Order of work
+
+The design entry ("Where the reference features fell, 2026-10-04, written before it runs") was committed in `c8afb46`. The cell was then added to section G1, and the notebook was rebuilt and run twice with the two commands in the README, the second time on the first run's output. The two runs left the same file, byte for byte, and no cell raised an error or wrote a warning. Every table of the earlier results entry still matches the notebook's output. The numbers below are from the notebook as executed at `8a42dc1`.
+
+### The table
+
+For each reference feature, its rank by mutual information in each of the five folds among the columns that fold's pipeline could use, and what happened to it: its place among the survivors (a number), or removal by the correlation filter (corr) or the VIF step (VIF). The folds' k were 5, 8, 8, 8, 8.
+
+| Feature | Rank by mutual information, folds 1 to 5 | Fate, folds 1 to 5 | Selected in |
+|---|---|---|---|
+| `DDmut_score` | 75, 74, 80, 24, 77 | 15, 13, 15, 9, 14 | no fold |
+| `Consurf_score` | 15, 8, 2, 17, 18 | 6, 5, 2, 7, 7 | folds 2, 3, 4, 5 |
+| `MTR_score` | 20, 12, 4, 15, 13 | 7, 6, 3, 5, 6 | folds 2, 3, 4, 5 |
+| `HH:1.50` | 81, 66, 69, 93, 82 | 17, 9, 12, 22, 18 | no fold |
+| `Envision_deltavolume` | 98, 79, 92, 66, 81 | VIF, VIF, VIF, VIF, 17 | no fold |
+
+### What it shows
+
+- `DDmut_score` was kept by both filters in every fold. It was left out because it fell outside the first k: it ranked 24th to 80th by mutual information, and k was 5 or 8.
+- `HH:1.50` was kept by both filters in every fold too, and ranked 66th to 93rd.
+- `Envision_deltavolume` was removed by the VIF step in four folds (1, 2, 3, 4) and was not selected in the other.
+- `Consurf_score` and `MTR_score` ranked 2nd to 20th. They were selected in folds 2, 3, 4, 5 and not in the fold where k was 5, where they were survivors 6 and 7.
+- The table describes what the pipeline did. Nothing was changed because of it. The deck and its speaker notes now say that the destabilisation result is not reproduced, and give the ranks, where they had said it was not supported.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
