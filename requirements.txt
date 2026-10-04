@@ -18,6 +18,9 @@ scikit-learn==1.9.1
 # The notebook does not import scipy, but scikit-learn's lbfgs solver runs on scipy.optimize,
 # so scipy's version can move the fitted coefficients.
 scipy==1.18.1
+# The notebook's bootstrap imports joblib directly to run its resamples in parallel. scikit-learn
+# depends on it too. Each resample has its own seed.
+joblib==1.6.0
 shap==0.52.0
 matplotlib==3.11.2
 
