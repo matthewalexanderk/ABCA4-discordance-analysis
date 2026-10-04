@@ -2382,6 +2382,157 @@ The commit before it, `3b4c5f6`, is tagged `v21-record`. It holds the state the 
 
 The declared-parameters block below governed `abca4_core.py` only. It is left as written, as the record of that design, and nothing checks it now. The notebook's settings are in the design entry of 2026-10-01, under "Settings".
 
+## Supervisor revisions, 2026-10-04, design committed before fitting
+
+### The instruction
+
+After a practice run of the talk, the supervisor asked for:
+- a feature-selection pipeline that starts from every eligible feature and runs inside each training split: mutual information with the outcome, a correlation filter at 0.90, VIF, selection of the top k, then scaling and the logistic regression. k is chosen by ROC-AUC in an inner cross-validation grouped by residue position, and position-grouped outer cross-validation evaluates the whole procedure;
+- a Brier score and calibration plot for the disagreement model;
+- more motivation on variants of uncertain significance, on the choice of the two tools and on the aim, and no more than three methodology slides.
+
+The aim and the outcome do not change. The slide-by-slide changes are presentation only and are not recorded here. The instruction also reverses the "no Brier score" line of the 2026-10-01 entry, for the disagreement model only.
+
+### What this entry changes in the design of 2026-10-01, and what it keeps
+
+Replaced for the revised model:
+- The five features chosen once, without the outcome, give way to the pipeline below, which learns from the outcome inside each training split.
+- "No inner search" becomes an inner search for k.
+- The coefficient bootstrap reruns the whole pipeline. Its ranges are exploratory, and no sign is called clear from them.
+- SHAP and ablation follow the features each fold model selected.
+- The features in the correlations follow the selection.
+- A Brier score and a calibration plot are reported for the disagreement model.
+
+Kept as they were: the cohort (237 variants, 40 AM-direction at 28 positions), the cutoffs and the strict AlphaMissense call, the outcome coding, the exclusion of gnomAD, L2 logistic regression with `l1_ratio=0`, `C=1.0`, balanced class weights and `max_iter=5000`, the five outer folds (`StratifiedGroupKFold`, grouped by position, shuffled, seed 42), the measures at 0.5, 1,000 bootstrap resamples with seed 42, section H (ECD1, post hoc) and the limitations count.
+
+The five-feature model of 2026-10-01 stays in the notebook as a labelled reference model. Its features are `DDmut_score`, `Consurf_score`, `MTR_score`, `HH:1.50` and `Envision_deltavolume`, chosen once from the cohort's feature values by the rule of that entry.
+
+### Candidate features
+
+The features table has 132 numeric feature columns besides `Variant`, `Significance`, `Source`, `Annotation` and `Position`. All 132 are candidates:
+- 66 packing counts `HH`, `PP` and `HP` at cutoffs from 1.5 to 12 Å;
+- 19 counts of one type of atom-atom contact around the wild-type residue (Arpeggio);
+- 19 `d_` columns, the same contact types as a difference between the mutant and wild-type environments;
+- 12 Envision columns (amino-acid pI, weight and volume, their differences, and PSIC scores);
+- 8 pharmacophore counts, mutant minus wild type (the table's sign is the reverse of the paper's; see section C);
+- 5 single-tool scores: `Consurf_score`, `MTR_score`, `IUPRED_score`, `ANCHOR_score`, `DDmut_score`;
+- 3 DEMASK columns.
+
+Excluded: the variant's name, its clinical label, its source database and its clinical annotation; `Position`, which is the grouping key for every split; the AlphaMissense and ESM1b scores and calls; and the outcome. Results are reported by these families. Some candidates come from other predictors (DDMut, DEMASK, Envision PSIC) or from population data (`MTR_score`), so a link between them and the direction of disagreement is read with that in mind (section I).
+
+### Feature types
+
+Mutual information is estimated differently for discrete and continuous columns. Columns were flagged for review if they are integer-valued with at most 10 distinct values in the features table (27 columns), or have at most 25 distinct values (20 more, 47 in all). Each flagged column was then classified from what it measures and from a check of the estimator, not from the threshold alone. The check is a comparison under shuffled labels: 60 draws of 190 rows with 32 randomly assigned positives, mean mutual information per column, seed 42.
+
+| Values | Columns | Discrete estimator | Continuous estimator |
+| --- | --- | --- | --- |
+| 2 to 3 | 9 | 0.0041 | 0.0095 |
+| 4 to 5 | 5 | 0.0082 | 0.0092 |
+| 6 to 10 | 13 | 0.0128 | 0.0094 |
+| 11 to 25 | 20 | 0.0346 | 0.0099 |
+
+The 85 columns outside the review set average 0.0098 with the continuous estimator. With labels that carry no information, a column with 11 to 25 values scores 3.5 times higher as discrete than as continuous, so it would take top ranks through estimator bias alone. Columns with 6 to 10 values score 1.4 times higher and columns with 2 to 3 values 0.4 times. This residual mismatch is kept and stated as a limitation. It is the cost of treating small counts as discrete.
+
+Small counts are estimated as discrete because the continuous estimator cannot separate identical values. It breaks ties with a small random noise, so its score depends on the seed. On the same rows and shuffled labels, the continuous score of the 27 count columns listed below varied across 20 seeds with an SD of 0.0101, about as large as the scores themselves, against 0.0013 for 20 ordinary continuous columns. The discrete estimator counts and has no random element, so its score does not move.
+
+Classification:
+- Discrete, 27 columns. Small counts, or small count differences, with at most 10 values: `Covalent`, `VDW`, `Hbond`, `WeakHbond`, `Carbonyl`, `WeakPolar`, `PI-PI`, `Carbon-PI`, `Cation-PI`, `Donor-PI`, `MetalSulphur-PI`, `Amide-Amide`, `Amide-Ring`; `d_Covalent`, `d_Carbonyl`, `d_Cation-PI`, `d_Donor-PI`, `d_MetalSulphur-PI`, `d_Amide-Amide`, `d_Amide-Ring`; `Pos`, `Neg`, `Acc`, `Don`, `Aro`, `Sul`, `Neutral`.
+- Continuous after review, 20 columns. `VDWClash`, `Ionic`, `Aromatic`, `Polar`, `d_VDW`, `d_Hbond`, `d_WeakHbond`, `d_Ionic`, `d_Polar`, `d_WeakPolar`, `d_PI-PI`, `d_Carbon-PI`, `Hydro` and `HP_1_50` are counts or count differences with 11 to 24 values. `Envision_AA1_pI`, `Envision_AA2_pI`, `Envision_AA1_weight`, `Envision_AA2_weight`, `Envision_AA1_volume` and `Envision_AA2_volume` hold one value per amino acid, so 18 to 20 values. All 20 are estimated as continuous because the discrete estimator is unreliable at this sample size.
+- Continuous, 85 columns. Everything else: the packing counts, scores and differences with many values.
+
+The classification is a fixed list in the notebook. It is not recomputed in any training split.
+
+### The pipeline
+
+On each training set, using its rows only:
+1. Replace missing values with the training median (the table has none, and the count is printed). Drop columns that are constant or not finite.
+2. Estimate each column's mutual information with the outcome using `mutual_info_classif`, one column at a time, with `random_state=42` and 3 neighbours (the default in scikit-learn 1.9.1). One call per column makes a score depend only on that column, the outcome, the column's type and the seed. A single call on the whole matrix did not: with shuffled labels, scores for the same column moved by up to 0.03 (median score 0.0035, maximum 0.067) when other columns were added, removed or reordered. The scores are computed once and reused in steps 3 and 5, never recomputed. Columns are ranked by decreasing score, and equal scores go in alphabetical order, ignoring case.
+3. Walk down the ranking and keep a column only if its absolute Pearson correlation with every column already kept is below 0.90.
+4. Calculate the VIF of the kept columns, with an intercept in each auxiliary regression but not as a column. While the highest VIF exceeds 10, drop that one column and recalculate. Equal highest values, which only exact collinearity gives, drop the lower-ranked column.
+5. Keep the first k survivors in the same ranking. This is a top-k by mutual information among the survivors, using the scores from step 2. It is tested against `SelectKBest` where scores are distinct, and `SelectKBest` itself is not called, because its tie rule favours later columns.
+6. Standardise with a scaler fitted on the training rows, then fit the logistic regression.
+
+### Choosing k
+
+The nominal grid is {1, 2, 3, 5, 8}. It is fixed here and not changed after any run. Inside each outer training set:
+- Steps 1 to 4 are run on that set and on each of its inner training splits. A k is feasible if it does not exceed the smallest survivor count among those runs. Infeasible values are not scored for that outer fold, and a table after the run lists them. The filter always keeps a column, so k = 1 is always feasible.
+- The inner folds are `StratifiedGroupKFold` with five folds, grouped by position, shuffled with seed 42. If an inner test fold lacks a class or holds fewer than 3 positive positions, that outer training set uses three inner folds. If a test fold still lacks a class, the run stops and reports it.
+- k is the feasible value with the highest mean inner ROC-AUC. Scores within 1e-12 of the best are equal, and the smaller k wins.
+
+The same rule applies inside every bootstrap resample and in the final model.
+
+### Evaluation
+
+The outer folds are those of 2026-10-01. ROC-AUC is the primary measure, set here before any run: its mean and SD over the five test folds. From the pooled out-of-fold calls and probabilities, the report gives average precision beside the prevalence, and precision, sensitivity, specificity, F1, MCC and balanced accuracy at 0.5. There is no accuracy.
+
+The Brier score is calculated on the pooled out-of-fold probabilities. Its baseline predicts, for each outer fold, the AM-direction share of that fold's training set for every variant in the fold's test set, and the baseline predictions are pooled and scored in the same way. Brier skill is one minus the model's score divided by the baseline's. A Brier score using the pooled prevalence of all 237 variants is shown as a descriptive figure only, since it uses the test labels.
+
+Calibration is shown as the mean predicted probability beside the prevalence, and a reliability plot with five bins of equal size by predicted probability, with the number of variants and positives in each bin. The plot pools the predictions of five different fold models. The probabilities concern AM-direction among the selected discordant variants, not clinical pathogenicity. Balanced class weights shift them, and a Brier score worse than its baseline says nothing about how well the model ranks. No recalibration is run. If one were proposed, it would be fitted on out-of-fold predictions inside each training set and scored on the held-out fold.
+
+### Reporting the selection
+
+For each outer fold the report gives the k chosen, the feasible values and the features selected with their families. Across folds it gives the selection frequency of each feature and the mean pairwise Jaccard similarity of the selected sets. The final model applies the same procedure to all 237 variants. It is reported separately from the fold models and is not the model that was evaluated.
+
+### Coefficient intervals
+
+The bootstrap draws residue positions with replacement, takes every variant at each drawn position, and runs the whole pipeline, including the inner search for k. The original position stays the group, so a duplicated position stays in one fold. There are 1,000 resamples with seed 42. A resample whose inner folds cannot be formed is counted and reported, not replaced. For each candidate feature the report gives the share of resamples that selected it, the share of those with a positive coefficient, and the 2.5th and 97.5th percentiles of its coefficient in two forms. The first uses only the resamples that selected the feature, so it conditions on selection. The second counts a resample that did not select it as 0, so it mixes selection frequency with coefficient size. Both are exploratory ranges. They are not selection-adjusted confidence intervals, and no significance or "clear sign" verdict comes from them. The signs predicted in the earlier entries stay for four features (`DDmut_score`, `Consurf_score`, `MTR_score`, `HH:1.50`), compared by sign share only.
+
+### SHAP
+
+Each fold model explains its own test fold, with that fold's scaled training data as the background. Values are pooled by feature name, with 0 where the feature was not in that fold's model. A 0 means the feature was not used, not that it had no effect. The pooled plot combines explanations from different fold models and is not independent evidence.
+
+### Ablation
+
+For a feature, S is the set of folds whose model selected it. For each fold in S the feature is dropped from that fold's selected set and the model is refitted without selecting again, and the change in held-out ROC-AUC is recorded. Folds outside S have no ablation for the feature and are left out of both the mean and the count. The table gives the size of S. The feature costs discrimination if the mean change over S is −0.02 or lower and the change is below zero in at least four folds, which needs S to hold at least four. A feature selected in fewer than four folds is reported as not assessable, and otherwise as showing no detectable contribution. A model of one feature has no features left after the drop and scores 0.5. As a secondary, descriptive check, a feature selected in at least four folds is removed from the candidate pool and the whole nested pipeline is rerun, with the change averaged over all five folds and labelled as such.
+
+### Correlations with each tool's score
+
+As before, on the 905 variants left after COSMIC, VUS and gnomAD are removed, with Spearman ρ against the AlphaMissense score and the negated ESM1b score and 1,000 bootstrap resamples of positions. The features are those in the final model plus any selected in at least three of the five folds. The features were chosen with the same data, so these correlations are exploratory and not independent confirmation.
+
+### Reference model and the comparison
+
+The reference model runs on the same outer folds with the same measures. The comparison states that the revised pipeline adds a model-selection step (mutual information and k, inside each fold), while the reference features were fixed without the outcome but after the earlier results had been seen. Differences over five folds are described and not tested.
+
+### Seed check
+
+Besides the folds, the only random element in the pipeline is the noise that breaks ties in the continuous mutual-information estimator. As a descriptive check, the nested evaluation is rerun with 1 and with 2 in place of 42 for that noise, with the folds, the bootstrap and everything else unchanged. The report gives each run's ROC-AUC (mean ± SD over folds) and the k and features selected in each fold, to show how far the results depend on the noise. Neither seed is used to choose a result, and the headline stays with seed 42.
+
+### Added context outside the design
+
+Two descriptive additions to section B use no model:
+- the number of variants from each database by label, with every percentage given with its denominator;
+- the number of the 812 ClinVar VUS, scored by both tools, that exactly one tool calls pathogenic at the cutoffs. VUS stay out of every cohort and every model, and the number says nothing about which call is right.
+
+The files do not say how the gnomAD benign labels were chosen or how a variant listed in several databases was assigned to one source. The notebook says so and uses the labels as supplied.
+
+### What counts as a result
+
+The primary quantity is the held-out ROC-AUC of the revised pipeline. Everything else is descriptive and is reported without p-values. Nothing in this entry is confirmatory.
+
+### Implementation
+
+- Functions in the notebook: `mutual_information`, `ranking`, `correlation_filter`, `variance_inflation`, `vif_prune`, `fit_filter`, `fit_model`, `inner_splits`, `choose_k`, `fit_pipeline`, `outer_fold`.
+- A notebook cell asserts: that mutual information is unchanged by the order and the set of columns; that the filter returns the same survivors for any column order; that recomputing the scores on the survivors equals reusing them; that the top-k equals `SelectKBest` where scores are distinct; that ties follow the alphabetical rule; that VIF matches `statsmodels`; that a case with fewer survivors than a nominal k leaves that k unscored; that changing the held-out labels changes nothing in a fold.
+- The bootstrap runs in parallel, with one seed per resample from `numpy.random.SeedSequence(42)`, so the result does not depend on the number of workers.
+- Expected run time of the notebook is minutes, not seconds.
+
+### Settings
+
+Seed 42; AlphaMissense cutoff 0.564; ESM1b cutoff −7.5; excluded sources COSMIC; excluded significance VUS; 132 candidate columns; 27 discrete columns; mutual information with 3 neighbours; correlation cutoff 0.90; VIF ceiling 10, with 1e10 treated as infinite; k grid {1, 2, 3, 5, 8}; five inner folds, three if an inner test fold lacks a class or holds fewer than 3 positive positions; tie tolerance 1e-12; C 1.0; balanced class weights; five outer folds; 1,000 bootstrap resamples for coefficients and for correlations; held-out threshold 0.5; five calibration bins; ablation rule −0.02 and four folds; seed check with noise seeds 1 and 2.
+
+### Already seen before this entry
+
+- Every result of 2026-10-01, including the five-feature model's held-out performance, coefficients, SHAP values and ablation.
+- The practice-run deck, the counts of variants by database and label, and the number of distinct values in each feature column.
+- Feature-only previews with shuffled or synthetic labels, never the outcome:
+  - the time one filter stage takes, and that about 67 of the 132 columns survive the correlation filter and about 54 the VIF step under shuffled or synthetic labels, so a k of 8 can be reached;
+  - the comparison of the two estimators in the table above;
+  - the spread of the continuous estimator across seeds on the 27 count columns;
+  - the movement of scores when one call is made on the whole matrix.
+- The tests listed above, run on synthetic labels with a planted link to two feature columns. They passed.
+
+No model has been fitted to the cohort's outcome under this design.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
