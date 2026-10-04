@@ -2533,6 +2533,107 @@ Seed 42; AlphaMissense cutoff 0.564; ESM1b cutoff −7.5; excluded sources COSMI
 
 No model has been fitted to the cohort's outcome under this design.
 
+## Results of the supervisor revisions, 2026-10-04
+
+### Order of work
+
+The design entry ("Supervisor revisions, 2026-10-04, design committed before fitting") was committed in `0646afa`. Before any model was fitted to the cohort's outcome, the functions of sections D and E were checked on synthetic data (random labels with a planted link to two columns), and the notebook's cells were run end to end once with the cohort's outcome and labels replaced by random ones, to find errors and time the cells. Nothing from that run is a result. The two cells that read the real labels in a new way (the percentages by source and the VUS calls) and the code that uses the outcome were then shown to the user, and run on approval. The first run stopped in B4 with a `NameError`, because `Markdown` was imported later in the notebook than the new cells used it. The import was moved to the setup cell and the notebook was run again. That run completed without errors in about nine and a half minutes on an 8-core machine. A warning that scikit-learn raises 240 times in the type check was then silenced with a filter limited to that message. The notebook was rebuilt from its cell files and run twice with the two commands in the README, the second time on the first run's output. The two runs left the same file, byte for byte, and no cell raised an error or wrote a warning. A full run takes about ten minutes. The numbers below are from the notebook as executed at `48ccda9`.
+
+### Cohort and candidate features
+
+The cohort is unchanged: 237 variants, 40 AM-direction and 197 ESM-direction, at 190 positions, 28 of them with an AM-direction variant. There are 132 candidate columns and no missing values. 47 were listed for review and 27 are estimated as discrete. With shuffled labels (60 draws of 190 rows with 32 positives) the discrete estimator scored the 20 reviewed columns with 11 to 25 values 3.5 times higher than the continuous estimator, columns with 6 to 10 values 1.4 times, 4 to 5 values 0.9 times and 2 to 3 values 0.4 times.
+
+### G1, held-out performance
+
+The pipeline's ROC-AUC is 0.648 ± 0.065 over the five test folds (0.639, 0.622, 0.638, 0.756, 0.583). The reference model, the five features of the 2026-10-01 entry on the same folds, gives 0.766 ± 0.115 (0.881, 0.781, 0.872, 0.667, 0.631), the numbers of that entry. The pipeline is higher in 1 of the five folds.
+
+| Measure | Reference model | Pipeline |
+|---|---|---|
+| ROC-AUC (primary) | 0.766 ± 0.115 | 0.648 ± 0.065 |
+| Average precision | 0.463 | 0.233 |
+| MCC | 0.312 | 0.136 |
+| Balanced accuracy | 0.698 | 0.590 |
+| F1 | 0.443 | 0.326 |
+| Precision | 0.329 | 0.228 |
+| Sensitivity | 0.675 | 0.575 |
+| Specificity | 0.721 | 0.604 |
+| TP / FP / TN / FN | 27 / 55 / 142 / 13 | 23 / 78 / 119 / 17 |
+| Brier score | 0.188 | 0.231 |
+| Brier skill against the fold baseline | −0.339 | −0.646 |
+| Mean predicted probability | 0.409 | 0.445 |
+
+The prevalence is 0.169. The Brier score of the fold baseline is 0.140, and 0.140 with the pooled prevalence (descriptive only). The pipeline's mean predicted probability is 0.445. In the five bins of the reliability plot the share of AM-direction variants runs 0.083, 0.062, 0.234, 0.213, 0.255 against mean predictions of 0.171, 0.319, 0.457, 0.564, 0.720, with 3 to 12 AM-direction variants per bin. Nothing was recalibrated.
+
+### Features and k
+
+The folds chose k = 5, 8, 8, 8 and 8, with 3, 3, 3, 5 and 3 inner folds, and every k was feasible (the fewest survivors in a fold were 52). 17 different features were selected across the folds. `Demask_log2f_var` and `ANCHOR_score` were selected in all five, `MTR_score` and `Consurf_score` in four and `Envision_AA1_PSIC` and `Demask_entropy` in three. The mean Jaccard similarity between two folds' sets is 0.37 (range 0.18 to 0.60). Of the reference model's five features, `Consurf_score` and `MTR_score` were selected in four folds each and `DDmut_score`, `HH:1.50` and `Envision_deltavolume` in none.
+
+### G2, coefficients
+
+The final model, fitted to all 237 variants, chose k = 8 and selected `Demask_log2f_var` (−0.102), `HH:11.50` (−0.012), `ANCHOR_score` (−0.590), `MTR_score` (+0.365), `Demask_entropy` (−1.136), `Consurf_score` (+0.032), `PP:9.50` (+0.241) and `Envision_AA1_PSIC` (−0.957). All 1,000 bootstrap samples formed inner folds. The most often selected candidates were `ANCHOR_score` (81.1%), `Demask_log2f_var` (78.1%), `MTR_score` (62.5%), `Consurf_score` (53.7%), `Envision_AA1_PSIC` (46.6%), `Demask_entropy` (42.6%), `IUPRED_score` (38.7%) and `DDmut_score` (22.1%). `DDmut_score` was selected in 22.1% of the samples and its coefficient was negative in 100% of them, which is consistent with the predicted sign. The coefficient of `MTR_score` was positive in 81.0% of the samples that selected it and that of `Consurf_score` in 33.5%, against a predicted positive sign. These are exploratory ranges and shares. They are not selection-adjusted confidence intervals, and no coefficient is called clear.
+
+### G3, SHAP
+
+Pooled over the five fold models, with 0 where a model did not use a feature, the mean |SHAP| in log-odds is `ANCHOR_score` 0.585, `Demask_entropy` 0.555, `Envision_AA1_PSIC` 0.421, `MTR_score` 0.280, `Consurf_score` 0.139 and `IUPRED_score` 0.121. The values equal each coefficient times the variant's distance from the training-fold average (largest difference 0.0e+00).
+
+### G4, ablation
+
+Four features were selected in at least four folds. `ANCHOR_score` (−0.091 on average over the 5 folds that selected it, lower in 4) and `MTR_score` (−0.026 on average over the 4 folds that selected it, lower in 4) meet the rule. `Demask_log2f_var` (+0.019, lower in 0 of 5) and `Consurf_score` (−0.006, lower in 2 of 4) show no detectable contribution. Features selected in fewer than four folds are not assessable. Removing a feature from the candidate pool and rerunning the nested pipeline changes the mean ROC-AUC over all five folds by −0.151 (`ANCHOR_score`), +0.005 (`Demask_log2f_var`), −0.086 (`Consurf_score`) and −0.065 (`MTR_score`).
+
+### G5, correlations with each tool's score
+
+They use the 905 variants outside gnomAD, at 577 positions, with 95% intervals from 1,000 bootstrap samples of positions. They are exploratory.
+
+| Feature | Selected in | ρ with AlphaMissense | ρ with ESM1b (negated) | Difference |
+|---|---|---|---|---|
+| `HH:11.50` | final model, 1 fold | +0.414 [+0.347, +0.484] | +0.349 [+0.276, +0.427] | +0.065 [−0.003, +0.129] |
+| `PP:9.50` | final model, 1 fold | +0.488 [+0.424, +0.548] | +0.347 [+0.271, +0.418] | +0.141 [+0.078, +0.201] |
+| `Envision_AA1_PSIC` | final model, 3 folds | +0.615 [+0.561, +0.663] | +0.547 [+0.489, +0.599] | +0.069 [+0.013, +0.122] |
+| `Demask_log2f_var` | final model, 5 folds | −0.458 [−0.529, −0.386] | −0.474 [−0.535, −0.405] | +0.016 [−0.040, +0.071] |
+| `Demask_entropy` | final model, 3 folds | −0.604 [−0.654, −0.547] | −0.475 [−0.535, −0.411] | −0.129 [−0.184, −0.074] |
+| `Consurf_score` | final model, 4 folds | −0.593 [−0.645, −0.535] | −0.499 [−0.559, −0.438] | −0.094 [−0.152, −0.030] |
+| `MTR_score` | final model, 4 folds | +0.030 [−0.052, +0.103] | +0.017 [−0.066, +0.097] | +0.013 [−0.059, +0.085] |
+| `ANCHOR_score` | final model, 5 folds | −0.022 [−0.102, +0.056] | −0.058 [−0.139, +0.019] | +0.036 [−0.029, +0.098] |
+
+### G6, the tie-breaking noise
+
+| Seed | ROC-AUC | k in each fold | Mean Jaccard similarity with the first run's folds |
+|---|---|---|---|
+| 42 | 0.648 ± 0.065 | 5, 8, 8, 8, 8 | 1.000 |
+| 1 | 0.658 ± 0.100 | 2, 8, 8, 8, 8 | 0.662 |
+| 2 | 0.579 ± 0.121 | 8, 1, 8, 8, 8 | 0.626 |
+
+### What the results support
+
+- Chosen inside each training split, the features give a held-out ROC-AUC of 0.648 ± 0.065, above 0.5 in every fold and below the reference model's 0.766 ± 0.115 in four of the five folds. The two are not a contest between equals. The pipeline includes the choice of features and of k, and the reference features were fixed after an earlier analysis of the same data had been seen.
+- The 2026-10-01 result that `DDmut_score` carries the model (G2, G3 and G4 of that entry) has no counterpart here. It is selected in 0 of the five folds and in 22.1% of the bootstrap samples, and the final model does not contain it.
+- The selection is unstable: 17 different features in five folds, a mean Jaccard similarity of 0.37, and a mean ROC-AUC of 0.579 to 0.658 across three seeds for the tie-breaking noise.
+- The probabilities are not calibrated (Brier score 0.231 against 0.140 for the fold baseline). That says nothing about how well the model ranks.
+- `ANCHOR_score` and `MTR_score` meet the ablation rule. Four features were selected in enough folds to be assessed, and the rule cannot be applied to the others.
+- Agreement of a bootstrap sign share with a predicted sign is consistent with the prediction. It is not confirmation, and no sign is called clear.
+
+### Compared with the 2026-10-01 entry
+
+| Quantity | 2026-10-01, five features chosen once | This revision, features chosen in each training split |
+|---|---|---|
+| Features | `DDmut_score`, `Consurf_score`, `MTR_score`, `HH:1.50`, `Envision_deltavolume` | 17 different features in five folds; 8 in the final model |
+| ROC-AUC, mean ± SD | 0.766 ± 0.115 | 0.648 ± 0.065 |
+| ROC-AUC by fold | 0.881, 0.781, 0.872, 0.667, 0.631 | 0.639, 0.622, 0.638, 0.756, 0.583 |
+| Average precision (prevalence 0.169) | 0.463 | 0.233 |
+| TP / FP / TN / FN | 27 / 55 / 142 / 13 | 23 / 78 / 119 / 17 |
+| Brier score | not reported | 0.231 (fold baseline 0.140) |
+| `DDmut_score` | G2 −1.118 [−1.791, −0.617]; mean \|SHAP\| 0.905; removed: −0.179, lower in 5 of 5 folds | selected in 0 of 5 folds and 22.1% of bootstrap samples; not in the final model |
+
+The reference model in the notebook reproduces the first column exactly (section G1), so the comparison above is between the same five folds.
+
+### H, ECD1, post hoc
+
+Unchanged: 35 of the 40 AM-direction variants, and 23 of ECD1's 52 positions against 5 of the 138 elsewhere.
+
+### B, added context outside the design
+
+The percentages by source and label are in B4. 1,803 benign labels: gnomAD 1,743 (96.7%), ClinVar 26, LOVD 20, Cornelis et al., 2022 14. Of the 812 VUS, 229 (28.2%) are called pathogenic by exactly one tool.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
