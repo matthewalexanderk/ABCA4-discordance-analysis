@@ -2634,6 +2634,32 @@ Unchanged: 35 of the 40 AM-direction variants, and 23 of ECD1's 52 positions aga
 
 The percentages by source and label are in B4. 1,803 benign labels: gnomAD 1,743 (96.7%), ClinVar 26, LOVD 20, Cornelis et al., 2022 14. Of the 812 VUS, 229 (28.2%) are called pathogenic by exactly one tool.
 
+## Where the reference features fell, 2026-10-04, written before it runs
+
+This entry fixes a table that section G1 of the notebook will gain, before the cell is added or run. The table is post hoc. It was prompted by a result already seen in "Results of the supervisor revisions, 2026-10-04": `DDmut_score`, the feature that carried the five-feature model of 2026-10-01, is selected in none of the five folds, and `HH:1.50` and `Envision_deltavolume` are not selected either. The notebook labels the table as written after the selection results had been seen, and nothing in it is confirmatory or pre-registered.
+
+### What the table shows
+
+For each outer fold and each of the reference model's five features:
+
+- the feature's rank by mutual information among the columns that fold's pipeline could use, and its mutual information;
+- what happened to it: its place among the survivors, or removal by the correlation filter (with the higher-ranked feature it was a near copy of, and their \|r\|), or removal by the VIF step;
+- the fold's k, and whether the feature was selected, which needs it to be among the first k survivors.
+
+A sentence written from the same table names the reference features selected in no fold.
+
+### How
+
+Nothing is fitted. The table reads the mutual information scores, the survivors and k that section E already computed for each fold. The correlation filter is rerun on each fold's training rows and ranking only to see which step removed a feature and which feature it was a near copy of.
+
+### Not done
+
+No change to the pipeline, to k, to the candidate set or to any earlier result because of what the table shows. No test, p-value or interval. No explanation of why a feature ranks where it does: the table says where a feature stood and what happened to it.
+
+### Already seen
+
+From "Results of the supervisor revisions, 2026-10-04": which reference features were selected in which folds (`Consurf_score` and `MTR_score` in four folds each, the other three in none) and the k of each fold. The ranks, the mutual information scores and what removed a feature have not been seen. The cell was run once on a synthetic outcome and synthetic labels to check that it runs, and that output is not a result.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
