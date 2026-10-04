@@ -11,23 +11,29 @@ database labels play no part in it, so nothing here shows which tool is right.
 ## The analysis
 
 `ABCA4_discordance_analysis.ipynb` is the whole analysis. It reads the data files listed below,
-imports no project code, and runs from the top in about 15 seconds. Its sections:
+imports no project code, and runs from the top in about ten minutes on an 8-core machine, almost
+all of it a bootstrap that repeats the whole feature selection 1,000 times in parallel. Its
+sections:
 
-- A. Background: ABCA4 and the two predictors
+- A. Background: ABCA4, variants of uncertain significance, and the two predictors
 - B. Data curation, from the annotated variants to the primary cohort
-- C. Features, grouped by what they measure
-- D. Feature selection, made without the outcome
-- E. Model and validation
+- C. Candidate features, in families by what they measure
+- D. Feature selection, made again inside every training split
+- E. Model and nested validation
 - F. Evaluation measures
-- G. Results: performance, coefficients, SHAP values, ablation, and correlations with each tool's
-  score
+- G. Results: performance and calibration, the features and k chosen in each fold, coefficients
+  with a bootstrap that repeats the selection, SHAP values, ablation, correlations with each
+  tool's score, and a check on the tie-breaking noise
 - H. ECD1, a post hoc description
 - I. Limitations
 
 `analysis_plan.md` records the design and the results, with dates. The notebook's design was
 committed before any model in it was fitted ("Single-notebook rebuild, 2026-10-01, design
-committed before fitting"), and its results are in "Results of the single-notebook rebuild,
-2026-10-01". The design was written after the earlier results had been seen, so it is a revised
+committed before fitting" and, for the feature selection that runs inside each training split,
+"Supervisor revisions, 2026-10-04, design committed before fitting"). The results are in "Results
+of the single-notebook rebuild, 2026-10-01" and "Results of the supervisor revisions,
+2026-10-04". The five features of the 2026-10-01 design stay in the notebook as a reference
+model. Both designs were written after earlier results had been seen, so each is a revised
 design. Read the plan alongside the notebook.
 
 ## Running it
@@ -49,7 +55,7 @@ The first nbconvert command runs the notebook without recording how long each ce
 second joins printed output that the kernel can split into pieces. With both, rerunning the
 unchanged notebook left the file byte-for-byte the same on the machine it was built on (macOS
 26.5.2, arm64, Python 3.12.11). It has not been checked on another platform. Every random step
-uses seed 42.
+uses seed 42, and the bootstrap gives each resample its own seed.
 
 ## Data
 
@@ -109,4 +115,4 @@ the top of the file, as the licence requires.
 ## Citing
 
 The analysis is unpublished. If you refer to it, cite this repository and note that its design
-was revised after the earlier results had been seen (analysis plan, 2026-10-01).
+was revised after the earlier results had been seen (analysis plan, 2026-10-01 and 2026-10-04).
