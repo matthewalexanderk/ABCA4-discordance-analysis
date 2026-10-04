@@ -21,9 +21,10 @@ sections:
 - D. Feature selection, made again inside every training split
 - E. Model and nested validation
 - F. Evaluation measures
-- G. Results: performance and calibration, the features and k chosen in each fold, coefficients
-  with a bootstrap that repeats the selection, SHAP values, ablation, correlations with each
-  tool's score, and a check on the tie-breaking noise
+- G. Results: performance, the features and k chosen in each fold, coefficients with a bootstrap
+  that repeats the selection, SHAP values, ablation, correlations with each tool's score, a check
+  on the tie-breaking noise, and the Brier score and calibration of the two tools against the
+  labels
 - H. ECD1, a post hoc description
 - I. Limitations
 
@@ -34,7 +35,10 @@ committed before fitting" and, for the feature selection that runs inside each t
 of the single-notebook rebuild, 2026-10-01" and "Results of the supervisor revisions,
 2026-10-04". The five features of the 2026-10-01 design stay in the notebook as a reference
 model. Both designs were written after earlier results had been seen, so each is a revised
-design. Read the plan alongside the notebook.
+design. The Brier score and calibration, which the 2026-10-04 design gave to the disagreement
+model, moved to the two tools in section G7 ("Calibration moved from the disagreement model to the
+two tools, 2026-10-05, design committed before running"; results in "Results of the tool
+calibration, 2026-10-05"). Read the plan alongside the notebook.
 
 ## Running it
 
