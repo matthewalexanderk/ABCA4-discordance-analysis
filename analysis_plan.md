@@ -2686,6 +2686,32 @@ For each reference feature, its rank by mutual information in each of the five f
 - `Consurf_score` and `MTR_score` ranked 2nd to 20th. They were selected in folds 2, 3, 4, 5 and not in the fold where k was 5, where they were survivors 6 and 7.
 - The table describes what the pipeline did. Nothing was changed because of it. The deck and its speaker notes now say that the destabilisation result is not reproduced, and give the ranks, where they had said it was not supported.
 
+## Calibration moved from the disagreement model to the two tools, 2026-10-05, design committed before running
+
+The supervisor replied that calibration analysis is only relevant to a variant effect predictor, and that the disagreement model is not one. This entry moves the Brier score and the reliability plot from the disagreement model, where "Supervisor revisions, 2026-10-04, design committed before fitting" put them, to AlphaMissense and ESM1b against the database labels. It is committed before the new cells are added or run. The older entries are not edited. Nothing here changes the cohort, the outcome, the cutoffs or the model.
+
+### Removed for the disagreement model
+
+The Brier score, its fold-wise baseline and Brier skill, the mean predicted probability and the reliability plot, with the two Background paragraphs on them in section F, the performance rows and the calibration cells of section G1, the paragraph on probabilities in section I, and the sentence in section E that pointed to section G for the calibration. The Brier figures in "Results of the supervisor revisions, 2026-10-04" were produced by the notebook at `48ccda9` and `8a42dc1`. The notebook after this change no longer reproduces them, and they stay in that entry as a record of that run. The pipeline's probabilities are still shifted by the balanced class weights, as section E says. They are no longer examined.
+
+### Added: section G7, the two tools against the labels
+
+The variants are the 2,648 left after COSMIC and VUS are removed (B4), concordant or not. The outcome is the database label, pathogenic = 1 and benign = 0. It is not the direction of disagreement.
+
+- Scores: AlphaMissense as released, which is released as an approximate probability of pathogenicity; AlphaMissense after a logistic recalibration; and ESM1b after the same recalibration. ESM1b's score is a log-likelihood ratio with no probability scale, so it is not scored as released.
+- Recalibration: the score is standardised, then fitted with the logistic regression of section E (`C=1.0`, `l1_ratio=0`) on that one feature, with no class weights because they would shift the probabilities. The folds are five `StratifiedGroupKFold` folds grouped by residue position, seed 42, so each variant's probability comes from a fit that did not see its position. The documentation of the installed scikit-learn (1.9.1) describes a logistic regression of this kind as Platt's method. The supervisor named the two tools as the target and did not specify a mapping, so the logistic recalibration is a design choice made here, with the scores used as released and the fitted slope carrying ESM1b's direction.
+- Baseline: for each test fold, the share labelled pathogenic in its training folds. Brier skill is one minus a score's Brier score divided by the baseline's.
+- Measures: the Brier score, Brier skill and mean predicted probability of each of the three probabilities; a reliability table with ten bins of equal width, giving the number of variants in each, checked against `sklearn.calibration.calibration_curve`; and a figure with the three reliability curves and the distribution of the predictions.
+- The caveat, written from the counts: the share of benign labels that come from gnomAD, that AlphaMissense was fine-tuned on population data, that ESM1b's probabilities come from a mapping fitted to this dataset, and that none of this shows which tool is right.
+
+### Not done
+
+No change to the cutoffs or the calls. No isotonic regression, temperature scaling or published ClinGen mapping. No decision threshold chosen from the probabilities. No test or interval on the Brier scores. No claim about which tool is better, and no Brier score for the disagreement model. The recalibrated probabilities are used nowhere else in the notebook.
+
+### Already seen
+
+Section B6's counts for each tool's calls against the labels (sensitivity, specificity, precision, MCC and F1), and that 97% of the benign labels come from gnomAD. Not seen: any Brier score, reliability table or recalibration of the tools. The cells were run once on a synthetic outcome and synthetic labels to check that they run, and that output is not a result.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
