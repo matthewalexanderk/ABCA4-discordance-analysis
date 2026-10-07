@@ -1,6 +1,6 @@
 # ABCA4 analysis: review and reproduction
 
-The complete scientific analysis is in **ABCA4_discordance_analysis_reviewable.ipynb**. Its HTML export provides the same explanations, executable code and saved outputs for reading without Jupyter. The PowerPoint and SPEAKER_NOTES.md contain the same 24 slides and spoken explanations. The notebook is the authoritative scientific source.
+The complete scientific analysis is in **ABCA4_discordance_analysis_reviewable.ipynb**. Its HTML export provides the same explanations, executable code and saved outputs for reading without Jupyter. The current PowerPoint is `ABCA4_AMvsESM_Matthew_original_table_exact.pptx`; it and SPEAKER_NOTES.md contain the same 24 slides and spoken explanations. The notebook is the authoritative scientific source.
 
 The outcome remains disagreement direction: **AlphaMissense-only = 1; ESM1b-only = 0**. It does not determine clinical pathogenicity, resolve VUS or identify which tool is correct.
 
@@ -54,7 +54,7 @@ Raw-tool curves use 2,648 reference-labelled variants: AM ROC-AUC/AP 0.799/0.622
 | Presentation and notes | 24 slides, three substantive methodology slides; all slides rendered and individually inspected; editable tables/charts checked; embedded notes match separate notes |
 | Design preservation | Twelve unaffected slides are pixel-identical to the imported source renders; existing layout, artwork, theme and typography retained |
 | Clean execution and portability | Working notebook executes without cell errors; extracted delivery is checked in a separate clean kernel |
-| Protect checkpoints and Git | Original notebook, decks, README, requirements and analysis plan unchanged; no commit or push |
+| Protect checkpoints | Original notebook, decks, root README, requirements and analysis plan unchanged |
 
 The notes contain 1,854 words, approximately 14.3 minutes at 130 words/minute. Pause and rehearsal time are additional. Slides were checked through rendering and package validation, not by opening Microsoft PowerPoint.
 
@@ -75,3 +75,5 @@ The notes contain 1,854 words, approximately 14.3 minutes at 130 words/minute. P
 - Kept the original files and frozen fitted settings intact. No favourable seed, larger search budget or additional fitting was introduced for this reorganisation.
 
 Detailed execution and validation records are retained privately in the working project. They are not required to understand the scientific analysis.
+
+- Restored the original title and its formatting, then restored the original native source table on slide 5, including its PowerPoint style reference. Only the verified non-COSMIC total label and counts were changed in that table. Scientific results and speaker notes remain unchanged. The earlier delivery archive predates these presentation corrections; use the current PowerPoint named above.
