@@ -1,0 +1,19 @@
+{
+  "AF-P78363-F1-model_v6.pdb": {
+    "accessed_utc": "2026-09-21T05:37:55Z",
+    "bytes": 1478573,
+    "model_created": "2025-08-01T00:00:00Z",
+    "model_version": 6,
+    "note": "AlphaFold predicted structure. Per-residue pLDDT is the B-factor column of the CA atoms; used to test whether the ECD1 finding is an artefact of model confidence.",
+    "sha256": "9a868da84b732581609f0465a888fd7cdc69ce7112f2e8854462f7a9d1039e4a",
+    "uniprot_range": "1-2273",
+    "url": "https://alphafold.ebi.ac.uk/files/AF-P78363-F1-model_v6.pdb"
+  },
+  "uniprot_P78363.json": {
+    "accessed_utc": "2026-09-21T05:37:48Z",
+    "bytes": 6213,
+    "note": "UniProt entry: topological domains, transmembrane helices, ABC transporter domains, regions and sequence length. Source of the ECD1/ECD2/NBD boundaries.",
+    "sha256": "58cb12390311f182c7bff609d4b9fa94eeeb877bb1e572a8c9a659fe2f88ac84",
+    "url": "https://rest.uniprot.org/uniprotkb/P78363.json?fields=ft_topo_dom,ft_transmem,ft_domain,ft_region,length"
+  }
+}
