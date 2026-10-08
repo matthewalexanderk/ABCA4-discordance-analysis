@@ -2816,6 +2816,176 @@ No change to the selection steps, the thresholds, the grid of k, the folds, the 
 
 The results of the notebook at `40d3c23`; the behaviour of the VIF functions on synthetic matrices; and the absence of a failed inversion in the main nested evaluation. Not seen: any output of the rewritten notebook.
 
+## Joint subset and model search, ECD1 as a candidate, family ablation and raw tool ranking, 2026-10-07, specification written before the run and recorded after it
+
+Later instructions from the supervisor, relayed to the author by 2026-10-07, replaced parts of the design in "Supervisor revisions, 2026-10-04, design committed before fitting". They asked for a comparison of L1, L2, elastic-net and unpenalised logistic regression, an investigation of history-based feature selection, ECD1 membership as an eligible predictor, ablation by biological family, a fuller reading of the SHAP plot, and raw-score ROC and precision-recall curves for the two tools in place of the Brier score and calibration of "Calibration moved from the disagreement model to the two tools, 2026-10-05, design committed before running".
+
+The specification was written on 2026-10-07 before any fit. `revision_planning_2026-10-05/design_stage_2026-10-07/ANALYSIS_SPEC.md` has a file time of 01:20, the module that implements it 09:27 and the saved fits 09:31 to 09:45. It was not committed before the run. This entry therefore lacks the property that the entries titled "design committed before running" have. It records the design afterwards, from that file, and the settings recorded for the run (`results/RUN_MANIFEST.json`) agree with it. The code, the saved fits and the report were committed in `738a5ae`.
+
+### What it replaces
+
+- The choice of features. The earlier design ranked the 132 candidates by mutual information inside each training set, filtered them by correlation and VIF, and kept the first k. The new design searches over subsets of 1, 2, 3, 5 or 8 of 133 candidates. The correlation and VIF filters act inside each proposed subset, and mutual information only decides which of two correlated inputs is kept first. It is no longer a shortlist.
+- The model. L2 logistic regression with C = 1 becomes ten configurations, chosen together with the subset.
+- The candidates. `ECD1_membership` is added to the 132 numeric columns. ECD1 was identified by looking at where the AlphaMissense-only variants of this dataset fall ("ECD1, a post hoc description, 2026-10-01, written before it runs"), so its inclusion is informed by the same data that the models are evaluated on.
+- The ablation. Removing single features becomes removing whole families.
+- The two tools against the labels. The logistic recalibration, the Brier score and the reliability plot become ROC-AUC and average precision of the raw scores.
+- The uncertainty. The bootstrap that repeated the whole selection, with its selection frequencies, sign shares and percentile ranges for coefficients, is not repeated. Ranges for performance are taken from the saved held-out predictions with the predictions held fixed.
+
+### The candidates
+
+133 columns: the 132 numeric feature columns of `ABCA4_mutations_annotated_with_features.csv` and `ECD1_membership`, which is 1 for residues 43 to 646 of the canonical ABCA4 sequence (UniProt P78363) and 0 elsewhere, both ends included, from the cached UniProt annotation. ECD1 is eligible and is not forced into any fit. Not candidates: `Variant`, `Significance`, `Source`, `Annotation`, `Position`, the AlphaMissense and ESM1b scores and calls, and the outcome.
+
+Seven families partition the candidates. They were assigned from column names and meanings before any fit: structural environment and stability (105 columns), amino-acid physicochemical properties (17), evolutionary sequence context (6), predicted disorder and binding (2), empirical substitution effects (1), human population constraint (1) and domain membership (1).
+
+### Inside every training set
+
+Everything below is fitted on the training rows only.
+
+1. Missing values are filled with the training medians. Columns that are all missing, constant or not finite are dropped.
+2. Mutual information with the outcome is estimated one column at a time (`mutual_info_classif`, three neighbours, seed 42). The 27 named small-count columns and ECD1 are treated as discrete.
+3. For a proposed subset, its usable columns are ordered by mutual information, ties by name with case ignored. A column is kept only if its absolute Pearson correlation with every column already kept is below 0.90.
+4. While the highest VIF exceeds 10, the one column with the highest VIF is removed (a tie removes the later column in that order) and the VIFs are recalculated. The intercept is not a candidate. If the correlation matrix cannot be inverted, each VIF comes from its own regression, so that only columns the others explain exactly are infinite.
+5. The kept columns are standardised and the logistic regression is fitted. If every proposed column is unusable, the model predicts a constant and its ROC-AUC is 0.5.
+
+### The search
+
+A search over masks of the candidates, bounded in advance. Each of the 133 columns is scored alone. Then 40 multi-column masks are scored, with sizes cycling through 2, 3, 5 and 8. Then come four rounds in which a random forest (100 trees, depth 5, at least 2 samples per leaf) trained on the masks already scored ranks 500 random proposals, and the ten best unevaluated masks are scored. A search scores at most 133 + 40 + 4 × 10 = 213 masks. The forest is a search device and not the model of the outcome. A mask's score is its best mean inner ROC-AUC over the ten configurations. There is no early stopping and no restart, and the search is not extended after the results are seen. The history starts again for each outer training set, each family removal and the final fit. The seed is 42.
+
+### The models
+
+Ten configurations, all with balanced class weights, an unpenalised intercept, `max_iter=10000`, `tol=1e-6` and seed 42: L1 (solver saga), L2 (lbfgs) and elastic net (saga, `l1_ratio=0.5`), each at C = 0.1, 1 and 10, and an unpenalised model (lbfgs, C = infinity). A fit that does not converge, raises an error or gives a coefficient or prediction that is not finite is a failed fit, and the candidate it belongs to is not scored. No solver or C is changed after a failure.
+
+### Selection and evaluation
+
+Five outer folds (`StratifiedGroupKFold`, seed 42, grouped by residue position). Inside each outer training set, five inner folds grouped by position if every inner part holds both classes and every validation part holds at least three AlphaMissense-only positions, otherwise three. A subset and a configuration are chosen together by the highest mean inner ROC-AUC, computed from `predict_proba`. Scores within 1e-12 of the best go to the smaller subset, then to the order L2, elastic net, L1, unpenalised, then to the smaller C. This joint choice is the primary result. The best subset for each penalty is also taken from the same search histories and evaluated on the same outer folds. Those four rows are descriptive, and the outer scores do not choose a penalty. The chosen subset and configuration are refitted on the outer training set and scored on its held-out positions.
+
+The measures are ROC-AUC per fold (mean and sample SD), average precision from the pooled held-out probabilities beside the prevalence, and precision, sensitivity, specificity, F1, MCC and balanced accuracy from the pooled calls at 0.5. A separate search on all 237 variants gives the final model. It has no evaluation estimate.
+
+### Descriptive analyses
+
+- Held-out SHAP. Each fold's model explains its own held-out fold, with that fold's training rows as the background. An input the model did not use contributes zero.
+- Family ablation. The candidates of one family are removed and the whole nested search is repeated on the same outer folds. The difference in ROC-AUC (reduced minus complete) is reported per fold with its mean and SD, with the change in average precision. No verdict such as "no detectable contribution" is given.
+- Ranges from the held-out predictions. 1,000 resamples of residue positions (seed 42) of the saved out-of-fold predictions, for each procedure, each family removal and the paired differences. The predictions are held fixed, so the ranges leave out refitting and selection. They are not confidence intervals and are not used to declare a winner.
+- The two tools against the reference labels. ROC-AUC and average precision of the raw AlphaMissense score and of the negated raw ESM1b score on the 2,648 labelled variants. No mapping is fitted.
+
+### Not done
+
+No change to the cohort, the outcome, the cutoffs, the folds or the seed. No search over seeds, no larger search budget and no extension of the search after the results are seen. No repeat of the ablation of single features of the earlier notebook, including `DDmut_score`. No bootstrap that repeats the whole search, so no interval for a coefficient and no selection frequency from resamples. No Brier score, reliability plot or fitted mapping from a score to a probability.
+
+### Already seen
+
+The results of the earlier design (ROC-AUC 0.648 ± 0.065 for the mutual-information top-k pipeline), and the counts that put 35 of the 40 AlphaMissense-only variants, at 23 of the 28 positions, in ECD1, which is why ECD1 is a candidate. The selector and the grid of C were open choices when the specification was written. It records the search above and C of 0.1, 1 and 10 as recommended defaults, and the run used them. Not seen: any output of the new procedure.
+
+## Results of the joint subset and model search, 2026-10-07
+
+### Order of work
+
+The specification of "Joint subset and model search, ECD1 as a candidate, family ablation and raw tool ranking, 2026-10-07, specification written before the run and recorded after it" was followed by the code, which was run on 2026-10-07 (the saved fits are dated 09:31 to 09:45) with the settings in `results/RUN_MANIFEST.json`. The notebook `ABCA4_discordance_analysis_reviewable.ipynb` holds the scientific functions inline, checks the saved fits against their hashes and rebuilds the report from them. It was committed with the saved fits and the report in `738a5ae`. The numbers below are those of the tables in `revision_planning_2026-10-05/implementation_2026-10-07/report/` at that commit. The checks reported with the delivery are listed in `deliverables/START_HERE.md`; they were not repeated for this entry. The cohort is the one of the earlier entries: 237 variants at 190 positions, 40 AlphaMissense-only variants at 28 positions and 197 ESM1b-only variants.
+
+### Held-out performance
+
+Joint selection: mean ROC-AUC 0.833 (SD 0.090); the five folds scored 0.745, 0.978, 0.798, 0.853, 0.788. Average precision 0.559 against a prevalence of 0.169. At 0.5 the pooled calls gave TP 35, FP 33, TN 164 and FN 5, with:
+
+| Measure | Joint selection |
+|---|---|
+| Precision | 0.515 |
+| Sensitivity | 0.875 |
+| Specificity | 0.832 |
+| F1 | 0.648 |
+| MCC | 0.586 |
+| Balanced accuracy | 0.854 |
+
+The same search histories give the best subset for each penalty. These rows are descriptive.
+
+| Procedure | ROC-AUC, mean ± SD | Average precision |
+|---|---|---|
+| Joint selection | 0.833 ± 0.090 | 0.559 |
+| L1 only | 0.833 ± 0.090 | 0.548 |
+| L2 only | 0.816 ± 0.062 | 0.541 |
+| Elastic net only | 0.833 ± 0.090 | 0.555 |
+| Unpenalised only | 0.797 ± 0.054 | 0.492 |
+
+On the same cohort and folds the earlier design gave a ROC-AUC of 0.648 ± 0.065. The two differ in the candidates, the search and the models, and this entry does not attribute the difference to any one of them.
+
+### What each fold chose
+
+| Fold | Configuration | C | Inner ROC-AUC | Outer ROC-AUC | Proposed / retained / active inputs |
+|---|---|---|---|---|---|
+| 1 | elastic net | 1 | 0.891 | 0.745 | 3 / 3 / 3 |
+| 2 | L1 | 0.1 | 0.875 | 0.978 | 8 / 8 / 2 |
+| 3 | L1 | 0.1 | 0.916 | 0.798 | 8 / 8 / 3 |
+| 4 | L2 | 0.1 | 0.910 | 0.853 | 5 / 5 / 5 |
+| 5 | L2 | 1 | 0.926 | 0.788 | 5 / 5 / 5 |
+
+Retained inputs are those that passed the correlation and VIF filters. Active inputs have a nonzero coefficient. Across the five folds, 20 different inputs were retained, and the mean pairwise Jaccard similarity of the retained sets is 0.21.
+
+`ECD1_membership` ranked 3, 13, 8, 1, 3 by mutual information in the five folds. It was retained and active in all five, with a positive coefficient of 1.03 to 1.68 per training SD. `DDmut_score` ranked 76, 75, 81, 25, 78. It was retained and active in fold 2 only, with a coefficient of −0.48 per training SD.
+
+### The separate full-cohort fit
+
+Elastic net, C = 1, `l1_ratio=0.5`. Five inputs were retained (ECD1_membership, Don, VDWClash, d_Proximal, d_MetalSulphur-PI) and four have nonzero coefficients (per training SD): ECD1_membership 1.71, Don −0.93, VDWClash 0.55, d_Proximal 0.49. d_MetalSulphur-PI is retained with a coefficient of zero. This fit has no evaluation estimate.
+
+### Family ablation
+
+The complete set scored 0.833. Each row removes one family and repeats the whole nested search. The difference is reduced minus complete.
+
+| Family removed | Candidates removed | Reduced ROC-AUC | Mean difference | SD of the five fold differences | Reduced average precision |
+|---|---|---|---|---|---|
+| Domain membership | 1 | 0.760 | −0.072 | 0.169 | 0.549 |
+| Empirical substitution effects | 1 | 0.852 | +0.019 | 0.087 | 0.598 |
+| Evolutionary sequence context | 6 | 0.852 | +0.019 | 0.071 | 0.599 |
+| Human population constraint | 1 | 0.859 | +0.027 | 0.081 | 0.636 |
+| Predicted disorder and binding | 2 | 0.861 | +0.028 | 0.064 | 0.570 |
+| Structural environment and stability | 105 | 0.876 | +0.043 | 0.039 | 0.572 |
+| Amino-acid physicochemical properties | 17 | 0.882 | +0.049 | 0.070 | 0.620 |
+
+The differences by fold when the domain family was removed were: fold 1 +0.145, fold 2 −0.166, fold 3 +0.067, fold 4 −0.247, fold 5 −0.160.
+
+### Ranges that hold the predictions fixed
+
+1,000 resamples of residue positions of the saved held-out predictions, 2.5th to 97.5th percentile. They leave out refitting and selection.
+
+- Joint selection: ROC-AUC 0.719 to 0.900; average precision 0.306 to 0.749.
+- Without the domain family minus joint selection, ROC-AUC: −0.162 to +0.037.
+- Without the amino-acid physicochemical family minus joint selection, ROC-AUC: +0.005 to +0.101.
+
+### Held-out SHAP
+
+Mean absolute SHAP value over all 237 held-out variants, in log-odds of the AlphaMissense-only direction. Positive values favour that direction.
+
+| Input | Family | Folds with a nonzero coefficient | Mean absolute SHAP |
+|---|---|---|---|
+| ECD1_membership | Domain membership | 5 | 1.222 |
+| HP:7.00 | Structural environment and stability | 2 | 0.112 |
+| Aro | Amino-acid physicochemical properties | 2 | 0.087 |
+| DDmut_score | Structural environment and stability | 1 | 0.083 |
+| d_Covalent | Structural environment and stability | 2 | 0.058 |
+
+### The two tools against the reference labels
+
+The 2,648 labelled variants, 845 labelled pathogenic (prevalence 0.319). Raw scores, with ESM1b negated so that a higher score means more likely pathogenic.
+
+| Tool | ROC-AUC | Average precision |
+|---|---|---|
+| AlphaMissense | 0.799 | 0.622 |
+| ESM1b | 0.764 | 0.576 |
+
+### What it shows
+
+- The held-out ROC-AUC is 0.833 with a fold SD of 0.090. The folds run from 0.745 to 0.978 and each holds few AlphaMissense-only variants, so the mean is imprecise. At 0.5, 35 of the 40 AlphaMissense-only variants and 164 of the 197 ESM1b-only variants are called correctly.
+- The four penalty rows lie between 0.797 and 0.833. They share search histories, their differences are small against the fold SD, and no penalty is chosen from them.
+- ECD1 is the one input in every fold's model. Its mean absolute SHAP value is 1.22, about 11 times that of the next input. Removing it lowers the mean ROC-AUC by 0.072 (to 0.760), but the range of that difference with the predictions held fixed runs from −0.162 to +0.037, which leaves out the search, and the model without ECD1 scored higher in folds 1 and 3. The fitted models rely on ECD1, and these data do not show that held-out discrimination needs it.
+- Removing any one of the other six families raised the mean ROC-AUC (by 0.019 to 0.049). That does not show that those features are harmful or irrelevant: the search re-selects, the families differ greatly in size and inputs can stand in for one another.
+- Apart from ECD1 the retained inputs change from fold to fold. `DDmut_score` was in the chosen subset of one fold only, where it was retained and active.
+- ECD1 was identified by looking at this dataset, so everything about it is exploratory. Position-grouped nested cross-validation keeps held-out positions out of every fit, but it cannot undo a choice that was informed by the same data. Independent variants are needed.
+- The scores of the two tools describe these reference labels, 97% of whose benign labels come from gnomAD, and say nothing about which tool is right.
+
+## Outcome of the VIF repair and the self-contained notebook text, 2026-10-05, not installed
+
+The entry "Self-contained notebook text and a repair of the VIF fallback, 2026-10-05, design committed before running" (`03c1bae`) planned a rewrite of the notebook at the root of the repository. The rewrite was built and run on a copy that was not committed. Two runs of the copy left the same file, and every code cell whose source was unchanged gave the same output as the notebook at `40d3c23`, so the repair changed no number reported there. The copy was not installed, because the design of "Joint subset and model search, ECD1 as a candidate, family ablation and raw tool ranking, 2026-10-07, specification written before the run and recorded after it" replaced the selection that the root notebook implements. The root notebook stays at `40d3c23` as the record of the earlier design and still holds the old fallback.
+
+The notebook of the new design has its own handling of a singular correlation matrix, covered by synthetic tests. A re-run of the earlier pipeline with the repaired filters on the same cohort and outer folds gave a ROC-AUC of 0.647700 ± 0.064808 and an average precision of 0.232851 (`deliverables/PRIVATE_COMPARISON.md` at `738a5ae`). These round to the values recorded at `40d3c23`, 0.648 ± 0.065 and 0.233.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
