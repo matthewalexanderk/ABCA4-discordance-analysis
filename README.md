@@ -10,56 +10,58 @@ database labels play no part in it, so nothing here shows which tool is right.
 
 ## The analysis
 
-`ABCA4_discordance_analysis.ipynb` is the whole analysis. It reads the data files listed below,
-imports no project code, and runs from the top in about ten minutes on an 8-core machine, almost
-all of it a bootstrap that repeats the whole feature selection 1,000 times in parallel. Its
-sections:
+The analysis is
+`revision_planning_2026-10-05/implementation_2026-10-07/ABCA4_discordance_analysis_reviewable.ipynb`.
+It imports no project code. `deliverables/ABCA4_discordance_analysis_reviewable.html` beside it is
+a reading view of the same notebook, with the long code blocks folded away, and
+`deliverables/START_HERE.md` describes the delivery and how to run it. The sections:
 
-- A. Background: ABCA4, variants of uncertain significance, and the two predictors
+- A. Background: ABCA4, variants of uncertain significance, the two predictors and ECD1
 - B. Data curation, from the annotated variants to the primary cohort
-- C. Candidate features, in families by what they measure
-- D. Feature selection, made again inside every training split
-- E. Model and nested validation
-- F. Evaluation measures
-- G. Results: performance, the features and k chosen in each fold, coefficients with a bootstrap
-  that repeats the selection, SHAP values, ablation, correlations with each tool's score, a check
-  on the tie-breaking noise, and the Brier score and calibration of the two tools against the
-  labels
+- C. Candidate features: 133, in seven families by what they measure
+- D. Feature selection inside every training set: correlation and VIF filters and a bounded
+  history-guided search over feature subsets
+- E. Logistic regression (L1, L2, elastic net and unpenalised) and nested validation grouped by
+  residue position
+- F. Evaluation measures, and how the models are interpreted: held-out SHAP, family ablation and
+  a position bootstrap
+- G. Results: held-out performance, selection stability and coefficients, SHAP values, family
+  ablation, relationships with each tool's score, conditional ranges, and the two tools' ROC and
+  precision-recall curves against the reference labels
 - H. ECD1, a post hoc description
 - I. Limitations
 
-`analysis_plan.md` records the design and the results, with dates. The notebook's design was
-committed before any model in it was fitted ("Single-notebook rebuild, 2026-10-01, design
-committed before fitting" and, for the feature selection that runs inside each training split,
-"Supervisor revisions, 2026-10-04, design committed before fitting"). The results are in "Results
-of the single-notebook rebuild, 2026-10-01" and "Results of the supervisor revisions,
-2026-10-04". The five features of the 2026-10-01 design stay in the notebook as a reference
-model. Both designs were written after earlier results had been seen, so each is a revised
-design. The Brier score and calibration, which the 2026-10-04 design gave to the disagreement
-model, moved to the two tools in section G7 ("Calibration moved from the disagreement model to the
-two tools, 2026-10-05, design committed before running"; results in "Results of the tool
-calibration, 2026-10-05"). Read the plan alongside the notebook.
+By default the notebook checks the saved fits in `results/` against their hashes and reuses them,
+so it does not repeat model selection.
+
+`analysis_plan.md` records the design and the results, with dates. This analysis is in "Joint
+subset and model search, ECD1 as a candidate, family ablation and raw tool ranking, 2026-10-07"
+and "Results of the joint subset and model search, 2026-10-07". The specification was written
+before the fits but committed after them, and the design, including ECD1 as a candidate, was
+informed by earlier results on the same data, so the analysis is exploratory. Read the plan
+alongside the notebook.
+
+`ABCA4_discordance_analysis.ipynb` in the project root is kept as the checkpoint of the earlier
+design, which ranked features by mutual information and kept the top k. It is not the current
+analysis. Do not run it in place.
 
 ## Running it
 
+From the implementation folder, or from the `ABCA4_reviewable_analysis` folder of the delivery
+zip, with Python 3.12:
+
 ```bash
 python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m ipykernel install --user --name abca4 --display-name "Python (abca4)"
-
-jupyter nbconvert --to notebook --execute --inplace \
-    --ExecutePreprocessor.kernel_name=abca4 --ExecutePreprocessor.record_timing=False \
-    ABCA4_discordance_analysis.ipynb
-jupyter nbconvert --to notebook --inplace \
-    --CoalesceStreamsPreprocessor.enabled=True ABCA4_discordance_analysis.ipynb
+.venv/bin/python -m pip install -r deliverables/requirements-reviewable.txt
+.venv/bin/python -m ipykernel install --user --name abca4-reviewable
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace \
+    --ExecutePreprocessor.kernel_name=abca4-reviewable --ExecutePreprocessor.timeout=-1 \
+    ABCA4_discordance_analysis_reviewable.ipynb
 ```
 
-The first nbconvert command runs the notebook without recording how long each cell took. The
-second joins printed output that the kernel can split into pieces. With both, rerunning the
-unchanged notebook left the file byte-for-byte the same on the machine it was built on (macOS
-26.5.2, arm64, Python 3.12.11). It has not been checked on another platform. Every random step
-uses seed 42, and the bootstrap gives each resample its own seed.
+In the delivery folder the requirements file sits beside the notebook, so drop `deliverables/`.
+`START_HERE.md` explains the two switches in section B1 that rebuild the report or repeat the
+whole fitting.
 
 ## Data
 
@@ -79,7 +81,7 @@ that record.
 ## Other files
 
 - `analysis_plan.md`: the design, every decision and the results, with dates.
-- `requirements.txt`: the exact versions the notebook was run with.
+- `requirements.txt`: the exact versions the checkpoint notebook in the project root was run with.
 - `fetch_external.py`: fetches the files in `external/` and checksums them.
 - `extract_alphamissense.py`: cuts the ABCA4 rows out of DeepMind's full AlphaMissense file.
 - `literature/research_notes.md`: notes on the literature, with how each claim was checked.

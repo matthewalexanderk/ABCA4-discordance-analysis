@@ -1,97 +1,183 @@
 # ABCA4 presentation speaker notes
 
+Copied from the notes in `ABCA4_AMvsESM_Matthew_revised_hbfs.pptx`. If the two differ, the deck is right.
+
 ## Slide 1
 
-My project asks whether biophysical features can predict which of two tools makes the pathogenic call when AlphaMissense and ESM1b disagree about an ABCA4 missense variant. The outcome is disagreement direction. It does not tell us which tool is correct or whether the variant causes disease.
+Hi guys, I am Matthew and today I will be talking about what decides which AI VEP tool calls an ABCA4 variant pathogenic.
 
 ## Slide 2
 
-I will briefly introduce ABCA4, the variant-interpretation problem and the two predictors before describing the analysis.
+This section introduces the biological and computational context for the project.
 
 ## Slide 3
 
-ABCA4 is a 2,273-residue transporter in photoreceptor outer-segment discs. It helps move N-retinylidene-phosphatidylethanolamine across the membrane. Loss of function contributes to lipofuscin accumulation in the retinal pigment epithelium, and variants in both gene copies can cause Stargardt disease. The map shows the two large exocytoplasmic domains, ECD1 and ECD2, and two nucleotide-binding domains. Exocytoplasmic here means facing the disc lumen. This structure provides context for the biophysical descriptors and domain membership used later. Source: UniProt P78363.
+First a little background.
+
+ABCA4 is an ABC transporter in the photoreceptor cells of the retina.
+
+It moves a by-product of the visual cycle across the disc membrane, helping it to be cleared. When ABCA4 function is impaired, waste material called lipofuscin can build up in the supporting cells of photoreceptors. This contributes to retinal degeneration found in Stargardt disease.
+
+Here we can see main domains of the protein
+
+First are the exocytoplasmic domains, or ECDs. Which extend into the lumen of the photoreceptor and helps bind the by-product for transport into the cell.
+
+Then we have the nucleotide binding domains, or NBDs. Which use ATP to power this transport.
 
 ## Slide 4
 
-A variant of uncertain significance is one for which the available evidence cannot support a pathogenic or benign classification. A VUS should not itself guide clinical decisions. Predictors supply computational evidence where other evidence is scarce, but their outputs can differ. In this dataset, 229 of 812 ClinVar VUS receive exactly one pathogenic call. Those VUS illustrate the motivation; they are not included in model training, evaluation or any claim of clinical resolution. The LOVD number on this slide is a published snapshot, not a current database count. Sources: Cornelis et al. 2023; Richards et al. 2015; Pejaver et al. 2022.
+Many variants are difficult to interpret. Predictors can provide computational evidence, but they do not always agree. I use VUS to motivate the question; not as part of the modelling cohort.
+
+A variant of uncertain significance, or VUS, has insufficient or conflicting evidence, so it can be called neither pathogenic nor benign, and the guidelines say it should not be used in clinical decisions. ABCA4 has many.
+
+Predictors such as AlphaMissense and ESM1b score every possible missense variant, and the weight of that evidence depends on the tool and on whether its threshold is calibrated. Two predictors can disagree, and a laboratory uses one tool, so the tool chosen changes the evidence a variant gets.
+
+In my data, 229 of the 812 ClinVar VUS, 28%, get exactly one pathogenic call. The model does not use them.
 
 ## Slide 5
 
-This table describes the non-COSMIC records, including VUS. The percentage in each label column is a share of that label’s total across sources: it is not a percentage within the source row. The rows sum to 3,460 variants. Removing 812 VUS leaves 2,648 reference-labelled variants. Most benign labels come from gnomAD. Their original benign-selection criteria and cross-database precedence are not documented in the supplied data, so I cannot equate population presence with established benignity. Each supplied variant is assigned to one source.
+With that background, here’s the dataset I used. The table shows where each group comes from, with percentages adding up to 100% down each column.
+
+Almost all the benign reference labels come from gnomAD, most pathogenic labels come from ClinVar, and all the VUS come from ClinVar.
+
+I left out the COSMIC variants because they relate to somatic cancer, and the VUS because their classification is uncertain. That left 2,648 labelled variants to compare the tools against.
 
 ## Slide 6
 
-ESM1b is a protein language model that scores substitutions from sequence context; more negative scores indicate less plausible substitutions. The published pathogenic cutoff is minus 7.5. AlphaMissense uses sequence and structural context and was trained using population information. Its score ranges from zero to one, with a pathogenic cutoff of 0.564. Its ambiguous range is 0.34 to below 0.564. Here that range is included in not called pathogenic, which is not the same as benign. AlphaMissense does not directly take this regression’s biophysical descriptors as inputs. Sources: Brandes et al. 2023; Cheng et al. 2023.
+Because population data plays such a big role in how these variants are labelled, it’s useful to understand how the prediction tools themselves work.
+
+A variant effect predictor estimates how likely an amino-acid substitution is to be pathogenic. ESM1b uses protein sequence information. AlphaMissense uses predicted 3D structure and was trained with population frequency data.
+
+For both tools, I used their published cutoffs. ESM1b uses a log-likelihood ratio of -7.5 or lower to classify variants as pathogenic. AlphaMissense uses a score from 0 to 1 with a cutoff of 0.564 or higher.
+
+For AlphaMissense, which uses a score from 0 to 1, I applied a strict binary classification. Scores at or above 0.564 count as called pathogenic. All lower scores, including the ambiguous range from 0.34 to below 0.564, count as not called pathogenic. These variants remain in the dataset, and not called pathogenic does not mean benign.
+
+On our labelled dataset, ESM1b classifies 54% of the variants pathogenic, while AlphaMissense classifies 33% pathogenic.
 
 ## Slide 7
 
-These tools are widely used and perform strongly in published comparisons. They also provide scores and released cutoffs that can be applied consistently to ABCA4. Their approaches differ: ESM1b uses sequence context, while AlphaMissense also draws on structural context and population-derived training labels. That motivates looking for patterns in their disagreement. It does not establish that our features reveal what the tools internally read. Reported retinal-disease performance depends on the benchmark labels and exclusion of ambiguous AM predictions, so it should be interpreted in that context. Sources: Tabet et al. 2024; Lindquist et al. 2025; Bergquist et al. 2025.
+Having explained how the tools work, I’ll now explain why I chose them.
+
+Both have performed strongly in independent tests. In a study comparing 24 predictors across two biobanks, AlphaMissense ranked first for human traits, with ESM1b also among the top performers. ClinGen has also calibrated both tools for use as clinical evidence.
+
+AlphaMissense has been tested on inherited retinal disease genes, where it reached 94.1% specificity and 79.4% sensitivity after ambiguous predictions were excluded. However, it called only one of nine ABCA4 hypomorphic variants pathogenic. These are variants that reduce protein function rather than completely removing it.
+
+So both tools perform well overall, but their different approaches may pick up different kinds of variants. That motivates asking whether a variant’s features can help predict which tool makes the pathogenic call.
 
 ## Slide 8
 
-Among 2,648 labelled variants, the tools disagree on 740, about 28 percent. Most discordance is ESM1b-only: 658 variants, compared with 82 AlphaMissense-only. This is a description of the released calls at fixed cutoffs. Neither agreement nor disagreement establishes clinical correctness.
+The two predictors disagree on 740 or, 28% of the labelled variants. The split is uneven: 658 are called pathogenic by ESM1b only, and 82 by AlphaMissense only.
 
 ## Slide 9
 
-The question is whether biophysical features can predict the direction of this disagreement. Characterising such patterns makes the consequences of predictor choice clearer. Our positive class is AlphaMissense-only, and our negative class is ESM1b-only. A useful model would identify reproducible associations with those calls. It would not resolve VUS, predict clinical pathogenicity or decide which tool should be trusted. All following model metrics refer to this direction outcome.
+The two tools disagree on 28% (740 of the 2,648) of labelled variants. I wanted to see whether a variant’s biophysical features could predict which tool would call it pathogenic.
+
+This matters because using a different predictor can give a variant different computational evidence. But predicting the direction of disagreement does not tell us which tool is right.
 
 ## Slide 10
 
-The methodology has three parts: cohort and outcome, feature selection, and model validation.
+No speaker notes on this slide.
 
 ## Slide 11
 
-We start with 3,915 annotated ABCA4 variants, remove 455 COSMIC variants and 812 VUS, and retain 2,648 labelled variants. At the published score cutoffs, 740 are discordant. Removing 503 gnomAD discordant variants gives the primary cohort: 237 variants at 190 residue positions. There are 40 AlphaMissense-only variants across 28 positions and 197 ESM1b-only variants. The gnomAD exclusion limits one possible population-data route related to AlphaMissense training. The database labels do not define the regression outcome and are excluded from its predictors.
+I removed 455 COSMIC variants and 812 VUS, and called each remaining variant at the published cutoffs. 740 get exactly one pathogenic call. I removed the 503 from gnomAD, because AlphaMissense was trained on population data and they could give the model a route through population frequency. That leaves 237 variants at 190 positions.
+
+The outcome is 1 when only AlphaMissense calls the variant pathogenic and 0 when only ESM1b does. It says which tool made the call. It does not say which call is right.
 
 ## Slide 12
 
-The eligible pool has 133 features, including ECD1 membership. Identifiers, clinical labels, sources, raw positions and AM or ESM scores and calls are excluded. A bounded HBFS-style search offers subsets of one, two, three, five or eight inputs. It evaluates every feature alone, then uses a random forest trained on the search history to prioritise further masks. This forest is only a search device. Within each training split, we fit median filling, remove unusable columns, and use mutual information to prioritise correlated features inside the proposed subset. Pearson filtering requires absolute correlation below 0.90; VIF pruning removes one highest-VIF predictor at a time above 10. Scaling and LR then fit on training rows. A low-MI feature remains eligible for a joint subset. Source: Kennedy, HistoryBasedFeatureSelection, reviewed commit c4cc869e0995135facfb63f73b0a5eb12b7527a5.
+Every step happens inside each training set. I start with 133 candidate features: the 132 numeric columns plus ECD1 membership, which says whether a variant lies in the first extracellular domain.
+
+A search proposes small sets of 1, 2, 3, 5 or 8 features and scores each with an inner cross-validation. It learns from the sets already scored to suggest the next, up to 213 in all. It only suggests sets. It is not the model.
+
+For each set, I rank the features by mutual information, drop near copies with the correlation filter, remove high-VIF features and fit a logistic regression. The held-out variants never help choose the features.
 
 ## Slide 13
 
-LR describes a linear relationship with the log-odds of AM-only direction. L1 may set coefficients to zero, L2 shrinks them, elastic net combines both, and unpenalised LR applies neither penalty. The candidate strengths and elastic-net mixing are fixed. All options use balanced class weights. Five outer folds keep each residue position together. Within each outer training set, grouped inner CV chooses the subset and LR configuration using ROC-AUC, with three folds if five cannot provide the specified class coverage. We then refit on that outer training set and predict its untouched positions. The joint procedure is primary; penalty-restricted rows are descriptive comparisons, not an outer-test winner selection. A separate final fit uses all 237 variants. Conditional bootstrap ranges do not repeat fitting or selection.
+The outer loop is five-fold cross-validation grouped by residue position. Inside each training part, an inner cross-validation chooses the feature set and the logistic regression together by ROC-AUC.
+
+I compare L1, L2, elastic net and no penalty, with C of 0.1, 1 or 10. L1 can set coefficients to zero, L2 shrinks them, elastic net mixes the two, and a smaller C shrinks more.
+
+The whole pipeline is then refitted on the training part and tested on the held-out fold. ROC-AUC is the main measure. A final model fitted on all 237 variants is reported separately.
 
 ## Slide 14
 
-I will first describe the tools against the reference labels, then the disagreement-direction model and its interpretation.
+No speaker notes on this slide.
 
 ## Slide 15
 
-At their published cutoffs, AlphaMissense has 307 false negatives and ESM1b has 159 against the reference labels. ESM1b has more false positives: 756 versus 328. Here positive means a pathogenic reference label, unlike the model’s AM-only outcome. These counts depend on the source labels, most benign examples being from gnomAD.
+Before presenting the model results, I'll first compare the two predictors with our reference labels. This comparison uses all 2,648 labelled variants, rather than the 237 the model uses.
+
+AlphaMissense has more false negatives than ESM1b, 307 against 159. It misses more of the variants labelled pathogenic.
+
+ESM1b has more false positives, 756 against 328. It more often calls variants labelled benign pathogenic.
+
+at these cutoffs, AlphaMissense is the stricter tool and ESM1b the more liberal.
 
 ## Slide 16
 
-At these fixed cutoffs, ESM1b is more sensitive, while AlphaMissense has higher specificity and precision against the supplied reference labels. These are cohort-dependent measurements. The benign-label composition and AlphaMissense population-data training limit their interpretation; they do not establish clinical superiority. Raw-score curves next examine discrimination across thresholds, without fitting score mappings.
+Before presenting the model results, I'll first compare the two predictors with our reference labels. This comparison uses all 2,648 labelled variants, rather than the 237 the model uses.
+
+ESM1b has higher sensitivity, at 81% compared with 64% for AlphaMissense. AlphaMissense has higher specificity, at 82% compared with 58%, and higher precision, at 62% compared with 48%.
+
+ESM1b calls 1,442 variants pathogenic, while AlphaMissense calls 866. Against the reference labels, ESM1b therefore finds more of the variants labelled pathogenic, but also flags more of the variants labelled benign. MCC is 0.45 for AlphaMissense and 0.37 for ESM1b, while F1 is similar, at 0.63 and 0.60.
+
+This is not a fair head-to-head test. 97% of the benign labels, 1,743 of 1,803, come from gnomAD, and AlphaMissense was trained using population-frequency information. This could favour its specificity, precision, MCC and F1.
+
+Sensitivity uses only the variants labelled pathogenic, so gnomAD's benign labels aren't part of it.
 
 ## Slide 17
 
-ROC and precision–recall curves need rankings, not calibrated probabilities. I use raw AlphaMissense and negative raw ESM1b, so higher scores favour the pathogenic reference label. AlphaMissense has ROC-AUC 0.799 and AP 0.622; ESM1b has 0.764 and 0.576. The PR prevalence reference is 0.319. No mapping or recalibration is fitted. These results describe this reference-labelled cohort, rather than independent clinical performance, calibration or which tool is correct.
+I compare the tools with the reference labels. These curves need only rankings, so I use the raw AlphaMissense score and the negated ESM1b score, with no fitted mapping.
+
+AlphaMissense has a ROC-AUC of 0.799 and an average precision of 0.622. ESM1b has 0.764 and 0.576. A random score would give 0.5 and 0.319, the share labelled pathogenic.
+
+Most benign labels come from gnomAD, and AlphaMissense was trained on population data and calibrated on ClinVar, one of our label sources. So the comparison may favour it, and it does not show which tool is right.
 
 ## Slide 18
 
-The primary result is the joint procedure that selects a subset and LR configuration inside each training set. Mean outer ROC-AUC is 0.833, with fold SD 0.090. Pooled AP is 0.559, compared with AM-only prevalence 0.169. At 0.5, it correctly calls 35 of the 40 AM-only variants and 164 of 197 ESM1b-only variants. Precision is 51.5%, reflecting the imbalance. The penalty-restricted rows use the same trial histories. Their outer values do not choose the winner; L1’s slightly higher mean does not establish superiority. The fold SD is not a confidence interval, and pooled predictions are from different fold models.
+AlphaMissense-only is the positive class and ESM1b-only the negative class, so this is about which tool calls a variant pathogenic, not whether it really is.
+
+The held-out ROC-AUC is 0.833. The folds run from 0.75 to 0.98, so every fold is above 0.5, but with only 40 AlphaMissense-only variants the spread is wide and is not a confidence interval.
+
+The four penalties give 0.80 to 0.83 from the same search histories. I did not use the outer scores to pick one, and the differences are small against the spread.
 
 ## Slide 19
 
-The table separates the proposed subset, inputs surviving filtering and active nonzero coefficients. For example, L1 retains eight inputs in folds two and three but only two and three coefficients are active. Twenty different inputs are retained across outer fits and mean Jaccard overlap is 0.21. ECD1 is retained and active in all five. DDMut is retained and active in one fold, with a negative coefficient; that is a conditional association, not proof of its independent importance. Its MI rank does not prevent joint consideration. The final full-cohort fit separately chooses elastic net with five retained inputs and four active coefficients. It supplies no independent performance estimate.
+A tick means that fold's model gave the input a non-zero coefficient. A circle means the filters kept it but its coefficient was zero. ECD1 was kept in all five folds. Apart from ECD1 the choices barely overlap: 20 different inputs in five folds, with a mean Jaccard similarity of 0.21. So which inputs are chosen depends on which variants are in the training set, and the list should not be read as fixed.
+
+DDmut_score, the destabilisation feature, was chosen in one fold, with a negative coefficient. That is an association within that model, not proof that it matters on its own.
 
 ## Slide 20
 
-Each dot represents a variant that was held out from the fold model being explained. Moving right increases AM-only log-odds; moving left favours ESM1b-only. Red means a higher original feature value and blue a lower value. Missing inputs use the training median internally. Zero contributions can mean the feature was unused or its coefficient was zero. ECD1 has the largest overall mean absolute contribution and a positive coefficient in all five models: membership favours AM-only relative to each training background. HP:7.00, a structural packing descriptor, and Aro, an amino-acid chemistry descriptor, also have positive coefficients where active, each in two folds. Their overall contributions are diluted by zero values from other folds. Exact generator definitions should be confirmed before telling a more detailed biological story. For linear LR, SHAP follows the coefficient and deviation from the background mean; the reconstruction is checked numerically. It is not independent confirmation of coefficients, a causal explanation or evidence about the tools’ internals.
+Each dot is a held-out variant, explained by its own fold's model. Moving right pushes the call towards AlphaMissense-only, moving left towards ESM1b-only. Red is a higher input value and blue a lower one. A zero means the input was unused, had a zero coefficient, or sat at its background value.
+
+ECD1 membership has by far the largest effect, and it pushes towards AlphaMissense-only in all five folds. HP:7.00 and Aro push the same way in the two folds that used them.
+
+SHAP restates the fitted coefficients. It is not independent evidence and not causal.
 
 ## Slide 21
 
-Each row removes all candidates in one predefined biological family and repeats the complete nested search on the same outer positions. The horizontal axis is reduced minus complete ROC-AUC: negative values mean lower performance after removal. The small dots are five fold differences, the large dot their mean, and the line is sample SD, not a confidence interval. Removing ECD1 gives mean minus 0.072, with substantial fold variation. The other mean changes are positive, including plus 0.043 for structure and stability. This does not mean those features are harmful or biologically irrelevant: retraining changes the chosen subset, families differ greatly in size, inputs can substitute for one another and the search is finite. All seven families are reported, with no individual-DDMut ablation.
+Ablation asks what each family adds. I remove all the features in one family, repeat the whole search on the same folds, and compare held-out ROC-AUC with the complete set's 0.833.
+
+Only removing ECD1 lowers the mean, to 0.760. Two of the five folds score higher without it, and with the predictions held fixed the range for the difference, minus 0.16 to plus 0.04, includes zero. Removing any other family raises the mean. That does not mean those features are harmful: the search re-selects, the families differ in size, and inputs can stand in for each other.
 
 ## Slide 22
 
-ECD1 membership uses canonical UniProt residues 43 through 646, inclusive. Thirty-five of the forty AM-only variants are in this domain, and 23 of the 28 positions with an AM-only variant are there. Among modelled positions, that is 23 of 52 in ECD1 versus five of 138 elsewhere. These counts motivated ECD1’s inclusion as an eligible predictor, and it is active in all five outer models. That inclusion is informed by this dataset, so it remains exploratory. Position-grouped nested CV limits computational leakage but cannot undo the human decision informed by the same data. Independent variants are needed for validation. Source: UniProt P78363.
+This observation comes from exploring this dataset. ECD1 holds 23 of the 28 positions with an AlphaMissense-only variant: 23 of its 52 positions in our cohort, against 5 of the 138 elsewhere.
+
+That is why ECD1 is an eligible input, and why the held-out scores evaluate the procedure but cannot independently confirm ECD1. Without ECD1, using only the supplied columns, the search reaches 0.760. The final model is fixed, so later ClinVar variants can test it.
 
 ## Slide 23
 
-Returning to the aim, the joint procedure discriminates disagreement direction with mean held-out ROC-AUC 0.833 and AP 0.559. ECD1 is consistently active, while other selected inputs vary. The study has only forty AM-only variants at twenty-eight positive positions. The design and ECD1 inclusion were informed by exploration, reference-label and feature provenance are incomplete, and all variants come from one protein. The next steps are to confirm those provenance details and evaluate the fixed procedure on independent data. The result does not determine clinical pathogenicity, resolve VUS or decide which tool is correct.
+Can a variant's biophysical features predict which tool calls it pathogenic? Partly. On held-out positions the models separate the two directions, with a ROC-AUC of 0.83 and an average precision of 0.56.
+
+But ECD1 dominates the fitted models, yet removing it costs only 0.07, so I do not attribute the result to one family.
+
+With 40 AlphaMissense-only variants and an ECD1 choice drawn from the same data, this is exploratory. The outcome also comes from the two tools, so a feature linked to the direction may reflect how the tools work rather than the variant's biology.
+
+This matters because a laboratory uses one tool. The analysis shows what kinds of variant fall on each side, not which tool is right.
 
 ## Slide 24
 
-Thank you to my supervisors and the BioSig team for their guidance and support. I am happy to take questions.
+Thank you to Professor Ascher, Ms Choudhary and the Biosig group. I'm happy to take questions.
