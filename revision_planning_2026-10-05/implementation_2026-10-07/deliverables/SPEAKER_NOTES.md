@@ -58,7 +58,7 @@ Having explained how the tools work, I’ll now explain why I chose them.
 
 Both have performed strongly in independent tests. In a study comparing 24 predictors across two biobanks, AlphaMissense ranked first for human traits, with ESM1b also among the top performers. ClinGen has also calibrated both tools for use as clinical evidence.
 
-AlphaMissense has been tested on inherited retinal disease genes, where it reached 94.1% specificity and 79.4% sensitivity after ambiguous predictions were excluded. However, it called only one of nine ABCA4 hypomorphic variants pathogenic. These are variants that reduce protein function rather than completely removing it.
+AlphaMissense has been tested on inherited retinal disease genes, where it reached 94.1% specificity and 79.4% sensitivity after ambiguous predictions were excluded. However, it called only one of nine ABCA4 hypomorphic variants likely pathogenic. These are variants that reduce protein function rather than completely removing it.
 
 So both tools perform well overall, but their different approaches may pick up different kinds of variants. That motivates asking whether a variant’s features can help predict which tool makes the pathogenic call.
 
