@@ -85,7 +85,6 @@ that record.
 - `fetch_external.py`: fetches the files in `external/` and checksums them.
 - `extract_alphamissense.py`: cuts the ABCA4 rows out of DeepMind's full AlphaMissense file.
 - `literature/research_notes.md`: notes on the literature, with how each claim was checked.
-- `slides/qa_render.py`: an approximate slide renderer that reports text too long for its box.
 
 ## The earlier analysis
 
