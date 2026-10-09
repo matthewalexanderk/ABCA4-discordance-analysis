@@ -39,7 +39,7 @@ L1, L2, elastic net and unpenalised restricted results are descriptive compariso
 
 ECD1 membership is retained and active in all five outer fits. DDMut is retained and active in one. Retention, proposed subsets and nonzero coefficients are reported separately. No individual-DDMut ablation was repeated.
 
-Raw-tool curves use 2,648 reference-labelled variants: AM ROC-AUC/AP 0.799/0.622 and ESM1b 0.764/0.576, versus positive prevalence 0.319. ESM1b is negated for ranking direction. These are discrimination measures, without probability mappings or Brier/calibration analysis.
+Raw-tool curves use 2,648 reference-labelled variants: AM ROC-AUC/AP 0.799/0.622 and ESM1b 0.764/0.576, versus positive prevalence 0.319. ESM1b is negated for ranking direction. These are discrimination measures, without probability mappings or calibration assessment.
 
 ## Compliance and verification
 
