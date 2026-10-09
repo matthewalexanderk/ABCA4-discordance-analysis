@@ -8703,7 +8703,7 @@ ad107a55f4c227e0117d6d1d3e534948451db9ad2c8750679bd961cac291f57f external/proven
 </tr>
 </tbody>
 </table>
-<p>AM is called pathogenic at <strong>score ≥ 0.564</strong> and ESM1b at <strong>score ≤ −7.5</strong>. AM's ambiguous range, 0.34 to below 0.564, belongs to “not called pathogenic” for this binary comparison. That category is not equivalent to benign.</p>
+<p>AM is called pathogenic at <strong>score ≥ 0.564</strong> and ESM1b at <strong>score ≤ −7.5</strong>. AlphaMissense's published likely-pathogenic threshold is a score above 0.564. The implemented ≥ 0.564 rule matches the released AlphaMissense classes for all 3,915 annotated variants. None has a stored score exactly equal to 0.564, so applying the published &gt; 0.564 threshold also gives identical calls. AM's ambiguous range, 0.34 to below 0.564, belongs to “not called pathogenic” for this binary comparison. That category is not equivalent to benign.</p>
 <p>The primary disagreement cohort additionally excludes gnomAD-derived discordant variants. This is a fixed scope choice inherited by the current analysis, not a filtering decision selected to improve its score. It narrows the population described by the model; conclusions should not automatically be extended to all population variants.</p>
 <p><strong>Reading the flow table.</strong> Each row shows how many variants remain after the named restriction. Position counts describe distinct residue locations, not additional independent variants. The final class-count table establishes the positive-class prevalence against which average precision is compared.</p>
 </div>

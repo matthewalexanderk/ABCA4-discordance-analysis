@@ -51,12 +51,12 @@ Raw-tool curves use 2,648 reference-labelled variants: AM ROC-AUC/AP 0.799/0.622
 | Leakage, grouping and failure handling | Inline synthetic tests cover ECD1 endpoints, grouped splits, training-only fitting, VIF singular fallback and rejected convergence failures; all cached inner/outer grouping and held-out predictions checked |
 | Reporting safeguards | Counts calculated from curated data; model/report provenance checked; proposed, retained and active inputs separated |
 | Metrics and interpretation | 65 independent metric comparisons; all seven family deltas checked; SHAP reconstruction error below 1e-7 |
-| Presentation and notes | 24 slides, three substantive methodology slides; the ten updated slides rendered and inspected; every number on them traced to the report tables; SPEAKER_NOTES.md generated from the deck's notes |
-| Design preservation | The 14 slides the analysis does not touch are identical to the presenter's deck, notes included (canonical XML); updated slides use the deck's own layout, fonts, colours and native tables |
+| Presentation and notes | 24 slides, three substantive methodology slides; the twelve updated slides rendered and inspected; every new number on them traced to the report tables or the input files; SPEAKER_NOTES.md generated from the deck's notes |
+| Design preservation | The 12 slides the analysis does not touch are identical to the presenter's deck, notes included (canonical XML); updated slides use the deck's own layout, fonts, colours and native tables |
 | Clean execution and portability | The notebook executes without cell errors from a fresh extraction of this archive, reusing the saved fits; every extracted file matches DELIVERY_MANIFEST.json |
 | Protect checkpoints | Original notebook, the presenter's decks, requirements and earlier plan entries unchanged |
 
-The notes contain 1,949 words, approximately 15.0 minutes at 130 words/minute. Pause and rehearsal time are additional. Slides were checked through LibreOffice rendering, not by opening Microsoft PowerPoint.
+The notes contain 1,912 words, approximately 14.7 minutes at 130 words/minute. Pause and rehearsal time are additional. Slides were checked through LibreOffice rendering, not by opening Microsoft PowerPoint.
 
 ## Feedback and unresolved limitations
 
@@ -77,4 +77,4 @@ The notes contain 1,949 words, approximately 15.0 minutes at 130 words/minute. P
 Detailed execution and validation records are retained privately in the working project. They are not required to understand the scientific analysis.
 
 - Restored the original title and its formatting, then restored the original native source table on slide 5, including its PowerPoint style reference. Only the verified non-COSMIC total label and counts were changed in that table. Scientific results remain unchanged.
-- Replaced the presentation with `ABCA4_AMvsESM_Matthew_revised_hbfs.pptx`, built on the presenter's own deck: ten slides updated from the report tables, the other 14 unchanged. The notebook's explanations were reorganised to follow the paper's order, with methods explained before results; its code cells and saved outputs are unchanged.
+- Replaced the presentation with `ABCA4_AMvsESM_Matthew_revised_hbfs.pptx`, built on the presenter's own deck: ten slides updated from the report tables, two corrected to state the AlphaMissense call rule exactly, and 12 slides unchanged from the presenter's deck. The notebook's explanations were reorganised to follow the paper's order, with methods explained before results; its code cells and saved outputs are unchanged.

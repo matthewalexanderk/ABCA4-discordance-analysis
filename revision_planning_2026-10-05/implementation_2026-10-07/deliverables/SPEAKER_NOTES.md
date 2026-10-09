@@ -48,9 +48,7 @@ Because population data plays such a big role in how these variants are labelled
 
 A variant effect predictor estimates how likely an amino-acid substitution is to be pathogenic. ESM1b uses protein sequence information. AlphaMissense uses predicted 3D structure and was trained with population frequency data.
 
-For both tools, I used their published cutoffs. ESM1b uses a log-likelihood ratio of -7.5 or lower to classify variants as pathogenic. AlphaMissense uses a score from 0 to 1 with a cutoff of 0.564 or higher.
-
-For AlphaMissense, which uses a score from 0 to 1, I applied a strict binary classification. Scores at or above 0.564 count as called pathogenic. All lower scores, including the ambiguous range from 0.34 to below 0.564, count as not called pathogenic. These variants remain in the dataset, and not called pathogenic does not mean benign.
+ESM1b is called pathogenic at a score of −7.5 or lower. AlphaMissense’s published likely-pathogenic threshold is above 0.564; the analysis implemented 0.564 or higher. No annotated variant scores exactly 0.564, and the implemented calls match the released AlphaMissense classes for all 3,915 variants. Ambiguous variants are counted as not called pathogenic, which does not mean benign.
 
 On our labelled dataset, ESM1b classifies 54% of the variants pathogenic, while AlphaMissense classifies 33% pathogenic.
 

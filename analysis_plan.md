@@ -2986,6 +2986,10 @@ The entry "Self-contained notebook text and a repair of the VIF fallback, 2026-1
 
 The notebook of the new design has its own handling of a singular correlation matrix, covered by synthetic tests. A re-run of the earlier pipeline with the repaired filters on the same cohort and outer folds gave a ROC-AUC of 0.647700 ± 0.064808 and an average precision of 0.232851 (`deliverables/PRIVATE_COMPARISON.md` at `738a5ae`). These round to the values recorded at `40d3c23`, 0.648 ± 0.065 and 0.233.
 
+## AlphaMissense boundary check, 2026-10-09
+
+The analysis calls AlphaMissense pathogenic at a stored score of 0.564 or more. The developers' README defines likely pathogenic as a score above 0.564. A read-only check (`revision_notes/am_boundary_check/`) compared the analysis's call with the released `am_class` for all 3,915 annotated variants and found no difference. No annotated variant has a stored score of exactly 0.564, so the two rules give the same calls; the seven substitutions stored at 0.564 are not in the annotated data. Cohort counts are unchanged: 2,648 labelled, 740 discordant, and 237 primary at 190 positions, 40 of them AM-direction at 28 positions. No model was rerun.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
