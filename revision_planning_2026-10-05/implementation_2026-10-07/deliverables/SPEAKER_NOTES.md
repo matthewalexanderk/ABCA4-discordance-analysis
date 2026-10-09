@@ -86,9 +86,9 @@ The outcome is 1 when only AlphaMissense calls the variant pathogenic and 0 when
 
 Every step happens inside each training set. I start with 133 candidate features: the 132 numeric columns plus ECD1 membership, which says whether a variant lies in the first extracellular domain.
 
-A search proposes small sets of 1, 2, 3, 5 or 8 features and scores each with an inner cross-validation. It learns from the sets already scored to suggest the next, up to 213 in all. It only suggests sets. It is not the model.
+An HBFS-style subset search, my own implementation of Kennedy's history-based feature selection, proposes sets of 1, 2, 3, 5 or 8 features and scores each with an inner cross-validation. It learns from the sets already scored to suggest the next, up to 213 in all. It only suggests sets; it is not the model.
 
-For each set, I rank the features by mutual information, drop near copies with the correlation filter, remove high-VIF features and fit a logistic regression. The held-out variants never help choose the features.
+Within each set, mutual information only orders correlated alternatives for the correlation filter, which drops near copies. Then high-VIF features go and a logistic regression is fitted. The held-out variants never help choose the features.
 
 ## Slide 13
 
@@ -168,7 +168,7 @@ That is why ECD1 is an eligible input, and why the held-out scores evaluate the 
 
 ## Slide 23
 
-Can a variant's biophysical features predict which tool calls it pathogenic? Partly. On held-out positions the models separate the two directions, with a ROC-AUC of 0.83 and an average precision of 0.56.
+Can a variant's biophysical features predict which tool calls it pathogenic? Partly. In this cohort they distinguish the direction of disagreement on held-out positions, with a ROC-AUC of 0.83 and an average precision of 0.56, but the choices vary across folds and need independent validation.
 
 But ECD1 dominates the fitted models, yet removing it costs only 0.07, so I do not attribute the result to one family.
 

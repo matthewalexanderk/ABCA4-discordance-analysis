@@ -14,7 +14,9 @@ The analysis is
 `revision_planning_2026-10-05/implementation_2026-10-07/ABCA4_discordance_analysis_reviewable.ipynb`.
 It imports no project code. `deliverables/ABCA4_discordance_analysis_reviewable.html` beside it is
 a reading view of the same notebook, with the long code blocks folded away, and
-`deliverables/START_HERE.md` describes the delivery and how to run it. The sections:
+`deliverables/START_HERE.md` describes the delivery and how to run it. The notebook in the project
+root, `ABCA4_discordance_analysis.ipynb`, is not the current analysis: it is a checkpoint of the
+earlier mutual-information design, kept for comparison. The sections:
 
 - A. Background: ABCA4, variants of uncertain significance, the two predictors and ECD1
 - B. Data curation, from the annotated variants to the primary cohort
