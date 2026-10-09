@@ -7905,9 +7905,9 @@ ABCA4 has many of them. Of the 2,246 unique variants in its Leiden Open Variatio
 were classified as pathogenic or likely pathogenic and 194 as benign or likely benign (Cornelis et
 al. 2023), which leaves 804 as variants of uncertain significance. Missense variants are a major
 reason that genetic tests for inherited retinal disease end without a diagnosis (Lindquist et al.
-2025).</p>
+2026).</p>
 <p>Resolving a VUS takes functional assays, segregation analysis or clinical findings, which are
-resource intensive and not feasible for every gene (Lindquist et al. 2025). Computational
+resource intensive and not feasible for every gene (Lindquist et al. 2026). Computational
 predictors of variant effect score every possible missense variant, so they give a result where
 other evidence is missing. In the original guidelines a computational prediction counts as
 supporting evidence only (Pejaver et al. 2022), and the authors warn against overestimating it
@@ -7967,26 +7967,30 @@ analysis calls ESM1b pathogenic at −7.5 or lower (B3).</p>
 <h3 id="A3.-Why-these-two-predictors">A3. Why these two predictors<a class="anchor-link" href="#A3.-Why-these-two-predictors">¶</a></h3><blockquote>
 <p>Both tools perform well in independent comparisons, both publish a call for every ABCA4 missense variant, and they read different information.</p>
 </blockquote>
-<p>Three things led to the choice of AlphaMissense and ESM1b. First, both are among the best
-predictors in independent comparisons. Of 24 predictors compared on how well they infer human
-traits from rare missense variants in two biobank cohorts, AlphaMissense ranked first, and the top
-performers included ESM1b and ESM-1v. These are recent unsupervised methods that clearly
-outperformed earlier unsupervised ones (Tabet et al. 2024). ESM1b also outperformed existing
-methods in classifying about 150,000 ClinVar and HGMD missense variants (Brandes et al. 2023). In
-ClinGen's calibration against ClinVar, AlphaMissense, ESM1b and VARITY each reached the strong
-level of evidence for pathogenicity and the moderate level for benignity, though sometimes for few
-variants (Bergquist et al. 2025).</p>
-<p>Second, both publish a score for every possible missense variant in ABCA4 and a cutoff for calling
-a variant pathogenic, so they can be applied as released. For ABCA4, AlphaMissense has been
-compared with ClinVar as part of 107 genes for inherited retinal disease. Over all of them its
-specificity was 94.1% and its sensitivity 79.4%, and it scored only one of nine well-characterised
-ABCA4 hypomorphic variants as likely pathogenic (Lindquist et al. 2025).</p>
-<p>Third, the two read different information (A2), and ClinGen advises a laboratory to fix one tool in
-advance (Bergquist et al. 2025). A variant on which they disagree can therefore receive different
-computational evidence depending on the tool a laboratory has fixed. The cutoffs used here are the
-developers' own (B5). In the ClinGen calibration the developers' cutoffs, 0.564 for AlphaMissense
-and −7.5 for ESM1b, did not reach even the supporting level of evidence (Bergquist et al. 2025). A
-call in this analysis is therefore a tool's own call and not calibrated clinical evidence.</p>
+<p>Three things led to the choice of AlphaMissense and ESM1b. First, both are among the best predictors
+in independent comparisons. Of 24 predictors compared on how well they infer human traits from rare
+missense variants in two biobank cohorts, AlphaMissense ranked first, and the top performers
+included ESM1b and ESM-1v. These are recent unsupervised methods that clearly outperformed earlier
+unsupervised ones (Tabet et al. 2024). ESM1b also outperformed existing methods in classifying about
+150,000 ClinVar and HGMD missense variants (Brandes et al. 2023). In ClinGen's calibration against
+ClinVar, AlphaMissense, ESM1b and VARITY each reached the strong level of evidence for pathogenicity
+and at least the moderate level for benignity at thresholds calibrated in that study, though
+sometimes for few variants (Bergquist et al. 2025).</p>
+<p>Second, both publish a score for every possible missense variant in ABCA4 and a cutoff for calling a
+variant pathogenic, so they can be applied as released. For ABCA4, AlphaMissense has been compared
+with ClinVar as part of 107 genes for inherited retinal disease, using variants present in gnomAD.
+Leaving out its ambiguous scores, its specificity over all of them was 94.1% and its sensitivity
+79.4%, or 87.8% and 69.7% if ambiguous scores are counted as errors. Of nine well-characterised
+ABCA4 hypomorphic variants, it scored one as likely pathogenic, six as benign and two as ambiguous
+(Lindquist et al. 2026).</p>
+<p>Third, the two read different information (A2), and ClinGen recommends that a laboratory choose one
+tool before seeing its predictions and use it consistently, with gene-specific alternatives only
+where guidance supports them (Pejaver et al. 2022; Bergquist et al. 2025). A variant on which they
+disagree can therefore receive different computational evidence depending on the tool a laboratory
+has fixed. The cutoffs used here are the developers' own (B5). In the ClinGen calibration the
+developers' cutoffs, 0.564 for AlphaMissense and −7.5 for ESM1b, did not reach even the supporting
+level of evidence (Bergquist et al. 2025). A call in this analysis is therefore a tool's own call
+and not calibrated clinical evidence.</p>
 <p>AlphaMissense has structural context and population frequency, and ESM1b has neither. When the two
 disagree, the direction of the disagreement may partly reflect that difference. This analysis asks
 which features of a variant go with each direction. It cannot show which tool is right, and it does
@@ -13587,7 +13591,7 @@ ACMG/AMP framework. Hum Mutat. 2023;2023:6815504.</p>
 <p>Kraskov A, Stögbauer H, Grassberger P. Estimating mutual information. Phys Rev E. 2004;69:066138.</p>
 <p>Lindquist M, Darrah S, Stafie ST, Mustafi D. Benchmarking AlphaMissense against ClinVar for
 diagnostic interpretation of missense variants in inherited retinal diseases. Ophthalmol Sci.
-2025;6:100997.</p>
+2026;6:100997.</p>
 <p>Lundberg SM, Lee S-I. A unified approach to interpreting model predictions. Advances in Neural
 Information Processing Systems 30 (NIPS 2017).</p>
 <p>Pejaver V, Byrne AB, Feng B-J, et al. Calibration of computational tools for missense variant
