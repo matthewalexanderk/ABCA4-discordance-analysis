@@ -158,7 +158,7 @@ SHAP restates the fitted coefficients. It is not independent evidence and not ca
 
 Ablation asks what each family adds. I remove all the features in one family, repeat the whole search on the same folds, and compare held-out ROC-AUC with the complete set's 0.833.
 
-Only removing ECD1 lowers the mean, to 0.760. Two of the five folds score higher without it, and with the predictions held fixed the range for the difference, minus 0.16 to plus 0.04, includes zero. Removing any other family raises the mean. That does not mean those features are harmful: the search re-selects, the families differ in size, and inputs can stand in for each other.
+Only removing ECD1 lowers the mean, to 0.760. Two of the five folds score higher without it, and with the predictions held fixed the range for the pooled difference, minus 0.16 to plus 0.04, includes zero. Removing any other family raises the mean. That does not mean those features are harmful: the search re-selects, the families differ in size, and inputs can stand in for each other.
 
 ## Slide 22
 
@@ -170,9 +170,9 @@ That is why ECD1 is an eligible input, and why the held-out scores evaluate the 
 
 Can a variant's biophysical features predict which tool calls it pathogenic? Partly. In this cohort they distinguish the direction of disagreement on held-out positions, with a ROC-AUC of 0.83 and an average precision of 0.56, but the choices vary across folds and need independent validation.
 
-But ECD1 dominates the fitted models, yet removing it costs only 0.07, so I do not attribute the result to one family.
+But ECD1 dominates the fitted models, yet removing it costs only 0.07, so I do not attribute the result to one family. A simple ECD1 rule produces very similar overall classification counts. The multifeature procedure has higher observed pooled average precision, but its additional value needs a matched-fold comparison.
 
-With 40 AlphaMissense-only variants and an ECD1 choice drawn from the same data, this is exploratory. The outcome also comes from the two tools, so a feature linked to the direction may reflect how the tools work rather than the variant's biology.
+With 40 AlphaMissense-only variants and an ECD1 choice drawn from the same data, this is exploratory.
 
 This matters because a laboratory uses one tool. The analysis shows what kinds of variant fall on each side, not which tool is right.
 

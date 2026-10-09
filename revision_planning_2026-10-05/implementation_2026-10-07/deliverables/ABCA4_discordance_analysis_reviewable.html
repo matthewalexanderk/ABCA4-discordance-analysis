@@ -7798,7 +7798,7 @@ a.anchor-link {
 .implementation-details summary,.inventory-details summary {cursor:pointer;font-weight:600;color:#444;}
 .implementation-details[open] summary,.inventory-details[open] summary {margin-bottom:12px;}
 .jp-MarkdownCell p,.jp-MarkdownCell li {line-height:1.65;}
-</style><meta content="7c52c126e175d26c92e27b2f7407cd495a5fdcaa1f185fa19bde391af5fd745d" name="source-notebook-sha256"/></head>
+</style><meta content="48b4eae20fa0047117455a690d7cda6f5f1c560218bf0ae20794de2b6c0f8ab5" name="source-notebook-sha256"/></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ffc2a888">
@@ -8711,7 +8711,7 @@ ad107a55f4c227e0117d6d1d3e534948451db9ad2c8750679bd961cac291f57f external/proven
 </tbody>
 </table>
 <p>AM is called pathogenic at <strong>score ≥ 0.564</strong> and ESM1b at <strong>score ≤ −7.5</strong>. AlphaMissense's published likely-pathogenic threshold is a score above 0.564. The implemented ≥ 0.564 rule matches the released AlphaMissense classes for all 3,915 annotated variants. None has a stored score exactly equal to 0.564, so applying the published &gt; 0.564 threshold also gives identical calls. AM's ambiguous range, 0.34 to below 0.564, belongs to “not called pathogenic” for this binary comparison. That category is not equivalent to benign.</p>
-<p>The primary disagreement cohort additionally excludes gnomAD-derived discordant variants. This is a fixed scope choice inherited by the current analysis, not a filtering decision selected to improve its score. It narrows the population described by the model; conclusions should not automatically be extended to all population variants.</p>
+<p>The primary disagreement cohort additionally excludes gnomAD-derived discordant variants. This is a fixed scope choice inherited by the current analysis, not a filtering decision selected to improve its score. It narrows the population described by the model; conclusions should not automatically be extended to all population variants. The 237 primary variants are therefore reference-labelled, non-COSMIC, non-VUS, non-gnomAD ABCA4 variants with exactly one developer-threshold pathogenic call. 228 of them carry pathogenic reference labels, including all 40 AM-only variants, so the model describes disagreement mostly among variants already labelled pathogenic, not across all ABCA4 missense variation.</p>
 <p><strong>Reading the flow table.</strong> Each row shows how many variants remain after the named restriction. Position counts describe distinct residue locations, not additional independent variants. The final class-count table establishes the positive-class prevalence against which average precision is compared.</p>
 </div>
 </div>
@@ -10063,7 +10063,7 @@ Name: Fixed discrete MI flags, dtype: str</pre>
 <p>The model gives each variant a score; higher scores favour the AM-only direction.</p>
 </blockquote>
 <p>Logistic regression adds up the standardised features, each multiplied by a coefficient, plus an intercept. That sum is the log-odds, log[p/(1 − p)], and it is converted to a value between 0 and 1. A positive coefficient raises the score as its feature rises, holding the other retained inputs fixed.</p>
-<p>Standardising puts features with different units on one scale, so a coefficient describes a rise of one training standard deviation, not one original unit. Standardising changes only the units of the coefficients. Balanced class weights give the smaller class more weight in training, which shifts the predicted probabilities, and their calibration has not been checked. So the outputs are not validated clinical probabilities or calibrated frequencies of disagreement.</p>
+<p>Standardising puts features with different units on one scale, so a coefficient describes a rise of one training standard deviation, not one original unit. The L1, L2 and elastic-net penalties act on the size of the coefficients, so the scale of a feature also changes how strongly it is shrunk, whether it is removed, and the fitted predictions. Standardising is therefore part of the model, not only a change of units. Balanced class weights give the smaller class more weight in training, which shifts the predicted probabilities, and their calibration has not been checked. So the outputs are not validated clinical probabilities or calibrated frequencies of disagreement.</p>
 <h3 id="Why-compare-four-penalties">Why compare four penalties<a class="anchor-link" href="#Why-compare-four-penalties">¶</a></h3><blockquote>
 <p>A penalty holds coefficients back, which helps when features are many, correlated or weakly supported.</p>
 </blockquote>
@@ -10316,6 +10316,7 @@ Name: Fixed discrete MI flags, dtype: str</pre>
 <h4 id="Family-ablation">Family ablation<a class="anchor-link" href="#Family-ablation">¶</a></h4><p>Ablation asks how the procedure does when a source of information is unavailable. Each predefined family is removed from the candidates in turn, and the complete nested search is repeated on the same outer folds, so other features and penalties can take its place. The result is <strong>reduced minus complete outer ROC-AUC</strong> for each fold, with the mean and sample SD. A negative value means the procedure ranked variants less well without the family. AP differences give a second view.</p>
 <p>Because removal is followed by retraining, this does not measure one coefficient's direct contribution or show that a family matters causally. Families overlap in information and differ in size, and the search can take a different path after a removal. No single-feature ablation is run.</p>
 <h4 id="Position-bootstrap">Position bootstrap<a class="anchor-link" href="#Position-bootstrap">¶</a></h4><p>A bootstrap draws observations with replacement to approximate sampling variation. Here residue positions are drawn, each bringing all its variants, 1,000 times. The draws reuse the existing held-out predictions, so they repeat neither selection nor fitting. The percentile ranges therefore describe variation given these models and splits. They are not confidence intervals, and they leave out the uncertainty of developing a model on a different training sample. The paired ranges subtract joint performance from a comparator within the same draw.</p>
+<p>Each draw recalculates ROC-AUC from the pooled held-out predictions, not as the mean of the fold ROC-AUCs, so the ranges belong to the pooled measure. For the joint procedure the pooled ROC-AUC is 0.826, with a range of 0.719 to 0.900, while the primary result is the fold mean of 0.833. The paired ranges are likewise ranges for pooled differences.</p>
 </div>
 </div>
 </div>
@@ -12928,7 +12929,7 @@ Name: Final coefficients per training SD, dtype: float64</pre>
 <h3 id="G6.-Conditional-performance-ranges">G6. Conditional performance ranges<a class="anchor-link" href="#G6.-Conditional-performance-ranges">¶</a></h3><blockquote>
 <p>These ranges show how much the held-out scores move when positions are resampled, with the fitted models held fixed.</p>
 </blockquote>
-<p>The method is in F. Because selection and fitting are not repeated, the ranges are not full uncertainty. They are not confidence intervals and they pick no winner. The paired table keeps the same sampled positions on both sides of each difference, and it is not a basis for choosing a penalty after seeing the results. The usable-draw count shows how many resamples had the class coverage the calculation needs.</p>
+<p>The method is in F. Because selection and fitting are not repeated, the ranges are not full uncertainty. They are not confidence intervals and they pick no winner. The paired table keeps the same sampled positions on both sides of each difference, and it is not a basis for choosing a penalty after seeing the results. The usable-draw count shows how many resamples had the class coverage the calculation needs. The ROC-AUC ranges are for the pooled held-out predictions (see F), so they sit around the pooled ROC-AUC, not the fold mean.</p>
 </div>
 </div>
 </div>

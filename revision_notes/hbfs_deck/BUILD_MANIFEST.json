@@ -2,7 +2,7 @@
   "base": "revision_notes/deck_yours_2026-10-07_saved_in_powerpoint.pptx",
   "base_sha256": "05f0aeeaafbdb166604987d2e7674aec5f7a77d549a66ed2dae8115b86b5504c",
   "output": "revision_notes/hbfs_deck/ABCA4_AMvsESM_Matthew_hbfs.pptx",
-  "output_sha256": "c5656c1184c6693782e9705d8c8dffd35e37e7584c45e75726b9003233f57977",
+  "output_sha256": "b34353d449b6ad8f886f8eb82f22757a5d53f71a0159c6fe646a8ea41c3d6515",
   "changed_slides": [
     4,
     5,
@@ -19,5 +19,5 @@
     22,
     23
   ],
-  "notes_words": 1937
+  "notes_words": 1939
 }

@@ -212,7 +212,7 @@ CLAIMS = {
          f"with the complete set's {F['joint ROC-AUC mean']:.3f}",
          f"Only removing ECD1 lowers the mean, to {F['ECD1 removed ROC-AUC']:.3f}. "
          f"{COUNT[F['ECD1 removed folds higher']]} of the five folds score higher",
-         f"the difference, minus {neg(F['ECD1 removed range low']):.2f} to plus {F['ECD1 removed range high']:.2f}, includes zero"],
+         f"the pooled difference, minus {neg(F['ECD1 removed range low']):.2f} to plus {F['ECD1 removed range high']:.2f}, includes zero"],
     22: [f"ECD1 holds {F['ECD1 AM-only positions']} of the {F['AM-only positions']} positions with an AlphaMissense-only variant",
          f"{F['ECD1 AM-only positions']} of ECD1's {F['ECD1 positions']} positions have an AlphaMissense-only variant, "
          f"against {F['other AM-only positions']} of the {F['other positions']} positions elsewhere",

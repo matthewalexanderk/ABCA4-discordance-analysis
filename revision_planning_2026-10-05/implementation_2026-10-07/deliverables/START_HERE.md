@@ -56,7 +56,7 @@ Raw-tool curves use 2,648 reference-labelled variants: AM ROC-AUC/AP 0.799/0.622
 | Clean execution and portability | The notebook executes without cell errors from a fresh extraction of this archive, reusing the saved fits; every extracted file matches DELIVERY_MANIFEST.json |
 | Protect checkpoints | Original notebook, the presenter's decks, requirements and earlier plan entries unchanged |
 
-The notes contain 1,937 words, approximately 14.9 minutes at 130 words/minute. Pause and rehearsal time are additional. Slides were checked through LibreOffice rendering, not by opening Microsoft PowerPoint.
+The notes contain 1,939 words, approximately 14.9 minutes at 130 words/minute. Pause and rehearsal time are additional. Slides were checked through LibreOffice rendering, not by opening Microsoft PowerPoint.
 
 ## Feedback and unresolved limitations
 
