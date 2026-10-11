@@ -1,0 +1,26 @@
+fold,procedure,penalty,C,inner ROC-AUC,outer ROC-AUC,proposed count,retained count,active count,proposed features,retained features
+1,joint,elastic_net,1.0,0.8913170163170164,0.7453125,3,3,3,d_Carbonyl; ECD1_membership; HP:3.50,ECD1_membership; HP:3.50; d_Carbonyl
+1,L2,L2,0.1,0.8889860139860138,0.7453125,3,3,3,d_Carbonyl; ECD1_membership; HP:3.50,ECD1_membership; HP:3.50; d_Carbonyl
+1,elastic_net,elastic_net,1.0,0.8913170163170164,0.7453125,3,3,3,d_Carbonyl; ECD1_membership; HP:3.50,ECD1_membership; HP:3.50; d_Carbonyl
+1,L1,L1,10.0,0.8889860139860138,0.7453125,3,3,3,d_Carbonyl; ECD1_membership; HP:3.50,ECD1_membership; HP:3.50; d_Carbonyl
+1,unpenalised,unpenalised,inf,0.8889860139860138,0.7453125,3,3,3,d_Carbonyl; ECD1_membership; HP:3.50,ECD1_membership; HP:3.50; d_Carbonyl
+2,joint,L1,0.1,0.8753133658794036,0.978125,8,8,2,Amide-Ring; Carbonyl; d_Amide-Ring; d_MetalSulphur-PI; DDmut_score; ECD1_membership; Envision_AA2_PSIC; PP:2.50,ECD1_membership; PP:2.50; DDmut_score; d_MetalSulphur-PI; d_Amide-Ring; Carbonyl; Amide-Ring; Envision_AA2_PSIC
+2,L2,L2,10.0,0.8742072393015791,0.9031250000000001,8,8,8,Amide-Ring; Carbonyl; d_Amide-Ring; d_MetalSulphur-PI; DDmut_score; ECD1_membership; Envision_AA2_PSIC; PP:2.50,ECD1_membership; PP:2.50; DDmut_score; d_MetalSulphur-PI; d_Amide-Ring; Carbonyl; Amide-Ring; Envision_AA2_PSIC
+2,elastic_net,elastic_net,0.1,0.8748108809429564,0.978125,8,8,3,Amide-Ring; Carbonyl; d_Amide-Ring; d_MetalSulphur-PI; DDmut_score; ECD1_membership; Envision_AA2_PSIC; PP:2.50,ECD1_membership; PP:2.50; DDmut_score; d_MetalSulphur-PI; d_Amide-Ring; Carbonyl; Amide-Ring; Envision_AA2_PSIC
+2,L1,L1,0.1,0.8753133658794036,0.978125,8,8,2,Amide-Ring; Carbonyl; d_Amide-Ring; d_MetalSulphur-PI; DDmut_score; ECD1_membership; Envision_AA2_PSIC; PP:2.50,ECD1_membership; PP:2.50; DDmut_score; d_MetalSulphur-PI; d_Amide-Ring; Carbonyl; Amide-Ring; Envision_AA2_PSIC
+2,unpenalised,unpenalised,inf,0.8730527334300918,0.8562500000000001,8,8,8,Amide-Ring; Carbonyl; d_Amide-Ring; d_MetalSulphur-PI; DDmut_score; ECD1_membership; Envision_AA2_PSIC; PP:2.50,ECD1_membership; PP:2.50; DDmut_score; d_MetalSulphur-PI; d_Amide-Ring; Carbonyl; Amide-Ring; Envision_AA2_PSIC
+3,joint,L1,0.1,0.9163252627875269,0.7980769230769231,8,8,3,d_Polar; d_VDW; ECD1_membership; Envision_AA1_pI; Envision_AA1_volume; HH:7.00; Neutral; Sul,ECD1_membership; Envision_AA1_pI; HH:7.00; Envision_AA1_volume; Sul; d_Polar; d_VDW; Neutral
+3,L2,L2,0.1,0.879343141135594,0.7884615384615384,8,8,8,d_Polar; d_VDW; ECD1_membership; Envision_AA1_pI; Envision_AA1_volume; HH:7.00; Neutral; Sul,ECD1_membership; Envision_AA1_pI; HH:7.00; Envision_AA1_volume; Sul; d_Polar; d_VDW; Neutral
+3,elastic_net,elastic_net,0.1,0.8991726041254342,0.7980769230769231,8,8,3,d_Polar; d_VDW; ECD1_membership; Envision_AA1_pI; Envision_AA1_volume; HH:7.00; Neutral; Sul,ECD1_membership; Envision_AA1_pI; HH:7.00; Envision_AA1_volume; Sul; d_Polar; d_VDW; Neutral
+3,L1,L1,0.1,0.9163252627875269,0.7980769230769231,8,8,3,d_Polar; d_VDW; ECD1_membership; Envision_AA1_pI; Envision_AA1_volume; HH:7.00; Neutral; Sul,ECD1_membership; Envision_AA1_pI; HH:7.00; Envision_AA1_volume; Sul; d_Polar; d_VDW; Neutral
+3,unpenalised,unpenalised,inf,0.8754376127017637,0.7564102564102564,5,4,4,d_Ionic; Demask_log2f_var; ECD1_membership; HH:11.00; HH:3.00,Demask_log2f_var; ECD1_membership; HH:11.00; d_Ionic
+4,joint,L2,0.1,0.9095478110599078,0.8525641025641025,5,5,5,Aro; d_Amide-Ring; d_Covalent; ECD1_membership; HP:7.00,ECD1_membership; HP:7.00; d_Covalent; Aro; d_Amide-Ring
+4,L2,L2,0.1,0.9095478110599078,0.8525641025641025,5,5,5,Aro; d_Amide-Ring; d_Covalent; ECD1_membership; HP:7.00,ECD1_membership; HP:7.00; d_Covalent; Aro; d_Amide-Ring
+4,elastic_net,elastic_net,1.0,0.9095478110599078,0.8525641025641025,5,5,5,Aro; d_Amide-Ring; d_Covalent; ECD1_membership; HP:7.00,ECD1_membership; HP:7.00; d_Covalent; Aro; d_Amide-Ring
+4,L1,L1,1.0,0.9095478110599078,0.8525641025641025,5,5,5,Aro; d_Amide-Ring; d_Covalent; ECD1_membership; HP:7.00,ECD1_membership; HP:7.00; d_Covalent; Aro; d_Amide-Ring
+4,unpenalised,unpenalised,inf,0.9030961981566821,0.8525641025641025,5,5,5,Aro; d_Amide-Ring; d_Covalent; ECD1_membership; HP:7.00,ECD1_membership; HP:7.00; d_Covalent; Aro; d_Amide-Ring
+5,joint,L2,1.0,0.9258125522276467,0.7884615384615384,5,5,5,Aro; d_Amide-Ring; d_Covalent; ECD1_membership; HP:7.00,ECD1_membership; HP:7.00; d_Covalent; Aro; d_Amide-Ring
+5,L2,L2,1.0,0.9258125522276467,0.7884615384615384,5,5,5,Aro; d_Amide-Ring; d_Covalent; ECD1_membership; HP:7.00,ECD1_membership; HP:7.00; d_Covalent; Aro; d_Amide-Ring
+5,elastic_net,elastic_net,10.0,0.9235255310727007,0.7884615384615384,5,5,5,Aro; d_Amide-Ring; d_Covalent; ECD1_membership; HP:7.00,ECD1_membership; HP:7.00; d_Covalent; Aro; d_Amide-Ring
+5,L1,L1,10.0,0.9235255310727007,0.7916666666666666,5,5,5,Aro; d_Amide-Ring; d_Covalent; ECD1_membership; HP:7.00,ECD1_membership; HP:7.00; d_Covalent; Aro; d_Amide-Ring
+5,unpenalised,unpenalised,inf,0.9235255310727007,0.7724358974358975,5,5,5,Aro; d_Amide-Ring; d_Covalent; ECD1_membership; HP:7.00,ECD1_membership; HP:7.00; d_Covalent; Aro; d_Amide-Ring

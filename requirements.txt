@@ -1,36 +1,18 @@
-# ABCA4 discordance analysis: pinned dependencies of ABCA4_discordance_analysis.ipynb
-#
-# Python 3.12.11 (developed on macOS 26.5.2, arm64)
-# Create the environment with:
+# Pinned dependencies of ABCA4_discordance_analysis_reviewable.ipynb, tested with Python 3.12.11.
+# The notebook checks the first seven versions itself and stops if they differ.
 #
 #     python3.12 -m venv .venv
-#     source .venv/bin/activate          # Windows: .venv\Scripts\activate
-#     pip install -r requirements.txt
-#     python -m ipykernel install --user --name abca4 --display-name "Python (abca4)"
-#
-# Versions are pinned exactly, to the versions the committed notebook was run with. Every
-# random step in the notebook uses seed 42.
-
-# --- analysis ---
+#     .venv/bin/python -m pip install -r requirements.txt
+#     .venv/bin/python -m ipykernel install --user --name abca4-reviewable
 numpy==2.5.3
 pandas==3.0.5
 scikit-learn==1.9.1
-# The notebook does not import scipy, but scikit-learn's lbfgs solver runs on scipy.optimize,
-# so scipy's version can move the fitted coefficients.
 scipy==1.18.1
-# The notebook's bootstrap imports joblib directly to run its resamples in parallel. scikit-learn
-# depends on it too. Each resample has its own seed.
 joblib==1.6.0
-shap==0.52.0
 matplotlib==3.11.2
-
-# --- running the notebook ---
-# ipykernel registers the "abca4" kernel. nbconvert runs the notebook from the command line
-# (README, "Running it"), and nbclient is the library it executes the cells with.
+shap==0.52.0
+nbformat==5.11.1
 ipykernel==7.3.0
+ipython==9.17.1
+jupyter-client==8.10.0
 nbconvert==7.17.1
-nbclient==0.10.4
-
-# Note on scikit-learn: the notebook specifies the L2 penalty as l1_ratio=0 rather than
-# penalty="l2". The latter is deprecated in scikit-learn 1.8 and removed in 1.10, so code
-# written the old way will fail on scikit-learn >= 1.10.

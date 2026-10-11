@@ -1,4 +1,4 @@
-# Why do AlphaMissense and ESM1b disagree about ABCA4 variants?
+# ABCA4 variants on which AlphaMissense and ESM1b disagree
 
 AlphaMissense and ESM1b are two predictors of whether a missense variant causes disease. On
 ABCA4, the gene behind Stargardt disease, they often disagree at their published cutoffs. Among
@@ -10,13 +10,10 @@ database labels play no part in it, so nothing here shows which tool is right.
 
 ## The analysis
 
-The analysis is
-`revision_planning_2026-10-05/implementation_2026-10-07/ABCA4_discordance_analysis_reviewable.ipynb`.
-It imports no project code. `deliverables/ABCA4_discordance_analysis_reviewable.html` beside it is
-a reading view of the same notebook, with the long code blocks folded away, and
-`deliverables/START_HERE.md` describes the delivery and how to run it. The notebook in the project
-root, `ABCA4_discordance_analysis.ipynb`, is not the current analysis: it is a checkpoint of the
-earlier mutual-information design, kept for comparison. The sections:
+The analysis is `ABCA4_discordance_analysis_reviewable.ipynb`. It imports no project code. Beside it,
+`inputs/` holds the data it reads, `results/` the saved fitted models and `report/` the tables and
+figures computed from them. Keep the notebook's file name: it checks its own code cells by name.
+The sections:
 
 - A. Background: ABCA4, variants of uncertain significance, the two predictors and ECD1
 - B. Data curation, from the annotated variants to the primary cohort
@@ -30,11 +27,12 @@ earlier mutual-information design, kept for comparison. The sections:
 - G. Results: held-out performance, selection stability and coefficients, SHAP values, family
   ablation, relationships with each tool's score, conditional ranges, and the two tools' ROC and
   precision-recall curves against the reference labels
-- H. ECD1, a post hoc description
+- H. ECD1, a post hoc description, with ECD1 membership alone set beside the model
 - I. Limitations
 
 By default the notebook checks the saved fits in `results/` against their hashes and reuses them,
-so it does not repeat model selection.
+so it does not repeat model selection. The fits are joblib pickles: load them only from this
+repository, where their hashes are checked, and with the pinned scikit-learn version.
 
 `analysis_plan.md` records the design and the results, with dates. This analysis is in "Joint
 subset and model search, ECD1 as a candidate, family ablation and raw tool ranking, 2026-10-07"
@@ -43,29 +41,26 @@ before the fits but committed after them, and the design, including ECD1 as a ca
 informed by earlier results on the same data, so the analysis is exploratory. Read the plan
 alongside the notebook.
 
-`ABCA4_discordance_analysis.ipynb` in the project root is kept as the checkpoint of the earlier
-design, which ranked features by mutual information and kept the top k. It is not the current
-analysis. Do not run it in place.
-
 ## Running it
 
-From the implementation folder, or from the `ABCA4_reviewable_analysis` folder of the delivery
-zip, with Python 3.12:
+From the repository root, with Python 3.12:
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/python -m pip install -r deliverables/requirements-reviewable.txt
+.venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m ipykernel install --user --name abca4-reviewable
 .venv/bin/jupyter nbconvert --to notebook --execute --inplace \
     --ExecutePreprocessor.kernel_name=abca4-reviewable --ExecutePreprocessor.timeout=-1 \
     ABCA4_discordance_analysis_reviewable.ipynb
 ```
 
-In the delivery folder the requirements file sits beside the notebook, so drop `deliverables/`.
-`START_HERE.md` explains the two switches in section B1 that rebuild the report or repeat the
-whole fitting.
+Two switches in section B1 change what runs: `REBUILD_REPORT = True` recomputes the tables and
+figures from the saved fits, and `RECOMPUTE_MODELS = True` repeats the whole fitting into new
+`reproduced_results/` and `reproduced_report/` folders. Both are `False` by default.
 
 ## Data
+
+The data files are in `inputs/`, once each.
 
 | File | What it holds |
 |---|---|
@@ -75,20 +70,25 @@ whole fitting.
 | `external/uniprot_P78363.json` | UniProt's entry for ABCA4, the source of ECD1's boundaries in section H |
 | `external/AF-P78363-F1-model_v6.pdb` | AlphaFold's model of ABCA4, cached for the earlier analysis; the notebook does not use it |
 
-The notebook prints the SHA-256 of the three data files at the top, and section H checks the
-UniProt file against `external/provenance.json`, which records the URL, access date, size and
-SHA-256 of both external files. `python fetch_external.py --verify` checks the cache against
-that record.
+Section B2 prints the SHA-256 of every file in `inputs/` and checks ECD1's boundaries in the
+UniProt file; the saved run records the hashes of the inputs it was fitted on, and the notebook
+stops if they differ. `external/provenance.json` records the URL, access date, size and SHA-256 of
+both external files, and `python fetch_external.py --verify` checks them against that record.
 
 ## Other files
 
 - `analysis_plan.md`: the design, every decision and the results, with dates.
-- `requirements.txt`: the exact versions the checkpoint notebook in the project root was run with.
-- `fetch_external.py`: fetches the files in `external/` and checksums them.
+- `requirements.txt`: the exact versions the notebook was run with.
+- `fetch_external.py`: fetches the files in `inputs/external/` and checksums them.
 - `extract_alphamissense.py`: cuts the ABCA4 rows out of DeepMind's full AlphaMissense file.
 - `literature/research_notes.md`: notes on the literature, with how each claim was checked.
 
-## The earlier analysis
+## The earlier analyses
+
+The earlier mutual-information design, which ranked features by mutual information and kept the
+top k (`ABCA4_discordance_analysis.ipynb`), is no longer in the working tree. The annotated tag
+`checkpoint-mi-topk` marks the last commit that holds it. Its numbers differ from the current
+analysis because the design changed; `analysis_plan.md` records why.
 
 From 2026-09-17 to 2026-09-28 the analysis was three notebook editions built on one module,
 `abca4_core.py`, with an equivalence test that continuous integration ran on every push. It was

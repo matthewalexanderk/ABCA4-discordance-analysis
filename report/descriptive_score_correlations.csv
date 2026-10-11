@@ -1,0 +1,11 @@
+feature,tool score,Spearman rho,interpretation
+ECD1_membership,am,0.3584027019958501,"Descriptive full-cohort relationship, not selection or causal evidence"
+ECD1_membership,esm1b,0.4380935921340349,"Descriptive full-cohort relationship, not selection or causal evidence"
+Don,am,-0.2833287294303128,"Descriptive full-cohort relationship, not selection or causal evidence"
+Don,esm1b,-0.0772890357425497,"Descriptive full-cohort relationship, not selection or causal evidence"
+VDWClash,am,0.08221314310623283,"Descriptive full-cohort relationship, not selection or causal evidence"
+VDWClash,esm1b,0.12872607088340102,"Descriptive full-cohort relationship, not selection or causal evidence"
+d_Proximal,am,-0.06945964431754599,"Descriptive full-cohort relationship, not selection or causal evidence"
+d_Proximal,esm1b,0.07116873270824627,"Descriptive full-cohort relationship, not selection or causal evidence"
+d_MetalSulphur-PI,am,0.05064598772211053,"Descriptive full-cohort relationship, not selection or causal evidence"
+d_MetalSulphur-PI,esm1b,-0.020868984739476168,"Descriptive full-cohort relationship, not selection or causal evidence"

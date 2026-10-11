@@ -1,0 +1,100 @@
+{
+  "module_sha256": "9967e268cb0482a7808bf79f9e9c130dbca89efba081d5992989c39461843f81",
+  "runner_sha256": "a9a63a9c8bf7b6a4c548018d858e0eba463dc184d537e0a8e71596df16559b83",
+  "settings": {
+    "seed": 42,
+    "sizes": [
+      1,
+      2,
+      3,
+      5,
+      8
+    ],
+    "initial_multi": 40,
+    "iterations": 4,
+    "proposals": 500,
+    "trials": 10,
+    "attempt_cap": 50000,
+    "max_iter": 10000,
+    "tol": 1e-06,
+    "tie_tol": 1e-12,
+    "correlation": 0.9,
+    "vif_ceiling": 10.0,
+    "vif_infinite": 10000000000.0
+  },
+  "configs": [
+    {
+      "name": "L1",
+      "C": 0.1,
+      "l1_ratio": 1.0,
+      "solver": "saga"
+    },
+    {
+      "name": "L1",
+      "C": 1.0,
+      "l1_ratio": 1.0,
+      "solver": "saga"
+    },
+    {
+      "name": "L1",
+      "C": 10.0,
+      "l1_ratio": 1.0,
+      "solver": "saga"
+    },
+    {
+      "name": "L2",
+      "C": 0.1,
+      "l1_ratio": 0.0,
+      "solver": "lbfgs"
+    },
+    {
+      "name": "L2",
+      "C": 1.0,
+      "l1_ratio": 0.0,
+      "solver": "lbfgs"
+    },
+    {
+      "name": "L2",
+      "C": 10.0,
+      "l1_ratio": 0.0,
+      "solver": "lbfgs"
+    },
+    {
+      "name": "elastic_net",
+      "C": 0.1,
+      "l1_ratio": 0.5,
+      "solver": "saga"
+    },
+    {
+      "name": "elastic_net",
+      "C": 1.0,
+      "l1_ratio": 0.5,
+      "solver": "saga"
+    },
+    {
+      "name": "elastic_net",
+      "C": 10.0,
+      "l1_ratio": 0.5,
+      "solver": "saga"
+    },
+    {
+      "name": "unpenalised",
+      "C": "inf",
+      "l1_ratio": 0.0,
+      "solver": "lbfgs"
+    }
+  ],
+  "family_map_sha256": "b7a3e024adeb8194fb5f1af33747361f4bfca5fb9e3aea0e72533fc23ca9d4cb",
+  "input_hashes": {
+    "ABCA4_mutations_annotated_with_features.csv": "4058fc1b91b3212afda6acd8bbd4d2c0aa11d017b4f02d83dde5a62c8c2e317a",
+    "AlphaMissense_aa_substitutions_P78363.tsv": "5b8b3c2d02037713d387d82a0e7af002ee6414f199bd7eebc059161f4eeab8de",
+    "ESM1b-P78363.csv": "09b041eea9e835fe7b80cb1278f36bbdab542a030645d26688c1ac1de46e2bc7",
+    "external/provenance.json": "ad107a55f4c227e0117d6d1d3e534948451db9ad2c8750679bd961cac291f57f",
+    "external/uniprot_P78363.json": "58cb12390311f182c7bff609d4b9fa94eeeb877bb1e572a8c9a659fe2f88ac84"
+  },
+  "primary_counts": {
+    "variants": 237,
+    "positions": 190,
+    "positives": 40
+  }
+}

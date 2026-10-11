@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 ACCESSION = "P78363"
-OUT = Path("AlphaMissense_aa_substitutions_P78363.tsv")
+OUT = Path("inputs/AlphaMissense_aa_substitutions_P78363.tsv")  # the notebook reads its inputs from inputs/
 EXPECTED_ROWS = 43_187      # 2,273 residues × 19 substitutions; a different count means a different release
 
 

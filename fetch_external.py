@@ -8,7 +8,7 @@ analysis_plan.md. Without a record, those findings cannot be reproduced from thi
 and the version question is not hypothetical — AlphaFold DB has already moved from v4 (now a
 404) to v6.
 
-This caches both under external/, records URL, access date, size and SHA-256 for each, and
+This caches both under inputs/external/, records URL, access date, size and SHA-256 for each, and
 verifies the cache on demand.
 
     python fetch_external.py            # fetch what is missing, write provenance
@@ -26,7 +26,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-OUT = Path("external")
+OUT = Path("inputs/external")  # the notebook reads its inputs from inputs/
 PROVENANCE = OUT / "provenance.json"
 ACCESSION = "P78363"
 
