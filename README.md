@@ -30,6 +30,18 @@ The sections:
 - H. ECD1, a post hoc description, with ECD1 membership alone set beside the model
 - I. Limitations
 
+### The AlphaMissense vs VESM version
+
+`ABCA4_discordance_analysis_vesm.ipynb` repeats the analysis with VESM, a protein language model
+derived from the ESM family (Dinh et al. 2026), in place of ESM1b. Everything else is the same:
+cohort rules, candidate features, selection, search budget, models, seeds, folds and measures. VESM
+has no published cutoff on the raw score, so it is called pathogenic at −8.389 or lower, where the
+calibration released by its authors reaches a probability of 0.5. Its fits are in `results_vesm/`
+and its tables and figures in `report_vesm/`. The same analysis at a cutoff matched to ESM1b's
+pathogenic rate (−6.72) is kept as a sensitivity analysis in `results_vesm_ratematched/` and
+`report_vesm_ratematched/`. The VESM scores come from MissenseDB and are stored in
+`inputs/missensedb/`.
+
 By default the notebook checks the saved fits in `results/` against their hashes and reuses them,
 so it does not repeat model selection. The fits are joblib pickles: load them only from this
 repository, where their hashes are checked, and with the pinned scikit-learn version.
@@ -68,6 +80,8 @@ The data files are in `inputs/`, once each.
 | `ESM1b-P78363.csv` | 45,460 ESM1b scores |
 | `AlphaMissense_aa_substitutions_P78363.tsv` | 43,187 AlphaMissense scores, the ABCA4 rows of DeepMind's proteome-wide release, cut out by `extract_alphamissense.py` |
 | `external/uniprot_P78363.json` | UniProt's entry for ABCA4, the source of ECD1's boundaries in section H |
+| `missensedb/VESM-P78363.csv` | 43,187 VESM-3B scores for ABCA4, derived from the MissenseDB records by `fetch_external.py --missensedb` |
+| `missensedb/missensedb_P78363_positions.json` | MissenseDB v2.0 records for every ABCA4 position (Xu et al.; doi:10.5281/zenodo.20926851; CC BY 4.0), with their provenance in `missensedb/provenance.json` |
 | `external/AF-P78363-F1-model_v6.pdb` | AlphaFold's model of ABCA4, cached for the earlier analysis; the notebook does not use it |
 
 Section B2 prints the SHA-256 of every file in `inputs/` and checks ECD1's boundaries in the
@@ -79,7 +93,8 @@ both external files, and `python fetch_external.py --verify` checks them against
 
 - `analysis_plan.md`: the design, every decision and the results, with dates.
 - `requirements.txt`: the exact versions the notebook was run with.
-- `fetch_external.py`: fetches the files in `inputs/external/` and checksums them.
+- `fetch_external.py`: fetches the files in `inputs/external/` and, with `--missensedb`, those in
+  `inputs/missensedb/`, and checksums them.
 - `extract_alphamissense.py`: cuts the ABCA4 rows out of DeepMind's full AlphaMissense file.
 - `literature/research_notes.md`: notes on the literature, with how each claim was checked.
 
