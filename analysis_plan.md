@@ -2990,6 +2990,74 @@ The notebook of the new design has its own handling of a singular correlation ma
 
 The analysis calls AlphaMissense pathogenic at a stored score of 0.564 or more. The developers' README defines likely pathogenic as a score above 0.564. A read-only check (`revision_notes/am_boundary_check/`) compared the analysis's call with the released `am_class` for all 3,915 annotated variants and found no difference. No annotated variant has a stored score of exactly 0.564, so the two rules give the same calls; the seven substitutions stored at 0.564 are not in the annotated data. Cohort counts are unchanged: 2,648 labelled, 740 discordant, and 237 primary at 190 positions, 40 of them AM-direction at 28 positions. No model was rerun.
 
+## AlphaMissense against VESM, 2026-10-12 to 2026-10-14, recorded after the runs
+
+After the presentation of the ESM1b analysis, the author kept that analysis unchanged (tag `esm1b-final`, `82c3911`) and repeated it with VESM in place of ESM1b (`0e681d9`). This entry records that work after it was run; no specification was written before the runs.
+
+VESM-3B scores (Dinh et al. 2026) were taken from MissenseDB v2.0 and match the authors' own scores for all 43,187 ABCA4 substitutions. Everything except the comparator is as in "Joint subset and model search, ECD1 as a candidate, family ablation and raw tool ranking, 2026-10-07, specification written before the run and recorded after it": cohort rules, candidates, search, models, folds, seeds and measures.
+
+VESM has no published cutoff on the raw score. Two cutoffs were run, in this order:
+
+1. 2026-10-12: −6.72, at which VESM calls as many of the 2,648 labelled variants pathogenic as ESM1b does at −7.5. Primary cohort 243 variants at 194 positions, 32 AlphaMissense-only. Mean held-out ROC-AUC 0.768 (SD 0.132), average precision 0.315 against a prevalence of 0.132. Kept as a sensitivity analysis in `results_vesm_ratematched/`.
+2. 2026-10-14: −8.389, where the logistic calibration released with the authors' VESM-Variants viewer (coefficient −0.6805, intercept −5.7086) reaches 0.5. It replaced the first cutoff as the main one because it comes from the tool's developers and does not depend on ESM1b. The choice was made after the first run's results had been seen. Primary cohort 207 variants at 168 positions, 79 AlphaMissense-only and 128 VESM-only. Mean held-out ROC-AUC 0.830 (SD 0.092), average precision 0.777 against a prevalence of 0.382. ECD1 membership was retained in four of five folds, always with a positive coefficient. Used alone, it gave a ROC-AUC of 0.719 and an average precision of 0.578.
+
+## Extended candidates: regions, 3D tolerance and cryo-EM structure features, 2026-10-15, design written before running
+
+A secondary analysis on the AlphaMissense against VESM cohort at −8.389 adds candidate features describing where a residue lies, how tolerant its 3D neighbourhood is of missense variation, and what the experimental structures show about it. It does not replace the analysis of "AlphaMissense against VESM, 2026-10-12 to 2026-10-14, recorded after the runs", which stays the primary result. The two are reported side by side, and neither is chosen over the other by its held-out scores.
+
+### Why, and what was already seen
+
+After the presentation the questions were why ECD1 marks AlphaMissense-only calls, why ECD2 does not, and what the bound and unbound structures show. The supervisor recommended 3D MTR. When this entry was written, the following had been seen:
+
+- every result of the ESM1b and VESM analyses;
+- that 21 of the 49 variants where the VESM model's call differs from ECD1 membership lie in ECD2;
+- that ECD1 and ECD2 have the same mean MTR3D-AF2 tolerance (0.928 and 0.927 at 14 Å);
+- that, between the unbound and ATP-bound structures of two laboratories, ECD1 keeps its shape while ECD2 residues 1664–1727 and 1546–1552 move by more than 4 Å.
+
+The new candidates were therefore chosen with knowledge of these data. The analysis is exploratory, like ECD1 itself. To limit selection by result, the candidates are complete sets defined by annotation or by structure, not regions picked for their association with the outcome: every annotated domain, the 3D tolerance window chosen before looking at its association with the calls, and every structure feature computed. Not seen: any association of the new features with the outcome, and any output of the extended search.
+
+### The candidates
+
+The 133 candidates of the VESM analysis plus 15 columns of `ABCA4_mutations_annotated_with_features_domains_mtr3d_structure.csv` (`332a9be`), 148 in all:
+
+| Column | Family | Reason |
+|---|---|---|
+| ECD2_membership, TMD1_membership, TMD2_membership, NBD1_membership, NBD2_membership | Domain membership (now 6 columns with ECD1) | Every annotated domain, not only ECD1. TMD1 and TMD2 are the annotated helices. Residues in none of them are the reference group. Boundaries from UniProt release 2026_03 |
+| MTR3D_14A | Human population constraint (now 2 columns with MTR) | 3D tolerance on the AlphaFold2 model (Kovacs et al. 2024). The 14 Å window was fixed before its association with the calls was examined, because it gave the strongest pathogenic enrichment in that paper |
+| NRPE_dist_7E7O, NRPE_site_7E7O | Experimental structure (new) | Distance to the substrate, N-ret-PE, in its bound structure (Xie et al. 2021) |
+| ATP_dist_7E7Q, ATP_site_7E7Q | Experimental structure | Distance to ATP in the ATP-bound structure |
+| RSA_unbound_7E7I, RSA_change_ATP | Experimental structure | Solvent exposure, unbound, and its change on ATP binding |
+| CA_shift_ATP, local_change_ATP | Experimental structure | Movement on ATP binding, within the residue's region and without superposition |
+| ECD_interface_7E7I | Experimental structure | Contact between ECD1 and ECD2 |
+
+The site and interface flags and the membership columns are treated as discrete in the mutual information. The families therefore become eight: the seven of the earlier analysis, two of them larger, and the new experimental-structure family of 9 columns.
+
+Not candidates, kept only for description:
+
+- the replication columns from other laboratories' structures (NRPE_dist_7M1Q, RSA_unbound_7M1P, CA_shift_ATP_7LKZ);
+- MTR3D_8A;
+- the UniProt site flags, which mark 2 to 15 residues each;
+- the DSSP secondary structure, which is categorical.
+
+Structure features are missing where a residue is not modelled. This affects 10 to 17% of ECD1 in the Xie structures, and the movement measure is missing outside the six regions. The existing rule fills them with the training median, as for every other column.
+
+### Everything else
+
+Unchanged from the VESM analysis: the cohort and its cutoffs, the filters inside each training set, the bounded search (each column alone, 40 multi-column masks, four rounds of ten), the ten model configurations, the folds and seeds, the joint selection and its tie rules, the measures, held-out SHAP, the ranges with predictions held fixed, and the separate full-cohort fit. The search scores at most 148 + 40 + 40 = 228 masks, because every column is scored alone. The family ablation repeats the whole nested search without each of the eight families.
+
+The run goes in its own notebook, `ABCA4_discordance_analysis_vesm_extended.ipynb`, with `results_vesm_extended/` and `report_vesm_extended/`. Its code digest, cache manifest and cohort counts are frozen after the run, as for the VESM analysis.
+
+### Reporting
+
+The extended results are reported beside the VESM results, with the fold-by-fold ROC-AUC of both on the same outer folds. Their difference is described, not tested, and not attributed to any one feature. Any gain is optimistic by an unknown amount, because the features were chosen after the data had been explored. Independent variants are needed to show an improvement.
+
+### Not done
+
+- No other change to the design.
+- No second extended run with other features, windows or structures after the results are seen.
+- No search over seeds.
+- No interpretation of a structure feature as the mechanism by which either tool makes its calls.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
