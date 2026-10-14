@@ -1,0 +1,23 @@
+comparison,metric,2.5%,97.5%
+L2 minus joint,ROC-AUC,0.000361063281008936,0.014121045794664224
+L2 minus joint,AP,0.00023837925684926412,0.025770690123284402
+elastic_net minus joint,ROC-AUC,-0.008891915216790997,0.014740132423260013
+elastic_net minus joint,AP,-0.0223965646595621,0.019772815464283576
+L1 minus joint,ROC-AUC,-0.012149039537942696,0.011936231515330064
+L1 minus joint,AP,-0.02269862128789288,0.0167743421222635
+unpenalised minus joint,ROC-AUC,-0.008492619812253036,0.014523147257253231
+unpenalised minus joint,AP,-0.02465138974186801,0.019007425162016332
+without Amino-acid physicochemical properties minus joint,ROC-AUC,-0.11156126982930463,0.023638890429189364
+without Amino-acid physicochemical properties minus joint,AP,-0.11775588474121075,0.06265003714240971
+without Domain membership minus joint,ROC-AUC,-0.13098931119541748,0.007966780291670965
+without Domain membership minus joint,AP,-0.2053403091626625,0.005230196290450901
+without Empirical substitution effects minus joint,ROC-AUC,-0.12666819231600254,0.008355309939370427
+without Empirical substitution effects minus joint,AP,-0.1664214258943967,0.04259512895109069
+without Evolutionary sequence context minus joint,ROC-AUC,-0.1387796332868432,-0.013301847353773984
+without Evolutionary sequence context minus joint,AP,-0.17023462546473497,0.00937862079932417
+without Human population constraint minus joint,ROC-AUC,-0.07756839045197093,0.03804230169169678
+without Human population constraint minus joint,AP,-0.1857620385190501,0.008332925656175138
+without Predicted disorder and binding minus joint,ROC-AUC,-0.11035588791117934,0.031874011970038404
+without Predicted disorder and binding minus joint,AP,-0.20895614999292159,0.024011610227321237
+without Structural environment and stability minus joint,ROC-AUC,-0.036257455655299094,0.1174283418601601
+without Structural environment and stability minus joint,AP,-0.0040003199083895715,0.17691604774485872

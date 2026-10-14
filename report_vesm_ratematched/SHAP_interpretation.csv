@@ -1,0 +1,134 @@
+feature,family,retained folds,nonzero folds,mean abs SHAP all variants,mean abs SHAP when used,positive coefficient folds,negative coefficient folds,zero coefficient folds,min coefficient per training SD,max coefficient per training SD
+ECD1_membership,Domain membership,4,4,0.8618923715378287,1.074050493762525,4,0,0,0.7654943492256197,1.5753425846474156
+IUPRED_score,Predicted disorder and binding,3,3,0.6012065104986907,1.0006382332272732,3,0,0,0.8969309290905495,1.6716501949732772
+HP:2.50,Structural environment and stability,1,1,0.5241497691894083,2.6535082065213786,1,0,0,2.858936746567941,2.858936746567941
+Consurf_score,Evolutionary sequence context,3,3,0.5165250765753014,0.8596958466287549,3,0,0,0.5778575511836677,1.6947679372398774
+Demask_entropy,Evolutionary sequence context,3,3,0.4449977526500143,0.7356085298908394,0,3,0,-1.280870334030273,-0.3050423757359017
+HP:3.00,Structural environment and stability,1,1,0.43217524661526724,2.18788718598979,1,0,0,2.658785031445392,2.658785031445392
+HP:7.00,Structural environment and stability,1,1,0.4060183403348773,2.0554678479453172,0,1,0,-2.399967446208248,-2.399967446208248
+PP:11.00,Structural environment and stability,1,1,0.300594990532036,1.5217621395684313,0,1,0,-1.6394797204897793,-1.6394797204897793
+Envision_delta_PSIC,Evolutionary sequence context,1,1,0.21537621318306563,1.09034207923927,0,1,0,-1.3370762710626691,-1.3370762710626691
+HH:3.50,Structural environment and stability,2,2,0.18921630779583173,0.4691792121876236,2,0,0,0.15360024594310093,0.8873507625508148
+ANCHOR_score,Predicted disorder and binding,2,2,0.17483731898384525,0.43799452075334444,2,0,0,0.396399484584003,0.5906739354732129
+HP:11.50,Structural environment and stability,2,2,0.14506596390489676,0.3597043798866317,1,1,0,-0.14823215787272853,0.6537947776144165
+d_Amide-Amide,Structural environment and stability,3,3,0.13982939801195227,0.23272975148564662,3,0,0,0.14564760747551014,0.9780289918320552
+Don,Amino-acid physicochemical properties,1,1,0.10327009850182674,0.512135386447835,0,1,0,-0.6765396497789836,-0.6765396497789836
+Demask_log2f_var,Evolutionary sequence context,1,1,0.0782304935448862,0.39604187357098636,0,1,0,-0.44541494886852195,-0.44541494886852195
+d_VDWClash,Structural environment and stability,1,1,0.06416010304469918,0.3248105216637894,0,1,0,-0.6044404335142108,-0.6044404335142108
+Envision_AA2_pI,Amino-acid physicochemical properties,1,1,0.004508912859825096,0.022360527039540792,1,0,0,0.03125380174513292,0.03125380174513292
+HH:8.00,Structural environment and stability,1,1,0.0014783818542480928,0.007484308137130971,1,0,0,0.009760253308437434,0.009760253308437434
+Acc,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+Amide-Amide,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Amide-Ring,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Aro,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+Aromatic,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Carbon-PI,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Carbonyl,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Cation-PI,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Covalent,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+DDmut_score,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Demask_matrix,Empirical substitution effects,0,0,0.0,0.0,0,0,0,0.0,0.0
+Donor-PI,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Envision_AA1_PSIC,Evolutionary sequence context,0,0,0.0,0.0,0,0,0,0.0,0.0
+Envision_AA1_pI,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+Envision_AA1_volume,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+Envision_AA1_weight,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+Envision_AA2_PSIC,Evolutionary sequence context,0,0,0.0,0.0,0,0,0,0.0,0.0
+Envision_AA2_volume,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+Envision_AA2_weight,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+Envision_deltaPI,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+Envision_deltaWeight,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+Envision_deltavolume,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:1.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:10.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:10.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:11.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:11.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:12.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:2.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:2.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:3.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:4.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:4.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:5.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:5.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:6.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:6.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:7.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:7.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:8.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HH:9.00,Structural environment and stability,1,0,0.0,0.0,0,0,1,0.0,0.0
+HH:9.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:10.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:10.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:11.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:2.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:3.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:4.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:4.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:5.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:5.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:6.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:6.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:7.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:8.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:8.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:9.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP:9.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP_12_00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+HP_1_50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Hbond,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Hydro,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+Hydrophobic,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Ionic,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+MTR_score,Human population constraint,0,0,0.0,0.0,0,0,0,0.0,0.0
+MetalSulphur-PI,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Neg,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+Neutral,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+PI-PI,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:1.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:10.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:10.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:11.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:12.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:2.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:2.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:3.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:3.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:4.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:4.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:5.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:5.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:6.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:6.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:7.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:7.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:8.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:8.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:9.00,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+PP:9.50,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Polar,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Pos,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+Proximal,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+Sul,Amino-acid physicochemical properties,0,0,0.0,0.0,0,0,0,0.0,0.0
+VDW,Structural environment and stability,1,0,0.0,0.0,0,0,1,0.0,0.0
+VDWClash,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+WeakHbond,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+WeakPolar,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_Amide-Ring,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_Aromatic,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_Carbon-PI,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_Carbonyl,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_Cation-PI,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_Covalent,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_Donor-PI,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_Hbond,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_Hydrophobic,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_Ionic,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_MetalSulphur-PI,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_PI-PI,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_Polar,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_Proximal,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_VDW,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_WeakHbond,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0
+d_WeakPolar,Structural environment and stability,0,0,0.0,0.0,0,0,0,0.0,0.0

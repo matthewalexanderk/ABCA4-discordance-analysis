@@ -1,0 +1,35 @@
+fold,feature,coefficient per training SD,family
+1,HP:11.50,-0.14823215787272853,Structural environment and stability
+1,IUPRED_score,1.6716501949732772,Predicted disorder and binding
+1,Consurf_score,0.5778575511836677,Evolutionary sequence context
+1,HH:3.50,0.8873507625508148,Structural environment and stability
+1,ECD1_membership,1.4688254450029132,Domain membership
+1,d_Amide-Amide,0.26487107954468736,Structural environment and stability
+1,Demask_entropy,-0.9001720003335312,Evolutionary sequence context
+2,ANCHOR_score,0.5906739354732129,Predicted disorder and binding
+2,HH:9.00,0.0,Structural environment and stability
+2,Envision_AA2_pI,0.03125380174513292,Amino-acid physicochemical properties
+2,Don,-0.6765396497789836,Amino-acid physicochemical properties
+2,ECD1_membership,0.7654943492256197,Domain membership
+2,VDW,0.0,Structural environment and stability
+2,Demask_entropy,-0.3050423757359017,Evolutionary sequence context
+3,Envision_delta_PSIC,-1.3370762710626691,Evolutionary sequence context
+3,ECD1_membership,1.0318288122188461,Domain membership
+3,HP:7.00,-2.399967446208248,Structural environment and stability
+3,Demask_log2f_var,-0.44541494886852195,Evolutionary sequence context
+3,d_VDWClash,-0.6044404335142108,Structural environment and stability
+3,HP:3.00,2.658785031445392,Structural environment and stability
+4,HP:11.50,0.6537947776144165,Structural environment and stability
+4,IUPRED_score,1.5518207135816215,Predicted disorder and binding
+4,HH:3.50,0.15360024594310093,Structural environment and stability
+4,Consurf_score,1.6947679372398774,Evolutionary sequence context
+4,ECD1_membership,1.5753425846474156,Domain membership
+4,d_Amide-Amide,0.14564760747551014,Structural environment and stability
+4,Demask_entropy,-1.280870334030273,Evolutionary sequence context
+5,IUPRED_score,0.8969309290905495,Predicted disorder and binding
+5,Consurf_score,1.1001006267683515,Evolutionary sequence context
+5,ANCHOR_score,0.396399484584003,Predicted disorder and binding
+5,HP:2.50,2.858936746567941,Structural environment and stability
+5,HH:8.00,0.009760253308437434,Structural environment and stability
+5,PP:11.00,-1.6394797204897793,Structural environment and stability
+5,d_Amide-Amide,0.9780289918320552,Structural environment and stability

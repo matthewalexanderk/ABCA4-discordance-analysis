@@ -1,0 +1,18 @@
+{
+  "VESM-P78363.csv": {
+    "accessed_utc": "2026-10-12T02:50:14Z",
+    "bytes": 747384,
+    "database_version": "2.0",
+    "note": "VESM (3B) raw scores for every ABCA4 substitution, lower meaning more damaging, as with ESM1b. Derived by fetch_external.py from the MissenseDB records.",
+    "sha256": "0705b0cf5d711f62469f9401076baf699286c9c1c255c3488dc19629413dabd9",
+    "url": "derived from missensedb_P78363_positions.json"
+  },
+  "missensedb_P78363_positions.json": {
+    "accessed_utc": "2026-10-12T02:50:14Z",
+    "bytes": 3212857,
+    "database_version": "2.0",
+    "note": "MissenseDB position records for ABCA4: AlphaMissense, VESM (3B) and VESPA scores for all 19 substitutions, DSSP, pLDDT, ligand proximity and mapped PDB structures. CC BY 4.0; doi:10.5281/zenodo.20926851.",
+    "sha256": "b8e49ac5c3f9c164f77ea0230ce5f415c12352a3d6f1047b69409b0094739e83",
+    "url": "https://biosig.lab.uq.edu.au/missense_db/api/db/position/P78363/<1..2273>"
+  }
+}

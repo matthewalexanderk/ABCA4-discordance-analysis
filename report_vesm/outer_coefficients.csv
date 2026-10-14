@@ -1,0 +1,32 @@
+fold,feature,coefficient per training SD,family
+1,HP:2.50,0.9534702769413697,Structural environment and stability
+1,HH:7.50,0.1546733546701752,Structural environment and stability
+1,PP:5.00,-0.31226149970662453,Structural environment and stability
+1,Pos,-0.3680968604173089,Amino-acid physicochemical properties
+1,Carbon-PI,0.24087920980704838,Structural environment and stability
+1,Polar,-0.4958201564534764,Structural environment and stability
+2,Demask_entropy,-1.872885303962832,Evolutionary sequence context
+2,IUPRED_score,1.1523072576607118,Predicted disorder and binding
+2,HP:11.50,-0.08904314748139758,Structural environment and stability
+2,HH:3.50,1.072867071751109,Structural environment and stability
+2,ECD1_membership,1.369122772988283,Domain membership
+2,Consurf_score,1.528706612781885,Evolutionary sequence context
+2,d_Amide-Amide,0.010487289953973331,Structural environment and stability
+3,HH:1.50,0.5940565303060843,Structural environment and stability
+3,HP:4.50,0.0,Structural environment and stability
+3,ECD1_membership,0.5481071137460449,Domain membership
+3,Envision_deltaWeight,0.0,Amino-acid physicochemical properties
+4,IUPRED_score,1.3147287557726492,Predicted disorder and binding
+4,Consurf_score,1.4803487373796056,Evolutionary sequence context
+4,HP:11.50,0.27145589505940776,Structural environment and stability
+4,ECD1_membership,1.3465548544655226,Domain membership
+4,Demask_entropy,-1.7416698114251032,Evolutionary sequence context
+4,HH:3.50,0.6631672541005191,Structural environment and stability
+4,d_Amide-Amide,0.00226535694175581,Structural environment and stability
+5,HP:11.50,0.0,Structural environment and stability
+5,ECD1_membership,1.2318535986504096,Domain membership
+5,Demask_entropy,-1.4068836182496554,Evolutionary sequence context
+5,HH:3.50,1.0022246174287326,Structural environment and stability
+5,IUPRED_score,1.1027102060834244,Predicted disorder and binding
+5,Consurf_score,1.045351275182888,Evolutionary sequence context
+5,d_Amide-Amide,0.0,Structural environment and stability

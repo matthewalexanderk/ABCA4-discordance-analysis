@@ -11,8 +11,15 @@ and the version question is not hypothetical — AlphaFold DB has already moved 
 This caches both under inputs/external/, records URL, access date, size and SHA-256 for each, and
 verifies the cache on demand.
 
+MissenseDB (v2.0, Xu, Kovacs, Portelli, Malik and Ascher; doi:10.5281/zenodo.20926851; CC BY 4.0)
+supplies the VESM scores for the AlphaMissense vs VESM version of the analysis. Its raw position
+records and the VESM table derived from them go under inputs/missensedb/, with their own
+provenance file, because inputs/external/provenance.json is one of the inputs the ESM1b run is
+pinned to and must not change.
+
     python fetch_external.py            # fetch what is missing, write provenance
     python fetch_external.py --force    # re-fetch even if cached
+    python fetch_external.py --missensedb  # fetch MissenseDB, derive inputs/missensedb/VESM-P78363.csv
     python fetch_external.py --verify   # checksum the cache against the record, exit 1 on drift
 """
 
@@ -22,6 +29,7 @@ import argparse
 import hashlib
 import json
 import sys
+import time
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -36,6 +44,13 @@ UNIPROT = ("uniprot_P78363.json",
            "UniProt entry: topological domains, transmembrane helices, ABC transporter "
            "domains, regions and sequence length. Source of the ECD1/ECD2/NBD boundaries.")
 AF_API = f"https://alphafold.ebi.ac.uk/api/prediction/{ACCESSION}"
+
+MDB_OUT = Path("inputs/missensedb")
+MDB_PROVENANCE = MDB_OUT / "provenance.json"
+MDB_API = "https://biosig.lab.uq.edu.au/missense_db/api/db"
+MDB_RAW = "missensedb_P78363_positions.json"
+VESM_TABLE = "VESM-P78363.csv"
+ABCA4_LENGTH = 2273  # residues in the canonical P78363 sequence
 
 
 def sha256(path: Path) -> str:
@@ -97,14 +112,75 @@ def fetch(force: bool) -> int:
     return 0
 
 
+def fetch_missensedb(force: bool) -> int:
+    """Cache MissenseDB's per-substitution scores for ABCA4 and derive the VESM table.
+
+    The protein-level endpoint returns only position summaries, so each of the 2,273 positions is
+    requested on its own (one request at a time, with a short pause, to keep the load on the
+    server small). The VESM table keeps the layout of ESM1b-P78363.csv (variant, score, pos) so
+    the two comparators are read the same way.
+    """
+    MDB_OUT.mkdir(exist_ok=True)
+    prov = json.loads(MDB_PROVENANCE.read_text()) if MDB_PROVENANCE.exists() else {}
+    with urllib.request.urlopen(f"{MDB_API}/info", timeout=120) as r:
+        version = json.loads(r.read()).get("version")
+
+    raw_path = MDB_OUT / MDB_RAW
+    if force or not raw_path.exists():
+        print(f"  fetching {ABCA4_LENGTH} positions from MissenseDB {version}")
+        positions = {}
+        for pos in range(1, ABCA4_LENGTH + 1):
+            url = f"{MDB_API}/position/{ACCESSION}/{pos}"
+            for attempt in range(5):
+                try:
+                    with urllib.request.urlopen(url, timeout=60) as r:
+                        positions[str(pos)] = json.loads(r.read())
+                    break
+                except OSError:
+                    time.sleep(2 * (attempt + 1))  # back off, then retry
+            else:
+                raise RuntimeError(f"MissenseDB position {pos} failed five times")
+            time.sleep(0.05)
+        raw_path.write_text(json.dumps(positions))
+    prov[MDB_RAW] = record(
+        raw_path, f"{MDB_API}/position/{ACCESSION}/<1..{ABCA4_LENGTH}>",
+        "MissenseDB position records for ABCA4: AlphaMissense, VESM (3B) and VESPA scores for "
+        "all 19 substitutions, DSSP, pLDDT, ligand proximity and mapped PDB structures. "
+        "CC BY 4.0; doi:10.5281/zenodo.20926851.",
+        {"database_version": version})
+
+    # One row per substitution, in position order then alphabetical order of the new residue.
+    positions = json.loads(raw_path.read_text())
+    rows = []
+    for pos in range(1, ABCA4_LENGTH + 1):
+        entry = positions[str(pos)][0]
+        for alt, score in sorted(entry["vesm_scores"].items()):
+            rows.append(f"{entry['ref_aa']}{pos}{alt},{score},{pos}")
+    table = MDB_OUT / VESM_TABLE
+    table.write_text("variant,score,pos\n" + "\n".join(rows) + "\n")
+    prov[VESM_TABLE] = record(
+        table, f"derived from {MDB_RAW}",
+        "VESM (3B) raw scores for every ABCA4 substitution, lower meaning more damaging, as "
+        "with ESM1b. Derived by fetch_external.py from the MissenseDB records.",
+        {"database_version": version})
+    for name in (MDB_RAW, VESM_TABLE):
+        print(f"  {name:<34} {prov[name]['bytes']:>9,} B  {prov[name]['sha256'][:16]}…")
+    MDB_PROVENANCE.write_text(json.dumps(prov, indent=2, sort_keys=True) + "\n")
+    print(f"\n  provenance written to {MDB_PROVENANCE} ({len(prov)} source(s))")
+    return 0
+
+
 def verify() -> int:
     if not PROVENANCE.exists():
         print(f"FAIL: {PROVENANCE} not found. Run without --verify first.")
         return 1
-    prov = json.loads(PROVENANCE.read_text())
+    # Both caches are checked: the ESM1b-era external files and the MissenseDB files.
+    prov = {OUT / k: v for k, v in json.loads(PROVENANCE.read_text()).items()}
+    if MDB_PROVENANCE.exists():
+        prov |= {MDB_OUT / k: v for k, v in json.loads(MDB_PROVENANCE.read_text()).items()}
     problems = []
-    for name, rec in prov.items():
-        path = OUT / name
+    for path, rec in prov.items():
+        name = str(path)
         if not path.exists():
             problems.append(f"MISSING   {name}")
             continue
@@ -129,8 +205,12 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--force", action="store_true", help="re-fetch even if already cached")
     ap.add_argument("--verify", action="store_true", help="checksum the cache, do not fetch")
+    ap.add_argument("--missensedb", action="store_true",
+                    help="fetch the MissenseDB records and derive the VESM table")
     args = ap.parse_args()
-    return verify() if args.verify else fetch(args.force)
+    if args.verify:
+        return verify()
+    return fetch_missensedb(args.force) if args.missensedb else fetch(args.force)
 
 
 if __name__ == "__main__":
