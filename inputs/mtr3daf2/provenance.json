@@ -1,0 +1,13 @@
+{
+  "ENST00000370225_P78363_mtr_scores.txt": {
+    "accessed_utc": "2026-10-15",
+    "bytes": 276156,
+    "note": "MTR3D-AF2 per-residue missense tolerance ratios for ABCA4 (P78363, transcript ENST00000370225) on the AlphaFold2 model: MTR3D at 5, 8, 11 and 14 A and sequence-based MTR v2 at 21, 31 and 41 codons. Kovacs A, Portelli S, Silk M, Rodrigues CHM, Ascher DB. Protein Sci. 2024;33:e5112. doi:10.1002/pro.5112. Downloaded by the user from the details page twice (8 A and 14 A selected); both files were byte-identical and hold every window, so one copy is kept.",
+    "original_filenames": [
+      "ENST00000370225_P78363_mtr_scores_14A_31.txt",
+      "ENST00000370225_P78363_mtr_scores_8A_31.txt"
+    ],
+    "sha256": "7c2bf551c8219673eacf9068bed22183931e1f2cfc9984c41eb5f3f8e89af63a",
+    "url": "https://biosig.lab.uq.edu.au/mtr3daf2/download_mtr/P78363/ENST00000370225"
+  }
+}

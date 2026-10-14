@@ -1,0 +1,247 @@
+{
+  "output": "ABCA4_mutations_annotated_with_features_domains_mtr3d_structure.csv",
+  "output_sha256": "15aa210f286d807b0138e59cce3306f83f5d23322015d32cb788f8da8c69de42",
+  "by_position": "structure_features_by_position.csv",
+  "by_position_sha256": "60676930a81b00cc4ac7d2186246c818bd42d77cc7efc882d3495da091588fb5",
+  "script": "add_structure_features.py",
+  "source_sha256": "8cce3898a749ed3b666e5518a7404da6b92817524bffeede17f61be1c2051ecd",
+  "uniprot_snapshot": "uniprot_live/uniprot_P78363_2026_03.json",
+  "structures": {
+    "7E7I.cif.gz": {
+      "url": "https://files.rcsb.org/download/7E7I.cif.gz",
+      "title": "Cryo-EM structure of human ABCA4 in the apo state",
+      "resolution": [
+        3.3
+      ],
+      "revision_date": "2025-07-02T00:00:00.000+00:00",
+      "doi": "10.1038/s41467-021-24194-6",
+      "accessed_utc": "2026-10-14T16:16:13Z",
+      "bytes": 387970,
+      "sha256": "a5b669444868322809f98ccf9796633768525803c5d74780d0e30c5450216dc8"
+    },
+    "7E7O.cif.gz": {
+      "url": "https://files.rcsb.org/download/7E7O.cif.gz",
+      "title": "Cryo-EM structure of human ABCA4 in NRPE-bound state",
+      "resolution": [
+        3.4
+      ],
+      "revision_date": "2025-06-18T00:00:00.000+00:00",
+      "doi": "10.1038/s41467-021-24194-6",
+      "accessed_utc": "2026-10-14T16:16:14Z",
+      "bytes": 391039,
+      "sha256": "b9e565647332ae210deee8baaf97c2aa3f9ee6aa1262c68387274190c2f067ea"
+    },
+    "7E7Q.cif.gz": {
+      "url": "https://files.rcsb.org/download/7E7Q.cif.gz",
+      "title": "Cryo-EM structure of human ABCA4 in ATP-bound state",
+      "resolution": [
+        3.3
+      ],
+      "revision_date": "2025-07-02T00:00:00.000+00:00",
+      "doi": "10.1038/s41467-021-24194-6",
+      "accessed_utc": "2026-10-14T16:16:15Z",
+      "bytes": 379915,
+      "sha256": "60a6648594803ccb10e45d817902f204390b33bf30e62585bf83e27c0fa07cf5"
+    },
+    "7M1P.cif.gz": {
+      "url": "https://files.rcsb.org/download/7M1P.cif.gz",
+      "title": "Human ABCA4 structure in the unbound state",
+      "resolution": [
+        3.6
+      ],
+      "revision_date": "2024-10-23T00:00:00.000+00:00",
+      "doi": "10.1038/s41467-021-26161-7",
+      "accessed_utc": "2026-10-14T16:16:17Z",
+      "bytes": 355958,
+      "sha256": "fa316f0c5b87e8beb3cf9aceac21610663c84e3585ddaa8c53e3d4aa06489c18"
+    },
+    "7M1Q.cif.gz": {
+      "url": "https://files.rcsb.org/download/7M1Q.cif.gz",
+      "title": "Human ABCA4 structure in complex with N-ret-PE",
+      "resolution": [
+        2.92
+      ],
+      "revision_date": "2024-11-06T00:00:00.000+00:00",
+      "doi": "10.1038/s41467-021-26161-7",
+      "accessed_utc": "2026-10-14T16:16:18Z",
+      "bytes": 361286,
+      "sha256": "da824b9d5003cb6dccad97e80590e4838ade9aaf6c9e03d4cd22dcd56d8b3850"
+    },
+    "7LKP.cif.gz": {
+      "url": "https://files.rcsb.org/download/7LKP.cif.gz",
+      "title": "Structure of ATP-free human ABCA4",
+      "resolution": [
+        3.27
+      ],
+      "revision_date": "2025-05-28T00:00:00.000+00:00",
+      "doi": "10.7554/eLife.63524",
+      "accessed_utc": "2026-10-14T16:16:19Z",
+      "bytes": 385002,
+      "sha256": "2e0ac06947971f12bf9d650914a1ceebca3d87242782bf504775125e20b23a56"
+    },
+    "7LKZ.cif.gz": {
+      "url": "https://files.rcsb.org/download/7LKZ.cif.gz",
+      "title": "Structure of ATP-bound human ABCA4",
+      "resolution": [
+        3.27
+      ],
+      "revision_date": "2025-06-04T00:00:00.000+00:00",
+      "doi": "10.7554/eLife.63524",
+      "accessed_utc": "2026-10-14T16:16:20Z",
+      "bytes": 382279,
+      "sha256": "879e746eebad55f9d9cb32ea957dd5b9058fd09456362bbbd69ec139f1ba8750"
+    },
+    "8F5B.cif.gz": {
+      "url": "https://files.rcsb.org/download/8F5B.cif.gz",
+      "title": "Human ABCA4 structure in complex with AMP-PNP",
+      "resolution": [
+        3.95
+      ],
+      "revision_date": "2024-11-20T00:00:00.000+00:00",
+      "doi": "10.1016/j.jbc.2024.107666",
+      "accessed_utc": "2026-10-14T16:16:21Z",
+      "bytes": 357334,
+      "sha256": "5ffa9b4cad00f12300f7c6657e4876dfc1ce3097b451e186676e6c0da4606954"
+    }
+  },
+  "sequence_checks": {
+    "7E7I": {
+      "engineered": [],
+      "unexplained_differences": []
+    },
+    "7E7O": {
+      "engineered": [],
+      "unexplained_differences": []
+    },
+    "7E7Q": {
+      "engineered": [
+        1087,
+        2096
+      ],
+      "unexplained_differences": []
+    },
+    "7M1P": {
+      "engineered": [],
+      "unexplained_differences": []
+    },
+    "7M1Q": {
+      "engineered": [],
+      "unexplained_differences": []
+    },
+    "7LKP": {
+      "engineered": [],
+      "unexplained_differences": [
+        479,
+        480,
+        481,
+        482,
+        483,
+        484,
+        485,
+        486,
+        487,
+        488,
+        489,
+        490,
+        491,
+        492,
+        493,
+        494,
+        495,
+        496
+      ]
+    },
+    "7LKZ": {
+      "engineered": [
+        1087,
+        2096
+      ],
+      "unexplained_differences": []
+    },
+    "8F5B": {
+      "engineered": [],
+      "unexplained_differences": []
+    }
+  },
+  "regional_superposition_7E7I_7E7Q": {
+    "ECD1": {
+      "residues": 502,
+      "core_residues": 412,
+      "rmsd_all": 1.698,
+      "rmsd_core": 0.786
+    },
+    "ECD2": {
+      "residues": 330,
+      "core_residues": 248,
+      "rmsd_all": 10.444,
+      "rmsd_core": 0.522
+    },
+    "TMD1": {
+      "residues": 126,
+      "core_residues": 106,
+      "rmsd_all": 1.372,
+      "rmsd_core": 0.866
+    },
+    "TMD2": {
+      "residues": 126,
+      "core_residues": 112,
+      "rmsd_all": 2.136,
+      "rmsd_core": 0.705
+    },
+    "NBD1": {
+      "residues": 225,
+      "core_residues": 146,
+      "rmsd_all": 3.336,
+      "rmsd_core": 1.013
+    },
+    "NBD2": {
+      "residues": 233,
+      "core_residues": 185,
+      "rmsd_all": 1.979,
+      "rmsd_core": 1.089
+    }
+  },
+  "regional_superposition_7LKP_7LKZ": {
+    "ECD1": {
+      "residues": 418,
+      "core_residues": 373,
+      "rmsd_all": 2.986,
+      "rmsd_core": 0.626
+    },
+    "ECD2": {
+      "residues": 330,
+      "core_residues": 247,
+      "rmsd_all": 9.678,
+      "rmsd_core": 0.672
+    },
+    "TMD1": {
+      "residues": 126,
+      "core_residues": 114,
+      "rmsd_all": 1.099,
+      "rmsd_core": 0.822
+    },
+    "TMD2": {
+      "residues": 126,
+      "core_residues": 112,
+      "rmsd_all": 1.861,
+      "rmsd_core": 0.876
+    },
+    "NBD1": {
+      "residues": 223,
+      "core_residues": 149,
+      "rmsd_all": 3.429,
+      "rmsd_core": 1.058
+    },
+    "NBD2": {
+      "residues": 233,
+      "core_residues": 205,
+      "rmsd_all": 1.798,
+      "rmsd_core": 1.098
+    }
+  },
+  "secondary_structure_source": {
+    "file": "missensedb/missensedb_P78363_positions.json",
+    "sha256": "b8e49ac5c3f9c164f77ea0230ce5f415c12352a3d6f1047b69409b0094739e83"
+  },
+  "note": "Main features from Xie et al. 2021 (7E7I, 7E7O, 7E7Q); replication from Scortecci et al. 2021 (7M1P, 7M1Q). Relative solvent accessibility: Shrake-Rupley on chain A without ligands, over Tien et al. 2013 maximum surface areas."
+}

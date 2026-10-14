@@ -1,0 +1,99 @@
+{
+  "output": "ABCA4_mutations_annotated_with_features_domains_mtr3d.csv",
+  "output_sha256": "8cce3898a749ed3b666e5518a7404da6b92817524bffeede17f61be1c2051ecd",
+  "script": "add_domain_mtr3d_features.py",
+  "inputs": {
+    "ABCA4_mutations_annotated_with_features.csv": "4058fc1b91b3212afda6acd8bbd4d2c0aa11d017b4f02d83dde5a62c8c2e317a",
+    "uniprot_live/uniprot_P78363_2026_03.json": "7151b86d2566dfd2e1b560b423d82d58d9e9f44e6545dd7a121d2fac55fa3711",
+    "mtr3daf2/ENST00000370225_P78363_mtr_scores.txt": "7c2bf551c8219673eacf9068bed22183931e1f2cfc9984c41eb5f3f8e89af63a"
+  },
+  "uniprot": {
+    "url": "https://rest.uniprot.org/uniprotkb/P78363.json",
+    "uniprot_release": "2026_03",
+    "uniprot_release_date": "02-September-2026",
+    "entry_version": 229,
+    "last_annotation_update": "2026-09-02",
+    "accessed_utc": "2026-10-14T15:46:02Z",
+    "bytes": 385381,
+    "sha256": "7151b86d2566dfd2e1b560b423d82d58d9e9f44e6545dd7a121d2fac55fa3711"
+  },
+  "regions_from_uniprot": {
+    "ECD1": [
+      [
+        43,
+        646
+      ]
+    ],
+    "ECD2": [
+      [
+        1398,
+        1727
+      ]
+    ],
+    "TMD1": [
+      [
+        22,
+        42
+      ],
+      [
+        647,
+        667
+      ],
+      [
+        700,
+        720
+      ],
+      [
+        731,
+        751
+      ],
+      [
+        760,
+        780
+      ],
+      [
+        836,
+        856
+      ]
+    ],
+    "TMD2": [
+      [
+        1377,
+        1397
+      ],
+      [
+        1728,
+        1748
+      ],
+      [
+        1760,
+        1780
+      ],
+      [
+        1793,
+        1813
+      ],
+      [
+        1832,
+        1852
+      ],
+      [
+        1874,
+        1894
+      ]
+    ],
+    "NBD1": [
+      [
+        929,
+        1160
+      ]
+    ],
+    "NBD2": [
+      [
+        1938,
+        2170
+      ]
+    ]
+  },
+  "note": "TMD1 and TMD2 are the annotated transmembrane helices only (1-6 and 7-12); residues in no region are \"other\". MTR3D-AF2: Kovacs et al. 2024, Protein Sci 33:e5112."
+}
