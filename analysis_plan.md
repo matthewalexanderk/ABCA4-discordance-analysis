@@ -3058,6 +3058,95 @@ The extended results are reported beside the VESM results, with the fold-by-fold
 - No search over seeds.
 - No interpretation of a structure feature as the mechanism by which either tool makes its calls.
 
+## Results of the extended-candidate analysis on the VESM cohort, 2026-10-15
+
+The design of "Extended candidates: regions, 3D tolerance and cryo-EM structure features, 2026-10-15, design written before running" was run without change (`results_vesm_extended/`).
+
+- **Performance:** mean held-out ROC-AUC 0.813 (SD 0.068), with folds 0.728, 0.858, 0.768, 0.899 and 0.812. Pooled average precision 0.672 against a prevalence of 0.382. At 0.5: TP 62, FP 34, TN 94, FN 17.
+- **Against the VESM analysis on the same folds** (0.830, SD 0.092; average precision 0.777): higher in folds 1 and 2, lower in folds 3 to 5.
+- **Features:**
+  - `ATP_dist_7E7Q` was retained in four folds, always with a positive coefficient. It had the largest mean absolute held-out SHAP value (0.86) and is in the full-cohort fit.
+  - ECD1 membership and ECD2 membership were each retained in one fold.
+  - MTR3D_14A, solvent exposure, movement and the interface flag were not retained in any fold.
+- **Reading:** ATP binds in the cytoplasmic NBDs and both ECDs lie on the luminal side, so the distance to ATP largely measures how far into the luminal domains a residue sits. It is not evidence that ATP binding explains the disagreement.
+- **Family ablation (reduced minus complete):**
+  - domain membership −0.038;
+  - experimental structure +0.014;
+  - structural environment +0.059, raising ROC-AUC for the third analysis in a row.
+
+## ESM1b as the main comparator, with the extended candidates, 2026-10-15, design written before running
+
+On 2026-10-15 the supervisor asked for ESM1b to stay the comparator of the main model, with the extended candidates added. VESM becomes a secondary comparison. This changes the status of two earlier entries:
+
+- the analysis of "Joint subset and model search, ECD1 as a candidate, family ablation and raw tool ranking, 2026-10-07, specification written before the run and recorded after it" (tag `esm1b-final`) becomes the 133-candidate baseline of the main model;
+- the analyses of "AlphaMissense against VESM, 2026-10-12 to 2026-10-14, recorded after the runs" and "Extended candidates: regions, 3D tolerance and cryo-EM structure features, 2026-10-15, design written before running" become the secondary comparison.
+
+### Design
+
+The ESM1b cohort and outcome are unchanged:
+
+- AlphaMissense pathogenic at ≥ 0.564 and ESM1b at ≤ −7.5;
+- 237 primary variants at 190 positions, 40 AlphaMissense-only at 28 positions and 197 ESM1b-only.
+
+The candidates are the 148 of the extended analysis, in the same eight families. Everything else is as in that entry and in the ESM1b analysis: the filters, the bounded search (at most 228 masks), the ten configurations, the folds and seeds, joint selection, the measures, held-out SHAP, the eight-family ablation, the ranges with predictions held fixed and the full-cohort fit. The run goes in its own notebook, `ABCA4_discordance_analysis_extended.ipynb`, with `results_extended/` and `report_extended/`. It is frozen after the run as the VESM notebooks were.
+
+### Already seen
+
+Every result above, including the extended features' results on the VESM cohort, which shares 140 of its 207 variants with this cohort. Using the extended candidates here is therefore informed by having seen how they behave on closely related data. Not seen: any output of this run.
+
+### Reporting
+
+The main result is this run, set beside the 133-candidate ESM1b baseline on the same outer folds, fold by fold. The difference is described, not tested, and any gain is optimistic by an unknown amount. VESM appears as a secondary comparison of whether the location signal also appears with a second sequence-only comparator.
+
+## Penalised regression on all candidates without a subset search, 2026-10-15, design written before running
+
+A sensitivity analysis asks whether the results of the main model depend on the history-guided subset search. The ESM1b cohort is modelled with penalised logistic regression on all candidates at once, so the penalty alone selects features. It is reported beside the subset-search results and does not replace them. Neither is chosen over the other by held-out scores, and the subset search stays the primary analysis whatever this analysis shows.
+
+### Why, and what was already seen
+
+All the results above had been seen, including these patterns:
+
+- The chosen subset's mean inner ROC-AUC exceeded the mean outer ROC-AUC in every analysis: by 0.07 (ESM1b), 0.03 (VESM) and 0.05 (VESM extended).
+- Removing the 105 structural candidates raised the mean outer ROC-AUC in all three analyses.
+- Adding 15 candidates lowered pooled average precision on the VESM cohort from 0.777 to 0.672.
+- Apart from the location signal, the retained features changed from fold to fold (mean Jaccard overlap 0.21 to 0.33).
+
+These patterns are consistent with a search that tries about 2,000 subset and setting pairs per training set and picks the best inner score from few AlphaMissense-only variants. A penalised fit on all candidates tunes 20 settings. Not seen: any output of the analysis specified here.
+
+### Design
+
+- **Cohort and folds:** the ESM1b cohort and outcome (237 variants), with its five outer folds grouped by position (seed 42) and its rule for inner folds.
+- **Two candidate sets, each run separately:**
+  - the 133 candidates, compared with the ESM1b baseline;
+  - the 148 extended candidates, compared with the main model.
+- **Inside every training set:** median filling, and removal of columns that are all missing, constant or not finite, as before. The retained columns are then standardised with the training mean and SD.
+  - There is no correlation filter, no VIF filter and no mutual information step. Their purpose was to keep small subsets fittable; the penalty handles correlated inputs here.
+  - This is the one deliberate difference in preprocessing, besides the absence of the search.
+- **Models:** logistic regression with balanced class weights, an unpenalised intercept, solver saga, `max_iter=10000`, `tol=1e-6` and seed 42.
+  - Two settings of the L1/L2 mix: L1 (`l1_ratio=1`) and elastic net (`l1_ratio=0.5`).
+  - Ten values of C, log-spaced from 0.01 to 10: `numpy.logspace(-2, 1, 10)`.
+  - 20 settings in all. The grid is wider than the subset search's 0.1, 1 and 10, because with all candidates in one model the useful penalty is stronger.
+  - A fit that does not converge, fails or gives a value that is not finite invalidates that setting.
+- **Selection:** in each outer training set, the setting with the highest mean inner ROC-AUC is chosen. Scores within 1e-12 of the best go to the smaller C (the sparser model), then to elastic net before L1. The chosen setting is refitted on the outer training set and scores its held-out positions once.
+- **Measures:** as before. The primary measure is ROC-AUC per fold (mean and sample SD); also average precision from the pooled held-out probabilities beside the prevalence, and the threshold measures at 0.5.
+- **Descriptive analyses:**
+  - the number of nonzero coefficients per fold, and how many outer fits gave each feature a nonzero coefficient;
+  - held-out SHAP as before;
+  - position-bootstrap ranges with the predictions held fixed;
+  - a separate full-cohort fit, its setting chosen the same way, with no evaluation estimate.
+- **Implementation:** a separate notebook, `ABCA4_discordance_analysis_penalised.ipynb`, with `results_penalised/` and `report_penalised/`. It reuses the data, split, metric and SHAP code unchanged. It is frozen after the run.
+
+### Reporting
+
+Each run is set beside its subset-search counterpart, with the fold-by-fold ROC-AUC on the same outer folds, the pooled average precision and the features used. Differences are described, not tested. If the penalised fit scores higher, that is reported as a limitation of the wide search and does not make it the primary analysis. If it scores similarly, with the same location signal, that is reported as consistent with the finding not depending on the selection method.
+
+### Not done
+
+- No family ablation in this analysis.
+- No stability selection by resampling.
+- No other penalty, grid, filter or candidate set after the results are seen.
+- No search over seeds.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it

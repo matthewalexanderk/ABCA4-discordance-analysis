@@ -1,0 +1,31 @@
+fold,feature,coefficient per training SD,family
+1,ATP_dist_7E7Q,1.6712036486248134,Experimental structure
+1,HP_12_00,1.4421660134155916,Structural environment and stability
+1,NRPE_dist_7E7O,-1.0528671497854691,Experimental structure
+1,PP:5.00,-1.0916761386904317,Structural environment and stability
+1,Demask_log2f_var,-0.06272019555551527,Evolutionary sequence context
+1,VDWClash,-0.28442333587373886,Structural environment and stability
+2,ECD1_membership,0.9522400666698845,Domain membership
+2,Demask_matrix,0.20672005703414045,Empirical substitution effects
+2,ECD2_membership,0.5578482778304144,Domain membership
+3,ATP_dist_7E7Q,1.2573731505385415,Experimental structure
+3,HH:10.00,-0.2742429560945371,Structural environment and stability
+3,HH:1.50,1.2389048906012283,Structural environment and stability
+3,Envision_AA1_pI,-0.395867683498095,Amino-acid physicochemical properties
+3,Neg,0.0,Amino-acid physicochemical properties
+4,ATP_dist_7E7Q,1.4920349866601457,Experimental structure
+4,PP:6.00,-0.32967316867405366,Structural environment and stability
+4,HH:3.00,0.32457079853227755,Structural environment and stability
+4,Demask_entropy,-1.2606948928812827,Evolutionary sequence context
+4,Envision_deltaPI,0.3742409758737137,Amino-acid physicochemical properties
+4,Envision_delta_PSIC,-0.8806731220722219,Evolutionary sequence context
+4,d_Amide-Amide,0.0,Structural environment and stability
+4,d_WeakPolar,-0.4437809974018382,Structural environment and stability
+5,ATP_dist_7E7Q,0.7922901649210532,Experimental structure
+5,HH:1.50,0.6019462099659391,Structural environment and stability
+5,ANCHOR_score,0.4734890043725161,Predicted disorder and binding
+5,HH:12.00,-0.026804372012657878,Structural environment and stability
+5,Envision_AA2_pI,0.13251696172240396,Amino-acid physicochemical properties
+5,PP:11.50,0.25275259300366226,Structural environment and stability
+5,DDmut_score,-0.23814859510512415,Structural environment and stability
+5,NRPE_site_7E7O,0.24665204887490685,Experimental structure
