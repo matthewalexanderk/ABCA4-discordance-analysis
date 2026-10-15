@@ -1,0 +1,26 @@
+fold,procedure,penalty,C,inner ROC-AUC,outer ROC-AUC,proposed count,retained count,active count,proposed features,retained features
+1,joint,elastic_net,0.1,0.9095670053217223,0.8796875,5,5,3,Consurf_score; d_Cation-PI; ECD1_membership; Envision_AA1_volume; HH:7.50,ECD1_membership; Consurf_score; HH:7.50; Envision_AA1_volume; d_Cation-PI
+1,L2,L2,1.0,0.9072656902845582,0.7953125,3,3,3,ECD1_membership; Ionic; IUPRED_score,ECD1_membership; IUPRED_score; Ionic
+1,elastic_net,elastic_net,0.1,0.9095670053217223,0.8796875,5,5,3,Consurf_score; d_Cation-PI; ECD1_membership; Envision_AA1_volume; HH:7.50,ECD1_membership; Consurf_score; HH:7.50; Envision_AA1_volume; d_Cation-PI
+1,L1,L1,1.0,0.9040891498438669,0.8453125,5,5,4,Consurf_score; d_Cation-PI; ECD1_membership; Envision_AA1_volume; HH:7.50,ECD1_membership; Consurf_score; HH:7.50; Envision_AA1_volume; d_Cation-PI
+1,unpenalised,unpenalised,inf,0.9066829397018076,0.7953125,3,3,3,ECD1_membership; Ionic; IUPRED_score,ECD1_membership; IUPRED_score; Ionic
+2,joint,L2,0.1,0.8714573162686371,0.9859374999999999,3,3,3,ECD1_membership; PP:10.00; Sul,ECD1_membership; PP:10.00; Sul
+2,L2,L2,0.1,0.8714573162686371,0.9859374999999999,3,3,3,ECD1_membership; PP:10.00; Sul,ECD1_membership; PP:10.00; Sul
+2,elastic_net,elastic_net,1.0,0.8688932137045344,0.9859375,3,3,3,ECD1_membership; PP:10.00; Sul,ECD1_membership; PP:10.00; Sul
+2,L1,L1,1.0,0.8688932137045344,0.9859375,3,3,3,ECD1_membership; PP:10.00; Sul,ECD1_membership; PP:10.00; Sul
+2,unpenalised,unpenalised,inf,0.8676111624224833,0.9859375,3,3,3,ECD1_membership; PP:10.00; Sul,ECD1_membership; PP:10.00; Sul
+3,joint,L1,0.1,0.9100359546114262,0.796474358974359,8,7,2,Cation-PI; d_Proximal; ECD1_membership; Envision_AA1_pI; Hydrophobic; NBD2_membership; TMD2_membership; WeakHbond,ECD1_membership; Envision_AA1_pI; Hydrophobic; WeakHbond; NBD2_membership; TMD2_membership; d_Proximal
+3,L2,L2,10.0,0.9057670317104279,0.6762820512820513,3,3,3,ECD1_membership; Ionic; IUPRED_score,ECD1_membership; IUPRED_score; Ionic
+3,elastic_net,elastic_net,10.0,0.9057670317104279,0.6762820512820513,3,3,3,ECD1_membership; Ionic; IUPRED_score,ECD1_membership; IUPRED_score; Ionic
+3,L1,L1,0.1,0.9100359546114262,0.796474358974359,8,7,2,Cation-PI; d_Proximal; ECD1_membership; Envision_AA1_pI; Hydrophobic; NBD2_membership; TMD2_membership; WeakHbond,ECD1_membership; Envision_AA1_pI; Hydrophobic; WeakHbond; NBD2_membership; TMD2_membership; d_Proximal
+3,unpenalised,unpenalised,inf,0.9057670317104279,0.6762820512820513,3,3,3,ECD1_membership; Ionic; IUPRED_score,ECD1_membership; IUPRED_score; Ionic
+4,joint,L1,1.0,0.9043202764976959,0.8942307692307693,5,5,4,Demask_log2f_var; ECD1_membership; HP:9.50; local_change_ATP; PP:12.00,ECD1_membership; Demask_log2f_var; local_change_ATP; PP:12.00; HP:9.50
+4,L2,L2,1.0,0.9023521505376344,0.9038461538461539,5,5,5,Demask_log2f_var; ECD1_membership; HP:9.50; local_change_ATP; PP:12.00,ECD1_membership; Demask_log2f_var; local_change_ATP; PP:12.00; HP:9.50
+4,elastic_net,elastic_net,1.0,0.9032450076804915,0.8942307692307693,5,5,4,Demask_log2f_var; ECD1_membership; HP:9.50; local_change_ATP; PP:12.00,ECD1_membership; Demask_log2f_var; local_change_ATP; PP:12.00; HP:9.50
+4,L1,L1,1.0,0.9043202764976959,0.8942307692307693,5,5,4,Demask_log2f_var; ECD1_membership; HP:9.50; local_change_ATP; PP:12.00,ECD1_membership; Demask_log2f_var; local_change_ATP; PP:12.00; HP:9.50
+4,unpenalised,unpenalised,inf,0.9007632488479264,0.9134615384615384,3,3,3,ECD1_membership; PP:10.00; Sul,ECD1_membership; PP:10.00; Sul
+5,joint,L2,1.0,0.9254486079957779,0.7788461538461539,5,5,5,Consurf_score; d_Cation-PI; ECD1_membership; Envision_AA1_volume; HH:7.50,ECD1_membership; Consurf_score; HH:7.50; Envision_AA1_volume; d_Cation-PI
+5,L2,L2,1.0,0.9254486079957779,0.7788461538461539,5,5,5,Consurf_score; d_Cation-PI; ECD1_membership; Envision_AA1_volume; HH:7.50,ECD1_membership; Consurf_score; HH:7.50; Envision_AA1_volume; d_Cation-PI
+5,elastic_net,elastic_net,1.0,0.9234562607204116,0.7788461538461539,5,5,5,Consurf_score; d_Cation-PI; ECD1_membership; Envision_AA1_volume; HH:7.50,ECD1_membership; Consurf_score; HH:7.50; Envision_AA1_volume; d_Cation-PI
+5,L1,L1,1.0,0.922382020495228,0.7788461538461539,5,5,5,Consurf_score; d_Cation-PI; ECD1_membership; Envision_AA1_volume; HH:7.50,ECD1_membership; Consurf_score; HH:7.50; Envision_AA1_volume; d_Cation-PI
+5,unpenalised,unpenalised,inf,0.9172362228966002,0.7788461538461539,5,5,5,Consurf_score; d_Cation-PI; ECD1_membership; Envision_AA1_volume; HH:7.50,ECD1_membership; Consurf_score; HH:7.50; Envision_AA1_volume; d_Cation-PI

@@ -1,0 +1,25 @@
+comparison,metric,2.5%,97.5%
+L2 minus joint,ROC-AUC,-0.0933845487416916,-0.008419569866122363
+L2 minus joint,AP,-0.1784880703729838,0.0009194573142644564
+elastic_net minus joint,ROC-AUC,-0.0662122856844159,0.011468190323443013
+elastic_net minus joint,AP,-0.11242347489826017,0.05531173254538176
+L1 minus joint,ROC-AUC,-0.027763400017184137,0.01776699140230419
+L1 minus joint,AP,-0.010310089649214848,0.09800760805571632
+unpenalised minus joint,ROC-AUC,-0.08263635986772301,0.0019667634222661702
+unpenalised minus joint,AP,-0.12535868955595095,0.09416659655067082
+without Amino-acid physicochemical properties minus joint,ROC-AUC,-0.08560474367963858,0.0397278754320012
+without Amino-acid physicochemical properties minus joint,AP,-0.22423233161522216,0.14679518386663648
+without Domain membership minus joint,ROC-AUC,-0.24276435526435536,-0.04650826455092353
+without Domain membership minus joint,AP,-0.28530449694226184,0.11362893254636135
+without Empirical substitution effects minus joint,ROC-AUC,-0.029225609756097486,0.026950354609929058
+without Empirical substitution effects minus joint,AP,-0.07451035960494529,0.1722971883696933
+without Evolutionary sequence context minus joint,ROC-AUC,-0.03792603395472373,0.05475545414386686
+without Evolutionary sequence context minus joint,AP,-0.1477710511890115,0.16834824022201766
+without Experimental structure minus joint,ROC-AUC,-0.07719760442895195,0.016684581029381317
+without Experimental structure minus joint,AP,-0.1275890320856878,0.2080339653515449
+without Human population constraint minus joint,ROC-AUC,-0.058095106113398784,0.01748233241983226
+without Human population constraint minus joint,AP,-0.1974216492432476,0.12413014634032578
+without Predicted disorder and binding minus joint,ROC-AUC,-0.08224266063908274,0.01427127021844801
+without Predicted disorder and binding minus joint,AP,-0.19028830949531803,0.14501342490097033
+without Structural environment and stability minus joint,ROC-AUC,-0.033317522524860366,0.06995347563391373
+without Structural environment and stability minus joint,AP,-0.11175215723342716,0.23187115096986655

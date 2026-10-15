@@ -1,0 +1,26 @@
+fold,feature,coefficient per training SD,family
+1,ECD1_membership,1.3967831999107116,Domain membership
+1,Consurf_score,-0.3420439732109544,Evolutionary sequence context
+1,HH:7.50,0.0,Structural environment and stability
+1,Envision_AA1_volume,0.0,Amino-acid physicochemical properties
+1,d_Cation-PI,0.020023349307758252,Structural environment and stability
+2,ECD1_membership,1.1200133672526593,Domain membership
+2,PP:10.00,0.27546074057116826,Structural environment and stability
+2,Sul,0.3633984663927534,Amino-acid physicochemical properties
+3,ECD1_membership,1.3489640260893243,Domain membership
+3,Envision_AA1_pI,-0.33724900678777087,Amino-acid physicochemical properties
+3,Hydrophobic,0.0,Structural environment and stability
+3,WeakHbond,0.0,Structural environment and stability
+3,NBD2_membership,0.0,Domain membership
+3,TMD2_membership,0.0,Domain membership
+3,d_Proximal,0.0,Structural environment and stability
+4,ECD1_membership,1.7005879505309263,Domain membership
+4,Demask_log2f_var,-0.3873399978224843,Evolutionary sequence context
+4,local_change_ATP,0.425535817051619,Experimental structure
+4,PP:12.00,0.5507975484219015,Structural environment and stability
+4,HP:9.50,0.0,Structural environment and stability
+5,ECD1_membership,2.29415359053476,Domain membership
+5,Consurf_score,-1.396361667557952,Evolutionary sequence context
+5,HH:7.50,0.17570776101108973,Structural environment and stability
+5,Envision_AA1_volume,0.6925159139619873,Amino-acid physicochemical properties
+5,d_Cation-PI,0.21504624481898205,Structural environment and stability

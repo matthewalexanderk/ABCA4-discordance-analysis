@@ -1,0 +1,11 @@
+fold,feature,MI rank (descriptive),MI,evaluated masks including feature,valid pairs including feature,proposed,retained,nonzero,coefficient,reason,competing feature,abs r,VIF
+1,DDmut_score,83,0.05331993275070834,3,30,False,False,False,0.0,not in chosen proposed subset,,,
+1,ECD1_membership,5,0.17003815794814847,41,389,True,True,True,1.3967831999107116,retained,,,
+2,DDmut_score,82,0.06812021096385568,4,40,False,False,False,0.0,not in chosen proposed subset,,,
+2,ECD1_membership,16,0.13362294097047478,40,364,True,True,True,1.1200133672526593,retained,,,
+3,DDmut_score,88,0.07350756044046758,3,30,False,False,False,0.0,not in chosen proposed subset,,,
+3,ECD1_membership,12,0.16158986382847984,41,393,True,True,True,1.3489640260893243,retained,,,
+4,DDmut_score,28,0.10476824622765513,2,20,False,False,False,0.0,not in chosen proposed subset,,,
+4,ECD1_membership,2,0.1471226318956401,42,391,True,True,True,1.7005879505309263,retained,,,
+5,DDmut_score,85,0.08714040560440806,4,40,False,False,False,0.0,not in chosen proposed subset,,,
+5,ECD1_membership,5,0.17743878437493676,40,381,True,True,True,2.29415359053476,retained,,,

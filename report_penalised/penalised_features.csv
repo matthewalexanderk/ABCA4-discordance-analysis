@@ -1,0 +1,37 @@
+candidates,feature,family,nonzero folds,positive folds,negative folds
+133,DDmut_score,Structural environment and stability,5,0,5
+133,ECD1_membership,Domain membership,5,5,0
+133,Covalent,Structural environment and stability,4,4,0
+133,d_Covalent,Structural environment and stability,4,4,0
+133,Demask_entropy,Evolutionary sequence context,3,0,3
+133,Aromatic,Structural environment and stability,2,2,0
+133,Consurf_score,Evolutionary sequence context,2,0,2
+133,Don,Amino-acid physicochemical properties,2,0,2
+133,Acc,Amino-acid physicochemical properties,1,1,0
+133,Amide-Ring,Structural environment and stability,1,1,0
+133,Carbon-PI,Structural environment and stability,1,1,0
+133,Envision_AA1_pI,Amino-acid physicochemical properties,1,0,1
+133,Ionic,Structural environment and stability,1,0,1
+133,Pos,Amino-acid physicochemical properties,1,0,1
+133,Sul,Amino-acid physicochemical properties,1,1,0
+133,VDWClash,Structural environment and stability,1,1,0
+133,d_Aromatic,Structural environment and stability,1,1,0
+133,d_Ionic,Structural environment and stability,1,0,1
+148,ECD1_membership,Domain membership,5,5,0
+148,Covalent,Structural environment and stability,4,4,0
+148,DDmut_score,Structural environment and stability,4,0,4
+148,d_Covalent,Structural environment and stability,4,4,0
+148,Aromatic,Structural environment and stability,2,2,0
+148,Demask_entropy,Evolutionary sequence context,2,0,2
+148,Don,Amino-acid physicochemical properties,2,0,2
+148,ATP_site_7E7Q,Experimental structure,1,1,0
+148,Acc,Amino-acid physicochemical properties,1,1,0
+148,Carbon-PI,Structural environment and stability,1,1,0
+148,Consurf_score,Evolutionary sequence context,1,0,1
+148,Envision_AA1_pI,Amino-acid physicochemical properties,1,0,1
+148,Ionic,Structural environment and stability,1,0,1
+148,Pos,Amino-acid physicochemical properties,1,0,1
+148,Sul,Amino-acid physicochemical properties,1,1,0
+148,VDWClash,Structural environment and stability,1,1,0
+148,d_Aromatic,Structural environment and stability,1,1,0
+148,d_Ionic,Structural environment and stability,1,0,1

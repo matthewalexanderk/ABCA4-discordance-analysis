@@ -1,0 +1,98 @@
+{
+  "settings": {
+    "seed": 42,
+    "sizes": [
+      1,
+      2,
+      3,
+      5,
+      8
+    ],
+    "initial_multi": 40,
+    "iterations": 4,
+    "proposals": 500,
+    "trials": 10,
+    "attempt_cap": 50000,
+    "max_iter": 10000,
+    "tol": 1e-06,
+    "tie_tol": 1e-12,
+    "correlation": 0.9,
+    "vif_ceiling": 10.0,
+    "vif_infinite": 10000000000.0
+  },
+  "configs": [
+    {
+      "name": "L1",
+      "C": 0.1,
+      "l1_ratio": 1.0,
+      "solver": "saga"
+    },
+    {
+      "name": "L1",
+      "C": 1.0,
+      "l1_ratio": 1.0,
+      "solver": "saga"
+    },
+    {
+      "name": "L1",
+      "C": 10.0,
+      "l1_ratio": 1.0,
+      "solver": "saga"
+    },
+    {
+      "name": "L2",
+      "C": 0.1,
+      "l1_ratio": 0.0,
+      "solver": "lbfgs"
+    },
+    {
+      "name": "L2",
+      "C": 1.0,
+      "l1_ratio": 0.0,
+      "solver": "lbfgs"
+    },
+    {
+      "name": "L2",
+      "C": 10.0,
+      "l1_ratio": 0.0,
+      "solver": "lbfgs"
+    },
+    {
+      "name": "elastic_net",
+      "C": 0.1,
+      "l1_ratio": 0.5,
+      "solver": "saga"
+    },
+    {
+      "name": "elastic_net",
+      "C": 1.0,
+      "l1_ratio": 0.5,
+      "solver": "saga"
+    },
+    {
+      "name": "elastic_net",
+      "C": 10.0,
+      "l1_ratio": 0.5,
+      "solver": "saga"
+    },
+    {
+      "name": "unpenalised",
+      "C": "inf",
+      "l1_ratio": 0.0,
+      "solver": "lbfgs"
+    }
+  ],
+  "input_hashes": {
+    "ABCA4_mutations_annotated_with_features_domains_mtr3d_structure.csv": "15aa210f286d807b0138e59cce3306f83f5d23322015d32cb788f8da8c69de42",
+    "AlphaMissense_aa_substitutions_P78363.tsv": "5b8b3c2d02037713d387d82a0e7af002ee6414f199bd7eebc059161f4eeab8de",
+    "ESM1b-P78363.csv": "09b041eea9e835fe7b80cb1278f36bbdab542a030645d26688c1ac1de46e2bc7",
+    "uniprot_live/uniprot_P78363_2026_03.json": "7151b86d2566dfd2e1b560b423d82d58d9e9f44e6545dd7a121d2fac55fa3711"
+  },
+  "scientific_ast_sha256": "03f57c41396bdfa35b985d2c9b8de29840f79259c8b00c7c08c38bfa0dc26b37",
+  "primary_counts": {
+    "variants": 237,
+    "positions": 190,
+    "positives": 40
+  },
+  "notebook_sha256": "c5bde3e96a168e2b329e973344aa21b60aed380777d588d5c126893a6f38fd32"
+}

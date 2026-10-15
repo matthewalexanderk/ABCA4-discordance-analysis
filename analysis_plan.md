@@ -3147,6 +3147,71 @@ Each run is set beside its subset-search counterpart, with the fold-by-fold ROC-
 - No other penalty, grid, filter or candidate set after the results are seen.
 - No search over seeds.
 
+## Results of the main model and the penalised sensitivity analysis, 2026-10-15
+
+Both designs, from "ESM1b as the main comparator, with the extended candidates, 2026-10-15, design written before running" and "Penalised regression on all candidates without a subset search, 2026-10-15, design written before running", were run without change. Both runs are frozen, and reruns from the saved fits reproduce their reports byte for byte.
+
+### Main model: ESM1b cohort, 148 candidates, subset search
+
+The cohort was as specified: 237 variants at 190 positions, 40 AlphaMissense-only.
+
+| | Main model (148) | Baseline (133) |
+|---|---|---|
+| Mean fold ROC-AUC | 0.867 (SD 0.083) | 0.833 (SD 0.090) |
+| Pooled average precision (prevalence 0.169) | 0.535 | 0.559 |
+| TP / FP / TN / FN at 0.5 | 35 / 32 / 165 / 5 | 35 / 33 / 164 / 5 |
+| MCC | 0.593 | 0.586 |
+| Folds | 0.880, 0.986, 0.796, 0.894, 0.779 | 0.745, 0.978, 0.798, 0.853, 0.788 |
+
+- **ECD1 membership** was retained, with a positive coefficient, in all five folds. Its mean absolute held-out SHAP value was 1.43; the next largest was 0.25.
+- **The added candidates** were barely used. `local_change_ATP` was active in one fold. NBD2 and TMD2 membership were each retained once, with zero coefficients.
+- **The full-cohort fit** (elastic net, C = 0.1) has nonzero coefficients for ECD1 membership (1.39), ConSurf (−0.44) and d_Cation-PI (0.03).
+- **ECD1 membership alone** gave 0.851 and an average precision of 0.465. The model's calls differed from ECD1 membership for two variants (R212C, R511C).
+- **Family ablation** (reduced minus complete ROC-AUC):
+  - domain membership −0.141, lower in four of five folds;
+  - experimental structure −0.031, lower in all five;
+  - structural environment −0.005;
+  - the other families −0.042 to +0.006.
+
+### Penalised sensitivity analysis: no subset search
+
+| | Penalised, 133 | Penalised, 148 |
+|---|---|---|
+| Mean fold ROC-AUC | 0.886 (SD 0.083) | 0.852 (SD 0.089) |
+| Pooled average precision | 0.672 | 0.598 |
+| MCC | 0.600 | 0.573 |
+| Folds | 0.944, 0.978, 0.875, 0.869, 0.763 | 0.800, 0.978, 0.875, 0.869, 0.740 |
+| Nonzero coefficients per fold | 4 to 14 | 1 to 14 |
+
+- **Features kept:**
+  - ECD1 membership was nonzero in every fold, always positive.
+  - `DDmut_score` was nonzero in five folds with 133 candidates and four with 148, always negative.
+  - Covalent and d_Covalent were nonzero in four folds, positive.
+- **The full-cohort fit** was the same for both candidate sets (elastic net, C = 0.022): ECD1 membership 0.67, DDmut −0.22, and two coefficients of 0.04.
+- **Against the subset search:** on 133 candidates, the penalised fit scored higher on both measures (0.886 against 0.833; 0.672 against 0.559). As specified, this is reported as a limitation of the wide search and does not change the primary analysis.
+
+### What it shows
+
+- **ECD1 membership is the dominant association** in every analysis run: both comparators, both selection methods and both candidate sets.
+- **The 15 added candidates did not improve held-out discrimination.** With the subset search, ROC-AUC rose (mostly in fold 1) while average precision fell and the calls barely changed. With the penalised fit, both measures fell.
+- **A sparse model of ECD1 membership and predicted stability change ranks the directions at least as well as the wide search.** The direction of the DDmut coefficient depends on the generator's sign convention, which is not documented in the supplied data.
+
+## Descriptive follow-up on ECD1 within the discordance cohort, 2026-10-15, design written before running
+
+Questions raised after the presentation, about why ECD1 marks AlphaMissense-only calls, are examined descriptively. All four analyses use only the ESM1b primary cohort: 237 variants at 190 positions, 40 AlphaMissense-only. No model is fitted, nothing feeds back into the models above, and each analysis is reported whatever it shows. No further checks are added after seeing these. Every result above had been seen; the outputs of these analyses had not.
+
+1. **Which tool's scores shift in ECD1.** Distributions of the raw AlphaMissense score and the raw ESM1b score for cohort variants inside and outside ECD1, overall and by direction, with each tool's cutoff marked. This shows whether ECD1 variants become AlphaMissense-only because ESM1b scores them as less damaging there, or because AlphaMissense scores them as more damaging.
+2. **Substitutions at the same position.** Positions with at least two cohort variants are counted first.
+   - At split positions, which hold both an AlphaMissense-only and an ESM1b-only variant, the two substitutions are compared directly. The comparison covers the change in volume, charge, isoelectric point and hydrophobicity (the Envision columns), substitutions to or from proline and glycine, and the DeMaSk substitution matrix value (`Demask_matrix`, already in the feature table). The DeMaSk documentation describes that value as the expected change in fitness of the substitution, averaged over deep mutational scanning data, with synonymous substitutions at 0, so more negative values mean a more damaging substitution. No BLOSUM matrix is added.
+   - At positions whose variants all go in one direction, the same properties are summarised for each direction.
+   - If there are few split positions, they are reported as a table of cases without summary statistics.
+3. **ECD1 contacts with other parts of the protein.** Within ECD1 only, AlphaMissense-only and ESM1b-only variants are compared for whether the residue lies within 5 Å (heavy atoms, unbound structure 7E7I) of ECD2, of the transmembrane helices, or of a bound lipid or N-ret-PE (7E7O). The counts are reported per direction.
+4. **NBD1.**
+   - The minimum distance between ECD1 and NBD1 in the unbound and ATP-bound structures (7E7I, 7E7Q).
+   - The share of AlphaMissense-only variants along ECD1, in equal bins of residue number from 43 to 646.
+
+Everything is descriptive and is reported with variant and position counts. No test is run, and no result is read as a mechanism of either tool.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it

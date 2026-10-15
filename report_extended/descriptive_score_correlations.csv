@@ -1,0 +1,11 @@
+feature,tool score,Spearman rho,interpretation
+ECD1_membership,am,0.3584027019958501,"Descriptive full-cohort relationship, not selection or causal evidence"
+ECD1_membership,esm1b,0.4380935921340349,"Descriptive full-cohort relationship, not selection or causal evidence"
+Consurf_score,am,-0.16987452251863322,"Descriptive full-cohort relationship, not selection or causal evidence"
+Consurf_score,esm1b,0.057939132642811864,"Descriptive full-cohort relationship, not selection or causal evidence"
+HH:7.50,am,0.1348527112328604,"Descriptive full-cohort relationship, not selection or causal evidence"
+HH:7.50,esm1b,-0.014257089164288583,"Descriptive full-cohort relationship, not selection or causal evidence"
+Envision_AA1_volume,am,-0.1292846316823802,"Descriptive full-cohort relationship, not selection or causal evidence"
+Envision_AA1_volume,esm1b,-0.023425374408064734,"Descriptive full-cohort relationship, not selection or causal evidence"
+d_Cation-PI,am,0.05328175975948248,"Descriptive full-cohort relationship, not selection or causal evidence"
+d_Cation-PI,esm1b,0.020932148209658344,"Descriptive full-cohort relationship, not selection or causal evidence"
