@@ -1,0 +1,16 @@
+{
+  "output": "ecd1_contacts_by_position.csv",
+  "output_sha256": "3cca908c99a6f2a016538f38397b9fd8b11e8660054c5fbd65892dc90fabc193",
+  "script": "ecd1_contacts.py",
+  "inputs": {
+    "uniprot_live/uniprot_P78363_2026_03.json": "7151b86d2566dfd2e1b560b423d82d58d9e9f44e6545dd7a121d2fac55fa3711",
+    "structures/7E7I.cif.gz": "a5b669444868322809f98ccf9796633768525803c5d74780d0e30c5450216dc8",
+    "structures/7E7O.cif.gz": "b9e565647332ae210deee8baaf97c2aa3f9ee6aa1262c68387274190c2f067ea",
+    "structures/7E7Q.cif.gz": "60a6648594803ccb10e45d817902f204390b33bf30e62585bf83e27c0fa07cf5"
+  },
+  "ecd1_nbd1_min_distance_angstrom": {
+    "7E7I": 39.4,
+    "7E7Q": 40.14
+  },
+  "note": "Contacts within 5 A, heavy atoms. ECD2 and helix contacts exclude residues of the partner region itself."
+}

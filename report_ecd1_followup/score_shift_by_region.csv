@@ -1,0 +1,7 @@
+variants,region,n,AlphaMissense median (IQR),ESM1b median (IQR)
+all,outside,168,0.36 (0.23 to 0.47),-9.70 (-11.17 to -8.90)
+all,ECD1,69,0.59 (0.37 to 0.74),-7.45 (-9.68 to -4.68)
+AM-only,outside,5,0.81 (0.65 to 0.94),-6.05 (-6.65 to -4.58)
+AM-only,ECD1,35,0.74 (0.68 to 0.82),-4.68 (-5.63 to -4.06)
+ESM1b-only,outside,163,0.35 (0.23 to 0.46),-9.80 (-11.19 to -8.97)
+ESM1b-only,ECD1,34,0.36 (0.23 to 0.44),-9.71 (-10.40 to -8.63)

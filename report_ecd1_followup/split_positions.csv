@@ -1,0 +1,5 @@
+Position,Variant,direction,in_ECD1,am,esm1b,Envision_deltavolume,Envision_deltaPI,delta_hydropathy,delta_charge,proline_or_glycine,Demask_matrix
+60,A60V,AM-only,True,0.7417,-6.558,51.4,-0.39,2.4000000000000004,0.0,False,-0.1418
+60,A60G,ESM1b-only,True,0.4304,-9.014,-28.5,-2.71,-2.2,0.0,True,-0.1756
+1100,I1100T,AM-only,False,0.9377,-6.046,-50.6,-0.42,-5.2,0.0,False,-0.2405
+1100,I1100M,ESM1b-only,False,0.4978,-9.014,-3.8,-0.28,-2.6,0.0,False,-0.1534

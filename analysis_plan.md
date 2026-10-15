@@ -3212,6 +3212,44 @@ Questions raised after the presentation, about why ECD1 marks AlphaMissense-only
 
 Everything is descriptive and is reported with variant and position counts. No test is run, and no result is read as a mechanism of either tool.
 
+## Results of the descriptive follow-up on ECD1, 2026-10-15
+
+The design of "Descriptive follow-up on ECD1 within the discordance cohort, 2026-10-15, design written before running" was run in `ABCA4_ecd1_followup.ipynb`, with tables in `report_ecd1_followup/`. The contact flags and the ECD1–NBD1 distances come from `ecd1_contacts.py`, which reads the structures already recorded with checksums and writes `inputs/ecd1_contacts_by_position.csv`.
+
+Two details were fixed when the code was written, before it ran:
+
+- **Hydrophobicity and charge:** the Envision columns cover only pI, weight, volume and PSIC. These two properties therefore use the standard Kyte–Doolittle hydropathy scale and side-chain charge at neutral pH (D and E −1, K and R +1, H 0).
+- **Bins along ECD1:** "equal bins" became six bins of residue number.
+
+After the first run, the table along ECD1 was given a column for each direction, not only the AlphaMissense-only share. No other change was made.
+
+### Results
+
+1. **Score shift.** The two kinds of disagreement differ in which tool's score moves.
+   - **AlphaMissense-only variants in ECD1 (35):** median ESM1b score −4.68 (IQR −5.63 to −4.06), about 3 units on the benign side of −7.5; median AlphaMissense score 0.74 (0.68 to 0.82).
+   - **ESM1b-only variants, inside ECD1 (34) and outside it (163):** ESM1b medians −9.71 and −9.80, and AlphaMissense medians 0.36 and 0.35, at the lower edge of AlphaMissense's ambiguous range (0.34 to 0.564), with interquartile ranges reaching into its likely-benign range.
+   - **Outside ECD1:** only 5 variants are AlphaMissense-only.
+   - The scores are conditioned on the disagreement that defines the cohort.
+2. **Substitutions at the same position.**
+   - Of 190 positions, 155 hold one variant and 35 hold two or more. Of those 35, two are split: A60V (AlphaMissense-only) and A60G (ESM1b-only) in ECD1, and I1100T (AlphaMissense-only) and I1100M (ESM1b-only) in NBD1.
+   - At the 33 positions whose variants all go one way (17 AlphaMissense-only and 61 ESM1b-only variants), the median change in volume was +39 and −20, and the median DeMaSk matrix value −0.35 and −0.27. The median change in pI was +0.19 and −0.04, and in hydropathy −0.4 and +1.3. The median change in charge was 0 in both, and so was the median proline/glycine flag.
+   - The split positions are too few for any pattern.
+3. **ECD1 contacts, within ECD1.**
+   - **Contact with ECD2:** 7 of 24 modelled AlphaMissense-only variants and 10 of 34 ESM1b-only variants.
+   - **Contact with the helices:** 2 against 0.
+   - **Contact with a lipid or N-ret-PE:** 2 against 1.
+   - **Residues not modelled in 7E7I:** 11 of the 35 AlphaMissense-only variants in ECD1 sit at such residues, against none of the 34 ESM1b-only variants.
+4. **NBD1.**
+   - The minimum heavy-atom distance between ECD1 and NBD1 is 39.4 Å in the unbound structure and 40.1 Å in the ATP-bound structure.
+   - **Along ECD1:** residues 43–344 hold 32 AlphaMissense-only and 5 ESM1b-only variants. Residues 345–646 hold 3 AlphaMissense-only and 29 ESM1b-only variants. In the six bins, the AlphaMissense-only shares are 0.83, 0.88, 0.89, 0.13, 0.00 and 0.14.
+
+### What it shows
+
+- **The association of ECD1 with AlphaMissense-only calls lies in its N-terminal half (residues 43–344).** ECD1's C-terminal half resembles the rest of the protein, where disagreement runs mostly the ESM1b-only way.
+- **In that N-terminal half, ESM1b scores substitutions with pathogenic reference labels well on the benign side, while AlphaMissense scores them as damaging.** A third of these variants lie at residues that the cryo-EM structure does not resolve.
+- **ECD1 and NBD1 are about 40 Å apart in both states,** so proximity to NBD1 in three dimensions does not account for the pattern.
+- **Interpretation:** all of this is descriptive and found after the results had been seen. It is consistent with a sequence-only model reading this region as weakly constrained, but it does not show why either tool scores as it does.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it

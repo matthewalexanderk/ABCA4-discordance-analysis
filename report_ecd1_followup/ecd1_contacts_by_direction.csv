@@ -1,0 +1,7 @@
+contact,direction,in contact,not in contact,not modelled,positions in contact
+contact_ECD2_7E7I,AM-only,7,17,11,6
+contact_ECD2_7E7I,ESM1b-only,10,24,0,10
+contact_TM_helices_7E7I,AM-only,2,22,11,1
+contact_TM_helices_7E7I,ESM1b-only,0,34,0,0
+contact_lipid_or_NRPE_7E7O,AM-only,2,22,11,1
+contact_lipid_or_NRPE_7E7O,ESM1b-only,1,33,0,1
