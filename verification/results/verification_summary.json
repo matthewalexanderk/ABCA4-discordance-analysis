@@ -1,0 +1,205 @@
+{
+  "scope": "Saved-fit report reproduction; no model refitting",
+  "source_commit": "99e45c9dbc7a472f0121eb4e4befd0133cd3d79b",
+  "python": "3.12.11",
+  "packages": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "shap": "0.52.0",
+    "nbformat": "5.11.1",
+    "nbclient": "0.11.0"
+  },
+  "status": "passed",
+  "table_comparisons": [
+    {
+      "source": "report_extended/DDMut_ECD1_selection_trace.csv",
+      "regenerated": "report_combined/DDMut_ECD1_selection_trace.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "9c0f24a27e6ac50e0518ba8fa34dc3641c1653144a49cbde8898b83208d7bd3b",
+      "regenerated_sha256": "9c0f24a27e6ac50e0518ba8fa34dc3641c1653144a49cbde8898b83208d7bd3b"
+    },
+    {
+      "source": "report_extended/SHAP_feature_used.csv",
+      "regenerated": "report_combined/SHAP_feature_used.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "5d5c3387b1fc5c90fc3fd172f39ed34bdb7565686418bc0d4c68c2919198bacd",
+      "regenerated_sha256": "5d5c3387b1fc5c90fc3fd172f39ed34bdb7565686418bc0d4c68c2919198bacd"
+    },
+    {
+      "source": "report_extended/SHAP_interpretation.csv",
+      "regenerated": "report_combined/SHAP_interpretation.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "2fafaac48c1f27eee351f6e593d082d82f704f2abf472ba95a22e72621e00ddb",
+      "regenerated_sha256": "2fafaac48c1f27eee351f6e593d082d82f704f2abf472ba95a22e72621e00ddb"
+    },
+    {
+      "source": "report_extended/conditional_paired_ranges.csv",
+      "regenerated": "report_combined/conditional_paired_ranges.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "9bbc8a61e0fcdd72d02b3d5c2755b936f3db19e303af42d711583d8474a90e1c",
+      "regenerated_sha256": "9bbc8a61e0fcdd72d02b3d5c2755b936f3db19e303af42d711583d8474a90e1c"
+    },
+    {
+      "source": "report_extended/conditional_performance_ranges.csv",
+      "regenerated": "report_combined/conditional_performance_ranges.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "ca49168c17a2cf147d77f20f965eaa009c8d1370c77d63baaa43b0e2ae9097ef",
+      "regenerated_sha256": "ca49168c17a2cf147d77f20f965eaa009c8d1370c77d63baaa43b0e2ae9097ef"
+    },
+    {
+      "source": "report_extended/conditional_position_bootstrap.csv",
+      "regenerated": "report_combined/conditional_position_bootstrap.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "fb95c69520219f5ed780e7598ae05c889dadb2f777a1e40925a425739f60b3b6",
+      "regenerated_sha256": "fb95c69520219f5ed780e7598ae05c889dadb2f777a1e40925a425739f60b3b6"
+    },
+    {
+      "source": "report_extended/descriptive_score_correlations.csv",
+      "regenerated": "report_combined/descriptive_score_correlations.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "a060437af65440bc30cd79f5c32ed1e7134da72af4d3f223c994bc1b7cda6780",
+      "regenerated_sha256": "a060437af65440bc30cd79f5c32ed1e7134da72af4d3f223c994bc1b7cda6780"
+    },
+    {
+      "source": "report_extended/family_ablation.csv",
+      "regenerated": "report_combined/family_ablation.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "a0540bbedfe62a23a8ce071de5df02e7c13d71e7dc075b5c49d6eedf9f1924e6",
+      "regenerated_sha256": "a0540bbedfe62a23a8ce071de5df02e7c13d71e7dc075b5c49d6eedf9f1924e6"
+    },
+    {
+      "source": "report_extended/held_out_SHAP.csv",
+      "regenerated": "report_combined/held_out_SHAP.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "7d0203d44fbca40aa12c0a48560927d0d918973817b37ac398d6ffaa222e4f44",
+      "regenerated_sha256": "7d0203d44fbca40aa12c0a48560927d0d918973817b37ac398d6ffaa222e4f44"
+    },
+    {
+      "source": "report_extended/out_of_fold_predictions.csv",
+      "regenerated": "report_combined/out_of_fold_predictions.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "44fe4a6a8769a5a437c126ead19514990038648fd507ec9517dfc7ed6a75e386",
+      "regenerated_sha256": "44fe4a6a8769a5a437c126ead19514990038648fd507ec9517dfc7ed6a75e386"
+    },
+    {
+      "source": "report_extended/outer_choices.csv",
+      "regenerated": "report_combined/outer_choices.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "63fddf3ad3fc80895eb7d696f54ac0ffce07840c7bf94b60ee2738c418da354d",
+      "regenerated_sha256": "63fddf3ad3fc80895eb7d696f54ac0ffce07840c7bf94b60ee2738c418da354d"
+    },
+    {
+      "source": "report_extended/outer_coefficients.csv",
+      "regenerated": "report_combined/outer_coefficients.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "e2a326f37233a2e7473829a13a4ce8e190c649600615cee2a0f612c199aa199c",
+      "regenerated_sha256": "e2a326f37233a2e7473829a13a4ce8e190c649600615cee2a0f612c199aa199c"
+    },
+    {
+      "source": "report_extended/performance.csv",
+      "regenerated": "report_combined/performance.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "eb63bf7159fe967d19c50eccb3f07970bcf2151297a6372c0986abde4689f4bd",
+      "regenerated_sha256": "eb63bf7159fe967d19c50eccb3f07970bcf2151297a6372c0986abde4689f4bd"
+    },
+    {
+      "source": "report_extended/raw_tool_conditional_bootstrap.csv",
+      "regenerated": "report_combined/raw_tool_conditional_bootstrap.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "ab7b73ee33a888666db14032637db60cf5a8528d13df3a7cacd46e70d6945933",
+      "regenerated_sha256": "ab7b73ee33a888666db14032637db60cf5a8528d13df3a7cacd46e70d6945933"
+    },
+    {
+      "source": "report_extended/raw_tool_metrics.csv",
+      "regenerated": "report_combined/raw_tool_metrics.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "06f28e5f72e7b5ad8c33748e229e1c11a9077d39e8a06306fcb91ff799ac6319",
+      "regenerated_sha256": "06f28e5f72e7b5ad8c33748e229e1c11a9077d39e8a06306fcb91ff799ac6319"
+    },
+    {
+      "source": "report_extended/selection_frequencies.csv",
+      "regenerated": "report_combined/selection_frequencies.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "db8422f27e953daf78a37523555c9d7bf18eec7293bdab9de0edd2651640870b",
+      "regenerated_sha256": "db8422f27e953daf78a37523555c9d7bf18eec7293bdab9de0edd2651640870b"
+    },
+    {
+      "source": "report_ecd1_followup/directions_along_ecd1.csv",
+      "regenerated": "report_combined/ecd1_followup/directions_along_ecd1.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "78b94020b3c3bb12c7b1a16ebd50b0e0048a0c55306dcb6933556213bd86fadd",
+      "regenerated_sha256": "78b94020b3c3bb12c7b1a16ebd50b0e0048a0c55306dcb6933556213bd86fadd"
+    },
+    {
+      "source": "report_ecd1_followup/ecd1_contacts_by_direction.csv",
+      "regenerated": "report_combined/ecd1_followup/ecd1_contacts_by_direction.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "467d5c139c22b980dc50ae90b9364565240712a5750031385222921267f0270c",
+      "regenerated_sha256": "467d5c139c22b980dc50ae90b9364565240712a5750031385222921267f0270c"
+    },
+    {
+      "source": "report_ecd1_followup/same_direction_positions.csv",
+      "regenerated": "report_combined/ecd1_followup/same_direction_positions.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "0bd27337e55e177f7f6f19a4f9911f8279ba860448e3e66740acf46cdcca26ea",
+      "regenerated_sha256": "0bd27337e55e177f7f6f19a4f9911f8279ba860448e3e66740acf46cdcca26ea"
+    },
+    {
+      "source": "report_ecd1_followup/score_shift_by_region.csv",
+      "regenerated": "report_combined/ecd1_followup/score_shift_by_region.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "d0353ee8447304080f47890ffda7bb4b16fe9e5fd8cc30a2fb5d6642b48fc0e0",
+      "regenerated_sha256": "d0353ee8447304080f47890ffda7bb4b16fe9e5fd8cc30a2fb5d6642b48fc0e0"
+    },
+    {
+      "source": "report_ecd1_followup/split_positions.csv",
+      "regenerated": "report_combined/ecd1_followup/split_positions.csv",
+      "byte_identical": true,
+      "values_match": true,
+      "source_sha256": "0d90f7bab74f15ab465c9bfbb7b68d95508c895ff77bcd319a04585e8033d9c4",
+      "regenerated_sha256": "0d90f7bab74f15ab465c9bfbb7b68d95508c895ff77bcd319a04585e8033d9c4"
+    }
+  ],
+  "primary_metrics": {
+    "ROC-AUC mean": 0.8670352564102565,
+    "ROC-AUC SD": 0.0833570284590936,
+    "AP": 0.5354548710659428,
+    "prevalence": 0.1687763713080168,
+    "precision": 0.5223880597014925,
+    "sensitivity": 0.875,
+    "specificity": 0.8375634517766497,
+    "F1": 0.6542056074766355,
+    "MCC": 0.5926861651887413,
+    "balanced accuracy": 0.8562817258883249,
+    "TP": 35,
+    "FP": 32,
+    "TN": 165,
+    "FN": 5
+  },
+  "executed_code_cells": 36,
+  "tracked_source_files_changed": []
+}
