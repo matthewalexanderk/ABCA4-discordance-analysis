@@ -10,6 +10,14 @@ database labels play no part in it, so nothing here shows which tool is right.
 
 ## The main analysis
 
+For an integrated reading and execution of the modelling analysis and its descriptive ECD1
+follow-up, use [`ABCA4_discordance_analysis_combined.ipynb`](ABCA4_discordance_analysis_combined.ipynb).
+This working edition for manuscript preparation preserves the frozen modelling definitions and
+includes all four descriptive analyses in section H. It reuses `results_extended/` and writes
+its reports to `report_combined/`, with descriptive tables in `report_combined/ecd1_followup/`.
+Its cell outputs are cleared; the combined edition still needs a full execution in the pinned
+environment before manuscript use. The original notebooks remain the source records.
+
 The main analysis is `ABCA4_discordance_analysis_extended.ipynb`: AlphaMissense against ESM1b,
 with 148 candidate features in eight families. Its cohort comprises 237 discordant variants at
 190 residue positions: 40 AlphaMissense-only and 197 ESM1b-only. Feature subsets and
