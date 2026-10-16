@@ -1,0 +1,33 @@
+name: Dated exploratory robustness revision
+on:
+  push:
+    branches: [reproducibility/combined-report-2026-10-16]
+    paths:
+      - revision/run_robustness.py
+      - revision/test_robustness.py
+      - .github/workflows/robustness_revision.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  robustness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip check
+      - run: python -m unittest discover -s revision -p test_robustness.py -v
+      - run: python revision/run_robustness.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: abca4-robustness-2026-10-16
+          path: |
+            report_robustness_2026_10_16/
+            results_robustness_2026_10_16/
+          retention-days: 14
