@@ -1,5 +1,11 @@
 # ABCA4 variants on which AlphaMissense and ESM1b disagree
 
+## Exploratory robustness manuscript revision (16 October 2026)
+
+The [dated robustness results](revision/robustness_results_2026-10-16.md) report all 44 threshold/cohort scenarios, position-cluster intervals, saved-primary subgroup limits and all 31 block offsets of a fixed regional model. The exact Python 3.12.11 workflow passed. Complete evidence is archived under [revision/results](revision/results/).
+
+Read the [revised manuscript PDF](manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.pdf), its [Markdown source](manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.md), or the [revised combined notebook](revision/ABCA4_discordance_analysis_combined_robustness.ipynb). This remains an exploratory draft with unresolved upstream provenance and independent-validation requirements. Reproduction instructions are in [revision/README.md](revision/README.md).
+
 AlphaMissense and ESM1b are two predictors of whether a missense variant causes disease. On
 ABCA4, the gene behind Stargardt disease, they often disagree at their published cutoffs. Among
 the variants that exactly one of them calls pathogenic, this analysis asks which features are

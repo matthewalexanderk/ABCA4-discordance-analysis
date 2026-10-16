@@ -1,0 +1,103 @@
+{
+  "status": "completed",
+  "specification": "revision/robustness_parameters_2026-10-16.json",
+  "specification_sha256": "65fee444d60a823c0f98052840b1d5c05907aad7a34a2869a66ebef7308b2e6f",
+  "source_commit": "57bf157dc30df5b541cb84f023a0a4a7067ce357",
+  "python": "3.12.11",
+  "packages": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "joblib": "1.6.0"
+  },
+  "code_sha256": "d4bb0f4d7e4876555dcd744a2f53bf0e77b4bc4c84415e4e474af6666d9712fc",
+  "input_hashes": {
+    "inputs/ABCA4_mutations_annotated_with_features_domains_mtr3d_structure.csv": "15aa210f286d807b0138e59cce3306f83f5d23322015d32cb788f8da8c69de42",
+    "inputs/AlphaMissense_aa_substitutions_P78363.tsv": "5b8b3c2d02037713d387d82a0e7af002ee6414f199bd7eebc059161f4eeab8de",
+    "inputs/ESM1b-P78363.csv": "09b041eea9e835fe7b80cb1278f36bbdab542a030645d26688c1ac1de46e2bc7",
+    "inputs/uniprot_live/uniprot_P78363_2026_03.json": "7151b86d2566dfd2e1b560b423d82d58d9e9f44e6545dd7a121d2fac55fa3711",
+    "inputs/ecd1_contacts_by_position.csv": "3cca908c99a6f2a016538f38397b9fd8b11e8660054c5fbd65892dc90fabc193",
+    "inputs/ecd1_contacts_by_position.provenance.json": "5bdbbbc600f4f1547e9af1872ed618a1128bbf5011774dc830bda41aee59da54",
+    "report_extended/out_of_fold_predictions.csv": "44fe4a6a8769a5a437c126ead19514990038648fd507ec9517dfc7ed6a75e386",
+    "results_extended/RUN_MANIFEST.json": "2606f1b426589f7a4ee5cfec91499c56c1a5f57fead3590d7369b2390fe8eb0d",
+    "results_extended/CACHE_MANIFEST.json": "c7375ac9328911769ed23b1c944c80ac5d6b0d7d238f868e061dd44de12eba3f",
+    "revision/robustness_parameters_2026-10-16.json": "65fee444d60a823c0f98052840b1d5c05907aad7a34a2869a66ebef7308b2e6f",
+    "ABCA4_discordance_analysis_combined.ipynb": "5ed4c0094ecbc0d1a759c9456098974c32059b8ac82ca173c3c80e5b237db960"
+  },
+  "additional_provenance_hashes": {
+    "inputs/ABCA4_mutations_annotated_with_features_domains_mtr3d.provenance.json": "5510b350691d10f5a0905c31a5cda7865becc3bf2be7d36385b268696586067b",
+    "inputs/ABCA4_mutations_annotated_with_features_domains_mtr3d_structure.provenance.json": "1241b4e134bebdc5202ede20748194ff86e00db95eeae9da5c26848725f4b5ce",
+    "inputs/ecd1_contacts_by_position.provenance.json": "5bdbbbc600f4f1547e9af1872ed618a1128bbf5011774dc830bda41aee59da54",
+    "inputs/external/provenance.json": "ad107a55f4c227e0117d6d1d3e534948451db9ad2c8750679bd961cac291f57f",
+    "inputs/missensedb/provenance.json": "b70628a0539e12e3a1e2a0e60e4ead2173ed3460ca38e6e3a2adb1a08b608455",
+    "inputs/mtr3daf2/provenance.json": "040453decbbb0d3f1e479bc1877cbcf39b7491d942b30c3515f937dcb06f4d1e",
+    "inputs/structures/provenance.json": "b53c7126611eea331d118e87354a4d759cf45450af5e321415ce97a8dbbdbf9f",
+    "inputs/uniprot_live/provenance.json": "9d554acf8e7a7fd7119ccac22ed9e4dc556a207e2cbe11b0e5953d07e3609301",
+    "add_domain_mtr3d_features.py": "86469862a690fe6f908b7d232cd6305a86b367a3b73a26360ebf48f97f80c845",
+    "add_structure_features.py": "4264190f404b61d8b61ebcadeb936b5fd6e15b42c65b861db5098c208a13f37f",
+    "ecd1_contacts.py": "83b41fa9b27a62f9dd0dd43084c63103ac34801f8ac2c2e4fe9a2d26155dcd08",
+    "README.md": "57804db2626760d2904a2ddbe6b50474baa055ebca6326a9d8dd804f832c7866"
+  },
+  "anchor_identity_match": true,
+  "scenarios_executed": 44,
+  "inputs_unchanged": {
+    "inputs/ABCA4_mutations_annotated_with_features_domains_mtr3d_structure.csv": true,
+    "inputs/AlphaMissense_aa_substitutions_P78363.tsv": true,
+    "inputs/ESM1b-P78363.csv": true,
+    "inputs/uniprot_live/uniprot_P78363_2026_03.json": true,
+    "inputs/ecd1_contacts_by_position.csv": true,
+    "inputs/ecd1_contacts_by_position.provenance.json": true,
+    "report_extended/out_of_fold_predictions.csv": true,
+    "results_extended/RUN_MANIFEST.json": true,
+    "results_extended/CACHE_MANIFEST.json": true,
+    "revision/robustness_parameters_2026-10-16.json": true,
+    "ABCA4_discordance_analysis_combined.ipynb": true
+  },
+  "deviations": [],
+  "block_summary": {
+    "offsets_requested": 31,
+    "offsets_feasible": 31,
+    "aggregate_conclusion_allowed": true,
+    "scope": "fixed simple regional model only",
+    "mean_fold_auc": {
+      "median": 0.8484808174281857,
+      "minimum": 0.8384493284493285,
+      "maximum": 0.8566265374192202
+    },
+    "pooled_ap": {
+      "median": 0.4012660500721269,
+      "minimum": 0.37107378997458706,
+      "maximum": 0.4410338949550506
+    }
+  },
+  "output_hashes": {
+    "report_robustness_2026_10_16/D_ECD1_threshold_grid.png": "8fd64c663db40e2405b77aa047a8a7928329ed6cfee55485d0b326fb762f3377",
+    "report_robustness_2026_10_16/D_N_C_threshold_grid.png": "11aeb807932f09b42ccc44882f29c24e88afd3e7297defd5856596cce98a5952",
+    "report_robustness_2026_10_16/all_scenarios.png": "e31dcb8f57493a084f1d4a92f54d5f9727cee605f469f121ade700b302b4a8c9",
+    "report_robustness_2026_10_16/block_folds.csv": "ca394984f01b66425fa09be1ab9e1e3e3a29303df96dcd7154ddce355f2ab2a8",
+    "report_robustness_2026_10_16/block_runs.csv": "4dd1cbd8316d759269f446bc2f903b44e6b065d730ae60a9d71f21071a2ddd9d",
+    "report_robustness_2026_10_16/block_summary.json": "8226aa4491f49be70c3d868f95b623b36a8502e63f1d7eed41471c052fc5e78f",
+    "report_robustness_2026_10_16/cohort_membership.csv": "2307af8d6b3ace430c00513dc5083807c5f04fe994355fddffae297db1716a9d",
+    "report_robustness_2026_10_16/contrasts.csv": "4be3919974564a96543ff8b152568028611c9a3d4288fa4869083f5ffac56c16",
+    "report_robustness_2026_10_16/coverage_counts.csv": "08a3e52e323553b6854b215eb8951b867295985c3b91d9368f1f1ebbd0e02862",
+    "report_robustness_2026_10_16/coverage_discrepancies.csv": "9c17f112cf16e9837c5ef67330da3419bb5d9f545ee661e44455b8b737ae2645",
+    "report_robustness_2026_10_16/coverage_inventory.csv": "9bcae5d845e9315bb3c2e2eb939dd95673e488e7b10d72d97182acf04a094578",
+    "report_robustness_2026_10_16/coverage_removed.csv": "64420ebc392279db51baaa07eb9266f2243917dce5a76b676636998c925ed81a",
+    "report_robustness_2026_10_16/eligible_joint_calls.csv": "c98dde843c29f4004ebc289262f9d69f5d4200050c3dabb5b6a260296808cdc7",
+    "report_robustness_2026_10_16/feature_provenance.csv": "5745a9c61646d21f46d057aee29b987439b05d3d182b9c8126698bb4264aa633",
+    "report_robustness_2026_10_16/position_influence.csv": "353f6b452675abf2ad2a0cb0e9e1e036cf058a9b7ee9c6901a894fed69aeb45a",
+    "report_robustness_2026_10_16/position_influence_top.csv": "3095f2ab52c0d4f4321b687d12c3c12c89fd420b7f62365cf445bc91e30327b1",
+    "report_robustness_2026_10_16/position_inventory.csv": "47b89b8c3218d7b06e6e61d0fc2ac8ed5fafe7a37a9cdbfec4a9422379fa955b",
+    "report_robustness_2026_10_16/provenance_and_external_feasibility.md": "4703d2f62fa716c0f94fe667b6190f41167400d31665963cf3f8c67c5bf36567",
+    "report_robustness_2026_10_16/regional_counts.csv": "eeedf570ebc4e577e04223fed75a4e3e1e15751d00eb4e0e40366f90c01070c4",
+    "report_robustness_2026_10_16/resolved_contrasts.csv": "601539552eed2e6ab9b83c48fd16bfaf76431c173731358b113b7c57064948cb",
+    "report_robustness_2026_10_16/saved_primary_subgroups.csv": "a6f7113b1afa44fe07b446ae4834acf2e8be9335331ffe5e860762c7f44a3e1a",
+    "report_robustness_2026_10_16/scenarios.csv": "b5fd90d89305c7e73d090ef632dbf2ed9d1b2205960fcf819ab4d78069a059de",
+    "report_robustness_2026_10_16/simple_model_oof.csv": "17d9eb060e652a2ac649b7e1b86254826ae47ddf3a04abaf2a22e920460bb972",
+    "report_robustness_2026_10_16/source_label_inventory.csv": "d064ea94494db01d1000097f0535618b84c883fcf90ba3d9a7529a5bf5cd1ab6",
+    "report_robustness_2026_10_16/variant_inventory.csv": "0316c6b28f489dea75e28648c8758c1ed7a924cc34a22bf69cdafdbd8ffe548a",
+    "results_robustness_2026_10_16/simple_regional_models.joblib": "7bd535a0a92119c8b908126f4bbbe5d90988a54f33db3ced3a9fb59235ff40cb"
+  }
+}

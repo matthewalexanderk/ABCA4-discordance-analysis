@@ -3271,6 +3271,13 @@ The designated primary analysis is unchanged. Thresholds are stress tests rather
 
 Implementation will read the revision JSON directly and write to new dated report/results directories, preserving the original inputs, fits and reports. The historical `Declared parameters` block below belongs to the removed `abca4_core.py` implementation; it does not govern this revision or override the new JSON.
 
+
+## 2026-10-16 - Dated exploratory robustness revision executed
+
+The frozen specification at commit b98e3811e11f3c998538037f2bb87d7394beefda was implemented at 57bf157dc30df5b541cb84f023a0a4a7067ce357. GitHub Actions run 38858710800 passed with Python 3.12.11 and pinned packages, five scientific-rule tests, all 44 scenarios and all 31 fixed-simple-model block offsets. Original input/scientific-source/cohort identity gates passed. No full primary search refit or external validation was performed.
+
+Both regional contrasts retained their point-estimate direction across the specified perturbations and both weighting schemes, with variable magnitude. Saved primary pooled AUC was 0.607 within ECD1 and 0.400 outside it (only five positives outside). These limits qualify global discrimination. Full results, structural-coverage/provenance audit, manifests and archived evidence are described in revision/robustness_results_2026-10-16.md. The revised manuscript PDF/source and notebook incorporate these results while preserving the original scientific analysis. No p-values or confirmatory interpretation were added. Historical parameter declarations below remain historical; the dated revision JSON is its direct parameter source.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
