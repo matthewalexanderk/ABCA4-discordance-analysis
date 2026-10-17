@@ -111,7 +111,7 @@ for name,file in [('Paper','DejaVuSerif.ttf'),('Paper-Bold','DejaVuSerif-Bold.tt
     pdfmetrics.registerFont(TTFont(name,str(font_root/file)))
 pdfmetrics.registerFontFamily('Paper',normal='Paper',bold='Paper-Bold',italic='Paper',boldItalic='Paper-Bold')
 pdfmetrics.registerFontFamily('Sans',normal='Sans',bold='Sans-Bold',italic='Sans',boldItalic='Sans-Bold')
-body=ParagraphStyle('body',fontName='Paper',fontSize=10,leading=14.4,alignment=TA_JUSTIFY,spaceAfter=8)
+body=ParagraphStyle('body',fontName='Paper',fontSize=10,leading=14.4,alignment=TA_JUSTIFY,spaceAfter=8,allowWidows=0,allowOrphans=0)
 title=ParagraphStyle('title',parent=body,fontName='Sans-Bold',fontSize=18,leading=23,alignment=TA_LEFT,spaceAfter=14)
 h2=ParagraphStyle('h2',parent=body,fontName='Sans-Bold',fontSize=12,leading=17,spaceBefore=12,spaceAfter=7,keepWithNext=True,alignment=TA_LEFT)
 h3=ParagraphStyle('h3',parent=h2,fontSize=10.5,leading=14,spaceBefore=9)
@@ -152,7 +152,11 @@ for block in re.split(r'\n\s*\n',text.strip()):
     elif block.startswith('!['):
         path=OUT/re.search(r'\]\((.+?)\)',block).group(1)
         iw,ih=PILImage.open(path).size
-        story.extend([Image(str(path),width=width,height=width*ih/iw),Spacer(1,5)])
+        figure=Image(str(path),width=width,height=width*ih/iw)
+        figure.keepWithNext=True
+        gap=Spacer(1,5)
+        gap.keepWithNext=True
+        story.extend([figure,gap])
     else:
         style=reference if in_refs else body
         if block.startswith('Supervisor review draft'):style=small

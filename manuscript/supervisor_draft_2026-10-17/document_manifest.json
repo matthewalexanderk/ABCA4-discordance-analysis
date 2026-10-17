@@ -9,7 +9,7 @@
   "source_report_hashes": {
     "ABCA4_discordance_analysis_extended.ipynb": "f2ab3549454d15625db2d73e6871203f16d10ccede281959212911d5e2f3e959",
     "inputs/ABCA4_mutations_annotated_with_features.csv": "4058fc1b91b3212afda6acd8bbd4d2c0aa11d017b4f02d83dde5a62c8c2e317a",
-    "manuscript/dome_summary_table.md": "ccfa9d2467a7b2f742b9e46d0f401adda64a2f9bdf5d7d0f028ed886ece8b8a3",
+    "manuscript/dome_summary_table.md": "ff72e3cafd26735f89f2eac1b18c6e923055007ef5779f39d71a8473137c6fcf",
     "report/performance.csv": "4e4e6498a9fe50a37162c93a8b42920fcd18d04a205b9f167bb87fbeb6823e3a",
     "report_ecd1_followup/directions_along_ecd1.csv": "78b94020b3c3bb12c7b1a16ebd50b0e0048a0c55306dcb6933556213bd86fadd",
     "report_ecd1_followup/score_shift_by_region.csv": "d0353ee8447304080f47890ffda7bb4b16fe9e5fd8cc30a2fb5d6642b48fc0e0",
@@ -26,7 +26,7 @@
     "revision/results/report_robustness_2026_10_16/saved_primary_subgroups.csv": "a6f7113b1afa44fe07b446ae4834acf2e8be9335331ffe5e860762c7f44a3e1a",
     "revision/robustness_parameters_2026-10-16.json": "65fee444d60a823c0f98052840b1d5c05907aad7a34a2869a66ebef7308b2e6f"
   },
-  "renderer_sha256": "8ac031a6c978dc148bcf211090d5d3bacb68cbc2f229c42a42213f10bacec1b0",
+  "renderer_sha256": "355234eb1e75b64e92d91855c766e649b5a776d063e0a1add933310aae28203b",
   "python": "3.12.14",
   "figure_sha256": "20fdcf5023af97fa3c58214c1638a82050a83f95d8c948d8daca98b6763547a0",
   "document_packages": {
@@ -38,21 +38,21 @@
   "documents": [
     {
       "file": "ABCA4_supervisor_draft.pdf",
-      "pages": 8,
-      "sha256": "69e77ba59456ea095dde2970823df2833077723d2b76644d40e83c93a140d7d9",
-      "source_sha256": "902d11174102db32a48f5bd9688355c0a7855f02c9c5484fd4687f7622517025",
-      "source_words": 3214
+      "pages": 9,
+      "sha256": "8c2fee0a21572fd770c337e82a876776679b2dd49c9271695e573e907ae30497",
+      "source_sha256": "902dd70923a3e37612b5a916e802b89c494b000323746cf31cffdbaf81bef2f3",
+      "source_words": 3482
     },
     {
       "file": "ABCA4_supervisor_supplement.pdf",
       "pages": 13,
-      "sha256": "745394a9b301cf49d08b42cd6b7f51571bf991e17857f3880a2c0b9c807c661f",
-      "source_sha256": "ca1f66e39557ec0e57dbe068dec0b1f5e2c15eab66c6e571bb8958735568a4bb",
-      "source_words": 4971
+      "sha256": "e4c161870cc9f53723f2df7dc4073971b2f44b191ad49e41c6fe57c7bb43090b",
+      "source_sha256": "eaf2d7b96a001b428702007031c76045051b06afaf7e6dc26ffb27ba7e6f4fad",
+      "source_words": 5217
     }
   ],
   "document_update_date_local": "2026-10-18",
-  "document_update_base_commit": "7889288",
+  "document_update_base_commit": "f251653028718e49895994de778527444e1d2ef7",
   "dome_numeric_checks": {
     "table_content_preserved": true,
     "visible_placeholders": 6,
@@ -118,5 +118,81 @@
     "python_version_recorded": true,
     "block_width_recorded": true
   },
-  "dome_verifier_sha256": "4a05eb5913380e9e0e5053cfb67bbcaa8b21ea1b6b68c169c79fc65550c94366"
+  "dome_verifier_sha256": "4a05eb5913380e9e0e5053cfb67bbcaa8b21ea1b6b68c169c79fc65550c94366",
+  "document_revision_scope": "Section S10 label follow-up; prior Phase 1 edits and held items unchanged",
+  "phase1_verification": {
+    "edit_ids": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E16",
+      "E17",
+      "E18",
+      "E19",
+      "E20",
+      "E21",
+      "E22",
+      "E23",
+      "E24",
+      "E25",
+      "E26",
+      "E27",
+      "E28",
+      "E29",
+      "E30",
+      "E31",
+      "E32",
+      "E33",
+      "E35"
+    ],
+    "numerical_table_entries_unchanged": true,
+    "held_items_preserved": true,
+    "threshold_calls_changed": [
+      "R212C",
+      "R511C",
+      "R602W"
+    ],
+    "primary_source_counts": {
+      "ClinVar": 164,
+      "LOVD": 63,
+      "Cornelis et al., 2022": 10
+    },
+    "tracked_files_checked": 494,
+    "files_outside_document_scope_unchanged": true,
+    "verify_combined_rerun": false,
+    "approved_layout_renderer_change": true
+  },
+  "editorial_source_hashes": {
+    "manuscript/supervisor_draft_2026-10-17/ABCA4_supervisor_draft.md": "902dd70923a3e37612b5a916e802b89c494b000323746cf31cffdbaf81bef2f3",
+    "manuscript/supervisor_draft_2026-10-17/ABCA4_supervisor_supplement.md": "eaf2d7b96a001b428702007031c76045051b06afaf7e6dc26ffb27ba7e6f4fad",
+    "manuscript/dome_summary_table.md": "ff72e3cafd26735f89f2eac1b18c6e923055007ef5779f39d71a8473137c6fcf",
+    "manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.md": "062fa0dd33a2939a59fa82feb7afc14a192fbf06d69d0fc7fe9bfd71080b4560",
+    "manuscript/supervisor_draft_2026-10-17/README.md": "53a05fd545532fc5b5f7eb1603800ecc42d4ca454d1151c7e432e8a0c296732e"
+  },
+  "full_length_document": {
+    "file": "manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.pdf",
+    "sha256": "18f6f4f60f54c8d0303ae8510586026f5c1e90497621e09631872ddb5d365f48",
+    "source_sha256": "062fa0dd33a2939a59fa82feb7afc14a192fbf06d69d0fc7fe9bfd71080b4560",
+    "renderer_sha256": "f5f7ed9b7b5b2f1f2f527cbba396bd1d0662e7c18e5d04baf9d13a0690cc0a5b"
+  },
+  "label_followup_verification": {
+    "base_commit": "f251653028718e49895994de778527444e1d2ef7",
+    "text_replacements": 1,
+    "dome_checks_passed": 42,
+    "held_items_unchanged": true,
+    "scientific_files_unchanged": true,
+    "verify_combined_rerun": false,
+    "full_length_pdf_rebuilt": false
+  }
 }

@@ -4,9 +4,9 @@ Regional patterns of discordance between AlphaMissense and ESM1b predictions for
 
 Supervisor review draft | 17 October 2026
 
-This supplement retains the detailed methods and supporting results from source commit 65bab8b51192e8e254c40a90ad97f69d7f90f4bb. It adds no analyses, new tests or model fits. The original primary designation and all numerical results are retained.
+This supplement retains the detailed methods and supporting results from source commit 65bab8b51192e8e254c40a90ad97f69d7f90f4bb. The current document revision is recorded in document_manifest.json. It adds no analyses, new tests or model fits. The original primary designation and all numerical results are retained.
 
-## S1. Candidate descriptors
+## Section S1. Candidate descriptors
 
 The primary set contained 148 candidates in eight families: amino-acid physicochemical properties (17), domain membership (6), empirical substitution effects (1), evolutionary sequence context (6), experimental structure (9), human population constraint (2), predicted disorder and binding (2), and structural environment and stability (105). Family membership was used for interpretation and ablation, not as a separate outcome.
 
@@ -14,39 +14,39 @@ The 133-candidate baseline comprised 132 supplied descriptors and ECD1 membershi
 
 Experimental descriptors were derived from unbound (7E7I), substrate-bound (7E7O) and ATP-bound (7E7Q) cryo-EM structures (Xie et al., 2021). They included distances and contact flags for substrate and ATP, relative solvent accessibility and its change, domain-aligned residue movement, local distance changes, and an ECD1-ECD2 interface flag. Solvent accessibility followed the Shrake-Rupley method with residue-specific normalisation (Shrake and Rupley, 1973; Tien et al., 2013). Unresolved residues had missing descriptor values. Raw residue position, identifiers, source, reference labels, predictor scores and calls, and outcome-derived quantities were excluded from the candidates.
 
-## S2. Training-only preprocessing and history-guided search
+## Section S2. Training-only preprocessing and history-guided search
 
 All fitted preprocessing was learned separately within each training split. Missing values were replaced by training medians, unusable or constant columns were excluded, and retained columns were standardised using training means and standard deviations. Within proposed subsets, a mutual-information ordering determined priority when removing pairs with absolute Pearson correlation of at least 0.90. Variance inflation factors were recalculated iteratively, removing the largest until none exceeded 10. Held-out observations received the training transformations.
 
 An independently implemented adaptation of the history-guided approach described by Kennedy proposed subsets of one, two, three, five or eight candidates (Kennedy, source code). Each training search evaluated every single-feature proposal and 40 initial multi-feature proposals. A random-forest surrogate then ranked 500 new proposals in each of four rounds, with ten evaluated per round. Thus, at most 228 masks were evaluated for 148 candidates and 213 for 133 candidates. The forest proposed subsets; logistic regression was the predictive model. Search history was restarted for each training set and never used outer-test results.
 
-For each subset, the procedure considered L1, L2 and elastic-net logistic regression at C values 0.1, 1 and 10, and an unpenalised model. The elastic-net mixing fraction was 0.5. All models used balanced class weights and seed 42. Failed or non-convergent fits were excluded. Mean inner-fold ROC-AUC selected the subset-setting pair, with deterministic ties favouring fewer proposed features, then the recorded penalty order and smaller C. A final full-cohort fit was reported separately and had no independent performance estimate.
+For each subset, the procedure considered L1, L2 and elastic-net logistic regression at C values 0.1, 1 and 10, and an unpenalised model. The elastic-net mixing fraction was 0.5. All models used balanced class weights and seed 42. Failed or non-convergent fits were excluded. Mean inner-fold ROC-AUC selected the subset-setting pair, with deterministic ties favouring fewer proposed features, then the recorded penalty order and smaller C. A separate full-cohort search and fit is retained in the repository for description; it has no independent performance estimate and is not reported in this draft.
 
-## S3. Validation, metrics and interpretation
+## Section S3. Validation, metrics and interpretation
 
 Five outer folds were stratified by outcome and grouped by residue position, so substitutions at the same residue could not occur in both training and test sets. Inner validation used position-grouped folds, preferring five and falling back to three where class coverage required it. Selection, preprocessing and model fitting were repeated within the nested scheme. Each variant received one outer-held-out prediction.
 
 The primary performance measure was the mean of the five outer-fold ROC-AUCs, with sample SD describing variation across folds. Average precision and threshold-based measures used pooled held-out predictions. A fixed probability threshold of 0.5 was used for calls. These probabilities were not calibrated, and balanced class weights alter their scale. Positive-class sensitivity therefore means recovery of AlphaMissense-only variants, not clinical sensitivity for pathogenicity. Average precision was interpreted relative to the positive-class prevalence (Saito and Rehmsmeier, 2015).
 
-Selection frequencies and standardised coefficients described stability across folds. Held-out SHAP values used each fold's training observations as the background and explained linear-model log-odds (Lundberg and Lee, 2017). Feature-family ablation removed each family and repeated the complete nested procedure on the same outer splits. Position bootstrap summaries used 1,000 draws with held-out predictions fixed. Their percentile ranges omit selection and fitting uncertainty and were not interpreted as confidence intervals. No formal significance test was used to choose among the reported procedures. The source analysis used Python 3.12.11 and pinned package versions recorded in requirements.txt; the computational appendix retains the version and cache-verification checks.
+Selection frequencies and standardised coefficients described stability across folds. Held-out SHAP values used each fold's training observations as the background and explained linear-model log-odds (Lundberg and Lee, 2017). Feature-family ablation removed each family and repeated the complete nested procedure on the same outer splits. Position bootstrap summaries used 1,000 draws with held-out predictions fixed. Their percentile ranges omit selection and fitting uncertainty and were not interpreted as confidence intervals. No formal significance test was used to choose among the reported procedures. The source analysis used Python 3.12.11 and pinned package versions recorded in requirements.txt; the computational appendix of ABCA4_discordance_analysis_combined.ipynb retains the version and cache-verification checks.
 
-## S4. Supporting modelling procedures
+## Section S4. Supporting modelling procedures
 
 Penalised logistic regression was fitted to all 133 or all 148 candidates on the same ESM1b cohort and outer folds. Training-median imputation, exclusion of unusable columns and standardisation were retained; subset search, mutual-information ordering, correlation filtering and VIF filtering were omitted. L1 and elastic-net settings were tuned across ten log-spaced C values from 0.01 to 10. This analysis evaluated dependence on the selection approach rather than replacing the designated primary procedure.
 
-VESM-3B replaced ESM1b in secondary 133- and 148-candidate subset-search analyses (Dinh et al., 2026). VESM was called pathogenic at -8.389 or lower, where its authors' released calibration reaches 0.5. This produced 207 variants at 168 positions, including 79 AlphaMissense-only variants. A separate 133-candidate run used a cutoff of -6.72, matched to ESM1b's pathogenic-call rate. Different cutoffs change the cohort and outcome; VESM and ESM1b performance estimates are therefore not head-to-head estimates on an identical task.
+VESM-3B replaced ESM1b in secondary 133- and 148-candidate subset-search analyses (Dinh et al., 2026). VESM was called pathogenic at -8.389 or lower, where its authors' released calibration reaches 0.5. This produced 207 variants at 168 positions, including 79 AlphaMissense-only variants. An earlier 133-candidate run had used -6.72, matched to ESM1b's pathogenic-call rate. -8.389 replaced it as the main VESM cutoff after that run's results had been seen, because it comes from the developers' calibration and does not depend on ESM1b. The -6.72 run is retained as a sensitivity analysis. Different cutoffs change the cohort and outcome; VESM and ESM1b performance estimates are therefore not head-to-head estimates on an identical task.
 
-## S5. Descriptive ECD1 follow-up methods
+## Section S5. Descriptive ECD1 follow-up methods
 
 The follow-up used the same ESM1b discordance cohort and fitted no model. First, predictor-score medians and interquartile ranges were tabulated inside and outside ECD1, overall and by discordance direction. Second, positions with multiple substitutions were classified by whether their variants shared or spanned directions; substitutions were described using volume, isoelectric point, Kyte-Doolittle hydropathy (Kyte and Doolittle, 1982), charge, proline/glycine involvement and the DeMaSk matrix (Munro and Singh, 2020).
 
 Third, ECD1 variants were counted by contact with ECD2 and transmembrane helices in the unbound structure and with lipid or N-retinylidene-phosphatidylethanolamine in the substrate-bound structure. Contact was defined by proximity within 5 angstroms, and unresolved residues were counted separately. Fourth, disagreement directions were counted in six approximately equal bins across residues 43-646, and minimum ECD1-NBD1 heavy-atom distances were recorded in unbound and ATP-bound structures. All four descriptive analyses were retained regardless of their findings. Regional proportions use discordant variants as their denominator and do not estimate discordance rates among all possible substitutions.
 
-## S6. Dated exploratory robustness specification
+## Section S6. Dated exploratory robustness specification
 
 The revision specification and machine-readable parameters were committed on 16 October 2026 before this revision was executed (specification commit b98e3811e11f3c998538037f2bb87d7394beefda). The original results and earlier sensitivity analyses had already been seen. This constitutes a dated exploratory specification, not independent preregistration. The primary cohort was checked by complete variant identity, position and outcome against the saved out-of-fold table, in addition to frozen source and input hashes.
 
-Four scopes crossed inclusion/exclusion of gnomAD-source records and VUS reference labels; COSMIC-source records were always excluded. In each scope, all nine combinations of AlphaMissense thresholds 0.464, 0.564 and 0.664 and ESM1b thresholds -8.5, -7.5 and -6.5 were evaluated. Four further scenarios excluded the released AlphaMissense ambiguous band (0.34 <= score < 0.564) at the original thresholds. Four historical broader-cutoff checks used AlphaMissense 0.564 and ESM1b -10. All 44 scenarios were retained. These perturbations are numerical stress tests, not clinical evidence-strength calibrations. VUS labels affect eligibility only; they do not become the outcome.
+Four scopes crossed inclusion/exclusion of gnomAD-source records and VUS reference labels; COSMIC-source records were always excluded. In each scope, all nine combinations of AlphaMissense thresholds 0.464, 0.564 and 0.664 and ESM1b thresholds -8.5, -7.5 and -6.5 were evaluated. Four further scenarios excluded the released AlphaMissense ambiguous band (0.34 <= score < 0.564) at the original thresholds. Four further scenarios used AlphaMissense 0.564 and a stricter ESM1b pathogenic-call cutoff of -10. Fewer variants are then called pathogenic by ESM1b, so the discordant cohort changes composition (232 variants, 146 AlphaMissense-only, in the primary scope). All 44 scenarios were retained. These perturbations are numerical stress tests, not clinical evidence-strength calibrations of the kind recommended for PP3/BP4 (Pejaver et al., 2022). VUS labels affect eligibility only; they do not become the outcome.
 
 The main estimand was the AlphaMissense-only share among discordant variants inside ECD1 minus the corresponding share outside ECD1. The follow-up estimand compared residues 43-344 with 345-646. Variant weighting and equal weighting of represented positions were reported separately; mixed-direction positions retained their fractional outcomes. Percentile intervals used 2,000 draws, seed 42, sampling positions with replacement independently within each contrast region and retaining every substitution and each repeated sampled position occurrence. Intervals were withheld if either region had fewer than ten positions or either outcome occupied fewer than five positions across the contrast. These intervals condition on the observed cohort, definitions and prior exploratory selection; no p-values were calculated.
 
@@ -54,13 +54,13 @@ The fixed ECD1 membership score was described with pooled ROC-AUC/AP in every sc
 
 Structural resolution was defined by nonmissing RSA in unbound structure 7E7I and checked against ECD1 contact-table missingness. Regional contrasts were repeated on resolved variants only. A 148-feature provenance inventory recorded documented added-feature generators and unresolved upstream conventions, including the unknown DDMut sign. Source labels and available annotation acquisition dates were audited without re-adjudicating clinical labels or scoring external variants.
 
-## S7. Complete model comparisons and interpretation
+## Section S7. Complete model comparisons and interpretation
 
 ### Primary held-out performance
 
 The primary joint-selection procedure achieved mean outer-fold ROC-AUC 0.867 (SD 0.083), with fold values ranging from 0.779 to 0.986. Pooled average precision was 0.535 against prevalence 0.169. At the fixed threshold, 35 of 40 AlphaMissense-only variants were recovered and 32 of 197 ESM1b-only variants were called AlphaMissense-only: sensitivity 0.875, specificity 0.838, precision 0.522 and Matthews correlation coefficient 0.593.
 
-The 133-candidate baseline achieved ROC-AUC 0.833 (SD 0.090), average precision 0.559 and Matthews correlation coefficient 0.586. Extension therefore increased mean ROC-AUC but decreased average precision, with only one threshold-based call changing between procedures. The ROC-AUC increase was concentrated mainly in the first fold. These descriptive differences do not demonstrate a consistent gain from the added descriptors (Table S1; Figure S1).
+The 133-candidate baseline achieved ROC-AUC 0.833 (SD 0.090), average precision 0.559 and Matthews correlation coefficient 0.586. Extension therefore increased mean ROC-AUC but decreased average precision. Three threshold-based calls changed between procedures (R212C and R511C fell below 0.5 and R602W rose above it), a net decrease of one false positive. The ROC-AUC increase was concentrated mainly in the first fold. These descriptive differences do not demonstrate a consistent gain from the added descriptors (Table S1; Figure S1).
 
 **Table S1. Saved held-out performance of primary and supporting procedures.**
 
@@ -91,9 +91,9 @@ ECD1 membership alone, used as a fixed binary score on the same outer folds, ach
 
 Penalised regression without subset search achieved ROC-AUC 0.886 (SD 0.083) and average precision 0.672 with 133 candidates. With 148 candidates, the corresponding values were 0.852 (SD 0.089) and 0.598 (Table S1). ECD1 membership had a positive non-zero coefficient in every fold. DDMut had a negative coefficient in five folds with 133 candidates and four with 148; the sign cannot be translated into a stability mechanism because the supplied feature's generator convention is incompletely documented. The stronger saved performance of the 133-candidate penalised approach indicates that the wide subset search did not establish an advantage on these data.
 
-For VESM, the 133-candidate analysis achieved ROC-AUC 0.830 (SD 0.092) and average precision 0.777 against prevalence 0.382. ECD1 membership was retained in four folds. With 148 candidates, ROC-AUC was 0.813 (SD 0.068) and average precision 0.672; distance to ATP was retained in four folds, while ECD1 membership was retained in one. The distance largely reflected position within the luminal domains. At the rate-matched VESM cutoff, the 133-candidate run contained 243 variants, including 32 AlphaMissense-only, and achieved ROC-AUC 0.768 and average precision 0.315. The regional association persisted, but the task and its measured performance depended on the comparator and cutoff.
+For VESM, the 133-candidate analysis achieved ROC-AUC 0.830 (SD 0.092) and average precision 0.777 against prevalence 0.382. ECD1 membership was retained in four folds. With 148 candidates, ROC-AUC was 0.813 (SD 0.068) and average precision 0.672; distance to ATP was retained in four folds, while ECD1 membership was retained in one. Because ATP binds the cytoplasmic nucleotide-binding domains, this distance may largely reflect position within the luminal domains. At the rate-matched VESM cutoff, the 133-candidate run contained 243 variants, including 32 AlphaMissense-only, and achieved ROC-AUC 0.768 and average precision 0.315. These feature-selection results do not establish whether the same regional association persisted across the VESM cohorts; the task and its measured performance depended on the comparator and cutoff.
 
-## S8. Score distributions, substitutions and structural context
+## Section S8. Score distributions, substitutions and structural context
 
 Among AlphaMissense-only variants in ECD1, median ESM1b score was -4.68 (IQR -5.63 to -4.06), 2.82 score units above its pathogenic cutoff, and median AlphaMissense score was 0.74 (0.68-0.82). Among ESM1b-only variants, ESM1b medians were similar inside and outside ECD1 (-9.71 and -9.80), as were AlphaMissense medians (0.36 and 0.35; Table S2). These distributions are conditioned on disagreement and cannot independently demonstrate a general predictor bias across ABCA4.
 
@@ -106,7 +106,7 @@ Among AlphaMissense-only variants in ECD1, median ESM1b score was -4.68 (IQR -5.
 | ESM1b-only | ECD1 | 34 | 0.36 (0.23 to 0.44) | -9.71 (-10.40 to -8.63) |
 | ESM1b-only | Outside | 163 | 0.35 (0.23 to 0.46) | -9.80 (-11.19 to -8.97) |
 
-AM-only denotes AlphaMissense-only; IQR, interquartile range. Pathogenic-call thresholds were AlphaMissense >=0.564 and ESM1b <=-7.5. The cohort was selected using these scores, which constrains their distributions.
+AM-only denotes AlphaMissense-only; IQR, interquartile range. The AlphaMissense pathogenic-call threshold was >=0.564 (Cheng et al., 2023). The released likely-pathogenic class lies above 0.564; no annotated variant scores exactly 0.564, so the >=0.564 call matches the released class for all 3,915 variants. The ESM1b threshold was <=-7.5 (Brandes et al., 2023). The cohort was selected using these scores, which constrains their distributions.
 
 Only two of 190 positions carried cohort substitutions in both directions: A60V (AlphaMissense-only) and A60G (ESM1b-only) in ECD1, and I1100T (AlphaMissense-only) and I1100M (ESM1b-only) in NBD1. The small number of split positions precluded a general substitution-level explanation.
 
@@ -114,7 +114,7 @@ Eleven of 35 AlphaMissense-only ECD1 variants were unresolved in the unbound cry
 
 Minimum ECD1-NBD1 distances were 39.4 angstroms in the unbound structure and 40.1 angstroms in the ATP-bound structure. These selected states do not show direct contact between the domains. They do not exclude indirect coupling or conformations absent from the structures.
 
-## S9. Complete robustness summaries
+## Section S9. Complete robustness summaries
 
 ### Regional direction persisted across fixed sensitivity scenarios
 
@@ -135,9 +135,9 @@ COSMIC-source records are excluded throughout. Across all 44 scenarios the disco
 
 ### Overall ranking did not imply useful within-region discrimination
 
-The saved primary model's pooled ROC-AUC was 0.857 overall, distinct from the historical mean-fold value of 0.867. Its pooled subgroup ROC-AUC was 0.607 in ECD1 and 0.400 outside ECD1 (Table S4). Outside ECD1 there were only five AlphaMissense-only variants at five positions; its ranking estimate therefore has limited precision. These summaries suggest that much of the observed global ranking reflects regional separation and provide limited evidence of useful ranking within a region.
+The saved primary model's pooled ROC-AUC was 0.857 overall, distinct from its mean-fold ROC-AUC of 0.867. Its pooled subgroup ROC-AUC was 0.607 in ECD1 and 0.400 outside ECD1 (Table S4). Outside ECD1 there were only five AlphaMissense-only variants at five positions; its ranking estimate therefore has limited precision. These summaries suggest that much of the observed global ranking reflects regional separation and provide limited evidence of useful ranking within a region.
 
-**Table S4. Original primary out-of-fold predictions by region.**
+**Table S4. Original primary out-of-fold predictions by region.** These values repeat main Table 3 for reference.
 
 | Region | AM-only / total | Pooled ROC-AUC | Pooled AP / prevalence |
 | --- | --- | --- | --- |
@@ -151,15 +151,15 @@ Dropping any one of the 190 positions left the variant-weighted ECD1 contrast be
 
 ### Block grouping and structural coverage qualified the regional result
 
-All 31 offsets were feasible for the fixed simple regional model. Mean-fold ROC-AUC across offsets had median 0.848 and range 0.838-0.857, compared with 0.851 for this model under exact-position grouping. Pooled AP had median 0.401 and range 0.371-0.441, compared with 0.432 for exact-position grouping and prevalence 0.169. Each offset's folds, counts, confusion matrix entries and held-out scores are supplied. These are dependent sensitivity settings of a one-feature model; they do not establish that the primary subset-search procedure is free from neighbouring-residue optimism. Blocks can split nearby positions and do not remove three-dimensional dependence.
+All 31 offsets were feasible for the cross-validated ECD1-only logistic model. Mean-fold ROC-AUC across offsets had median 0.848 and range 0.838-0.857, compared with 0.851 for this model under exact-position grouping. Pooled AP had median 0.401 and range 0.371-0.441, compared with 0.432 for this model under exact-position grouping (the fixed binary score's pooled AP is 0.465; the two differ because fitted scores vary between folds) and prevalence 0.169. Each offset's folds, counts, confusion matrix entries and held-out scores are supplied. These are dependent sensitivity settings of a one-feature model; they do not establish that the primary subset-search procedure is free from neighbouring-residue optimism. Blocks can split nearby positions and do not remove three-dimensional dependence.
 
 The resolved-only analysis removed 16 variants: 11 AlphaMissense-only variants inside ECD1 and five ESM1b-only variants outside it. ECD1 contact missingness agreed with the RSA-based resolution flag. The restricted ECD1-minus-outside variant-weighted difference was 0.383 and the N-terminal-minus-C-terminal difference was 0.714; the position-equal differences were 0.339 and 0.701. Structural coverage therefore changed cohort composition and effect magnitude while retaining direction. The restricted cohort is selected by structural resolution and is not independent replication.
 
 The provenance audit documented added region, MTR3D-AF2 and structural annotations using saved scripts and acquisition records. Complete generator/version records for older supplied descriptors and the DDMut sign convention remained unresolved. Clinical-source freeze dates, record-level reassessment dates, source-assignment criteria and independence from predictor training could not be established. No external validation cohort was evaluated.
 
-## S10. Reproduction, evidence files and unresolved provenance
+## Section S10. Reproduction, evidence files and unresolved provenance
 
-The original combined notebook's 36 code cells were executed from saved fits in Python 3.12.11. All 21 regenerated CSV reports were byte-identical to their stored counterparts. The full primary subset-search procedure was not refitted from scratch. The dated robustness revision separately fitted only the fixed simple regional model, executing all 44 scenarios and 31 block offsets. Its specification preceded these new results, while following earlier exploratory findings.
+The original combined notebook's 36 code cells were executed from saved fits in Python 3.12.11. All 21 regenerated CSV reports were byte-identical to their stored counterparts. The full primary subset-search procedure was not refitted from scratch. The dated robustness revision separately fitted only the cross-validated ECD1-only logistic model, executing all 44 scenarios and 31 block offsets. Its specification preceded these new results, while following earlier exploratory findings.
 
 Complete machine-readable sensitivity, position, coverage and model evidence is archived under revision/results/report_robustness_2026_10_16/ and revision/results/results_robustness_2026_10_16/. These include all scenario effects/counts, eligible joint calls, cohort membership, position inventories, the 190-position influence table, all simple-model block folds/predictions, structural-coverage removals, 148-feature provenance and the execution manifest. Three large CSV inventories are archived as lossless .csv.gz files. Original reports, caches and notebooks remain source records; no scenario or failed-analysis policy has been changed for this draft.
 
@@ -174,7 +174,7 @@ Draft for supervisor review. The rows follow the checklist in Box 1 of Walsh et 
 | Item | Entry |
 | --- | --- |
 | Provenance | Supervisor-curated table of 3,915 ABCA4 missense variants derived from public variant databases, joined one-to-one to released AlphaMissense and ESM1b scores for UniProt P78363. After exclusion of COSMIC-derived, uncertain-significance and gnomAD-derived records, 237 variants at 190 residue positions had exactly one pathogenic call: 40 AlphaMissense-only (positive) and 197 ESM1b-only (negative). **[to complete: whether the curated table has been used in earlier publications]** |
-| Data splits | Five outer folds stratified by outcome and grouped by residue position: 189 or 190 training and 47 or 48 test variants per fold, each test fold holding 8 positives at 37 to 39 positions. Within each outer training set, inner position-grouped folds (five, or three where class coverage required) selected the model. No separate held-out set exists. |
+| Data splits | Five outer folds stratified by outcome and grouped by residue position: 189 or 190 training and 47 or 48 test variants per fold, each test fold holding 8 positives and 37 to 39 residue positions in total. Within each outer training set, inner position-grouped folds (five, or three where class coverage required) selected the model. No separate held-out set exists. |
 | Redundancy between splits | Substitutions at the same residue never occur in both training and test sets. Neighbouring residues can fall in different folds, so sequence and three-dimensional dependence remain; for the one-feature ECD1 model, grouping by 31-residue sequence blocks at all 31 offsets gave a mean-fold ROC-AUC range of 0.838 to 0.857, against 0.851 with grouping by position. |
 | Availability of data | Inputs, splits (reproducible from the saved code and seed) and out-of-fold predictions are held in the project repository, currently private. Redistribution of some inputs is restricted (source-database terms, including COSMIC; AlphaMissense CC BY-NC-SA 4.0). **[to complete: public release and licence]** |
 
@@ -185,10 +185,10 @@ Draft for supervisor review. The rows follow the checklist in Box 1 of Walsh et 
 | Algorithm | Logistic regression (L1, L2 and elastic-net penalties at C of 0.1, 1 and 10, and unpenalised), with feature subsets proposed by an independently implemented history-guided search using a random-forest surrogate. Penalised logistic regression without subset search was a supporting procedure. Neither algorithm is new. |
 | Meta-predictions | The outcome is defined from two predictors' thresholded scores, and their scores and calls are excluded from the candidates. Some candidate descriptors are themselves outputs of other predictors, including DDMut, a deep-learning stability predictor. The training data of those predictors cannot be shown to be independent of the present variants. |
 | Data encoding | Training-set median imputation; removal of all-missing, constant and non-finite columns; standardisation with training means and standard deviations; within each proposed subset, removal of pairs with absolute Pearson correlation of at least 0.90 (ordered by mutual information) and iterative removal of variance inflation factors above 10. All fitted on training data only. |
-| Parameters | At most eight feature coefficients and an intercept per model; penalty type and strength chosen with the subset by mean inner-fold ROC-AUC. |
+| Parameters | At most eight feature coefficients and an intercept per model; penalty type and strength chosen with the subset by mean inner-fold ROC-AUC. Balanced class weights were used for class imbalance. |
 | Features | 148 candidates in eight families. Selection was performed inside each training set only. |
-| Fitting | The candidate count (148) exceeds 100 and approaches the sample size (237 variants, 40 positives at 28 positions). Overfitting was limited by nested validation, subsets of at most eight features and penalisation, but cannot be ruled out; ECD1 membership, a feature identified by earlier exploration of these data, dominated every model, and the other selected features were unstable (mean pairwise Jaccard overlap 0.20). |
-| Regularisation | L1, L2 and elastic-net penalties; balanced class weights. |
+| Fitting | The candidate count (148) exceeds 100 and approaches the sample size (237 variants, 40 positives at 28 positions). Nested validation kept feature and setting selection separate from each outer test fold, and subsets of at most eight features and, where used, penalisation restricted model complexity; overfitting cannot be ruled out. ECD1 membership, a feature identified by earlier exploration of these data, dominated every model, and the other selected features were unstable (mean pairwise Jaccard overlap 0.20). |
+| Regularisation | L1, L2 and elastic-net penalties, with an unpenalised option; subsets capped at eight features; penalty and subset chosen together by nested inner validation. |
 | Availability of configuration | All settings, seeds and budgets are recorded in the analysis plan and notebook; saved fitted models are stored with SHA-256 checks. **[to complete: public release]** |
 
 ### Model
@@ -206,8 +206,8 @@ Draft for supervisor review. The rows follow the checklist in Box 1 of Walsh et 
 | --- | --- |
 | Evaluation method | Nested cross-validation grouped by residue position. No independent or temporal held-out dataset and no experimental validation. |
 | Performance measures | Mean outer-fold ROC-AUC with fold SD (primary); pooled average precision against prevalence; confusion matrix at a fixed 0.5 threshold (35 true positives, 32 false positives, 165 true negatives, 5 false negatives), with sensitivity, specificity, precision and Matthews correlation coefficient. |
-| Comparison | No published method addresses this task. Simpler baselines on the same folds: ECD1 membership alone (mean ROC-AUC 0.851, AP 0.465) and penalised regression without subset search (0.886 and 0.672 with 133 candidates; 0.852 and 0.598 with 148), against the primary procedure (0.867 and 0.535). |
-| Confidence | Fold SDs and conditional position-bootstrap ranges are reported; these are not confidence intervals. Position-cluster percentile intervals are reported for the regional contrasts. No significance tests were performed, because ECD1 was identified from these data and variants at neighbouring positions are not independent; differences between procedures are therefore described, not tested. |
+| Comparison | No published method addresses this task. Baselines on the same folds: the fixed binary ECD1 score (mean ROC-AUC 0.851, AP 0.465) and penalised regression without subset search (0.886 and 0.672 with 133 candidates; 0.852 and 0.598 with 148), against the primary procedure (0.867 and 0.535). |
+| Confidence | Fold SDs are reported; conditional position-bootstrap ranges are in the repository (report_extended/conditional_performance_ranges.csv). Neither is a confidence interval. Position-cluster percentile intervals are reported for the regional contrasts. No significance tests were performed, because ECD1 was identified from these data and variants at neighbouring positions are not independent; differences between procedures are therefore described, not tested. |
 | Availability of evaluation | Out-of-fold predictions, per-fold choices, confusion-matrix counts and all report tables are in the repository. **[to complete: public release]** |
 
 ## References

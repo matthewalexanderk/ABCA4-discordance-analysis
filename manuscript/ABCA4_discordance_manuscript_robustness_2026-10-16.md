@@ -112,7 +112,7 @@ ECD1, first exocytoplasmic domain. Counts refer to the selected discordant varia
 
 The primary joint-selection procedure achieved mean outer-fold ROC-AUC 0.867 (SD 0.083), with fold values ranging from 0.779 to 0.986. Pooled average precision was 0.535 against prevalence 0.169. At the fixed threshold, 35 of 40 AlphaMissense-only variants were recovered and 32 of 197 ESM1b-only variants were called AlphaMissense-only: sensitivity 0.875, specificity 0.838, precision 0.522 and Matthews correlation coefficient 0.593.
 
-The 133-candidate baseline achieved ROC-AUC 0.833 (SD 0.090), average precision 0.559 and Matthews correlation coefficient 0.586. Extension therefore increased mean ROC-AUC but decreased average precision, with only one threshold-based call changing between procedures. The ROC-AUC increase was concentrated mainly in the first fold. These descriptive differences do not demonstrate a consistent gain from the added descriptors (Table 2; Figure 1).
+The 133-candidate baseline achieved ROC-AUC 0.833 (SD 0.090), average precision 0.559 and Matthews correlation coefficient 0.586. Extension therefore increased mean ROC-AUC but decreased average precision. Three threshold-based calls changed between procedures (R212C and R511C fell below 0.5 and R602W rose above it), a net decrease of one false positive. The ROC-AUC increase was concentrated mainly in the first fold. These descriptive differences do not demonstrate a consistent gain from the added descriptors (Table 2; Figure 1).
 
 **Table 2. Saved held-out performance of primary and supporting procedures.**
 
