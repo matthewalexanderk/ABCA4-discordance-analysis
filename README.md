@@ -173,3 +173,7 @@ the top of the file, as the licence requires.
 
 The analysis is unpublished. If you refer to it, cite this repository and note that its design
 was revised after the earlier results had been seen (analysis plan, 2026-10-01 and 2026-10-04).
+
+## Publication follow-up (17 October 2026)
+
+The robustness revision is merged. The [publication work packet](publication/README.md) records the further provenance audit, required research-team records, proposed independent-evaluation protocol, full primary-refit plan and unfilled submission-details template. Independent validation and the full primary-search refit have not been completed. The manuscript remains an exploratory draft.

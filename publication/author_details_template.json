@@ -1,0 +1,22 @@
+{
+  "status": "awaiting_author_supplied_information",
+  "prepared_date_local": "2026-10-17",
+  "timezone": "Australia/Brisbane",
+  "target_journal": null,
+  "article_type": null,
+  "authors_in_order": [],
+  "affiliations": [],
+  "corresponding_author": null,
+  "author_contributions": null,
+  "authorship_and_final_manuscript_approval": null,
+  "funding_and_grant_numbers": null,
+  "competing_interests": null,
+  "ethics_and_consent_applicability_basis": null,
+  "data_permissions_and_redistribution_licences": null,
+  "public_code_and_data_release_plan": null,
+  "original_clinical_export_and_freeze_date": null,
+  "original_feature_generator_records_location": null,
+  "independent_cohort_source_release_and_dates": null,
+  "full_primary_refit_execution_resources": null,
+  "note": "Null means unresolved; do not turn missing facts into no funding, no conflicts, ethics exemption or open-data claims. No messages or submissions have been sent."
+}

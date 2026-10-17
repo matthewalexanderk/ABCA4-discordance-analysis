@@ -1,0 +1,10 @@
+Source,Significance,variants,positions,informative_annotation_text
+COSMIC,Pathogenic,455,410,5
+ClinVar,Benign,26,26,0
+ClinVar,Pathogenic,577,380,1
+ClinVar,VUS,812,675,3
+"Cornelis et al., 2022",Benign,14,14,14
+"Cornelis et al., 2022",Pathogenic,37,36,37
+LOVD,Benign,20,20,0
+LOVD,Pathogenic,231,203,0
+gnomAD,Benign,1743,1262,5

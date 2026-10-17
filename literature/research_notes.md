@@ -1,3 +1,5 @@
+> **Provenance status, 17 October 2026:** Historical tool mappings and sign-convention assertions below do not verify the generator, version or transformation used for the actual supplied feature columns. In particular, the DDMut column's direction remains unresolved without raw generator records. The current manuscript and `publication/provenance_handoff.md` retain this limitation. This notice preserves the historical notes and does not retroactively change their predictions.
+
 # ABCA4 Variant Discordance Project — Research Notes
 
 Running literature notes supporting the aim: *modelling the direction of disagreement between
