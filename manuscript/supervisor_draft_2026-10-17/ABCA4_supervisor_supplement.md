@@ -177,7 +177,7 @@ Dinh T, Jang SK, Zaitlen N, Ntranos V. Compressing the collective knowledge of E
 
 Kennedy WB. HistoryBasedFeatureSelection. Source code reviewed in the source analysis at commit c4cc869e0995135facfb63f73b0a5eb12b7527a5. https://github.com/Brett-Kennedy/HistoryBasedFeatureSelection.
 
-Kovacs A, Portelli S, Silk M, Rodrigues CHM, Ascher DB. MTR3D-AF2: expanding the coverage of spatially derived missense tolerance scores across the human proteome using AlphaFold2. Protein Science. 2024;33:e5112. doi:10.1002/pro.5112.
+Kovacs AS, Portelli S, Silk M, Rodrigues CHM, Ascher DB. MTR3D-AF2: expanding the coverage of spatially derived missense tolerance scores across the human proteome using AlphaFold2. Protein Science. 2024;33:e5112. doi:10.1002/pro.5112.
 
 Kyte J, Doolittle RF. A simple method for displaying the hydropathic character of a protein. Journal of Molecular Biology. 1982;157:105-132. doi:10.1016/0022-2836(82)90515-0.
 
