@@ -7,6 +7,7 @@
   "numeric_checks": "passed",
   "source_reports_unchanged": true,
   "source_report_hashes": {
+    "report_ecd1_followup/score_shift_by_region.csv": "d0353ee8447304080f47890ffda7bb4b16fe9e5fd8cc30a2fb5d6642b48fc0e0",
     "report_extended/performance.csv": "eb63bf7159fe967d19c50eccb3f07970bcf2151297a6372c0986abde4689f4bd",
     "report/performance.csv": "4e4e6498a9fe50a37162c93a8b42920fcd18d04a205b9f167bb87fbeb6823e3a",
     "report_penalised/penalised_performance.csv": "59b16607cd3539f8738bd3d54e9b75953dd1576b532961518ded836c20221b42",
@@ -14,26 +15,28 @@
     "revision/results/report_robustness_2026_10_16/contrasts.csv": "4be3919974564a96543ff8b152568028611c9a3d4288fa4869083f5ffac56c16",
     "revision/results/report_robustness_2026_10_16/saved_primary_subgroups.csv": "a6f7113b1afa44fe07b446ae4834acf2e8be9335331ffe5e860762c7f44a3e1a"
   },
-  "renderer_sha256": "3bff4528127447ec8a0f6aa9f3ac403107a4ccdb31951a4744eac941483655dd",
+  "renderer_sha256": "663647f53e1019d74f1a879145588924952a14cbb3a01f8e02117e6cde5733c8",
   "python": "3.12.14",
+  "figure_sha256": "20fdcf5023af97fa3c58214c1638a82050a83f95d8c948d8daca98b6763547a0",
   "document_packages": {
     "reportlab": "4.4.9",
     "pdfplumber": "0.11.9",
-    "Pillow": "12.3.0"
+    "Pillow": "12.3.0",
+    "matplotlib": "3.10.8"
   },
   "documents": [
     {
       "file": "ABCA4_supervisor_draft.pdf",
       "pages": 8,
-      "sha256": "f8f9cb8450e9cb8672ff6981a2edbf304879ebbdfe05de716e4675e5fd04e55e",
-      "source_sha256": "d3f22121810f882d721daebb74e5b9c711da3a1b2b02be1d627c3c19acdca366",
-      "source_words": 3018
+      "sha256": "b2f2b3b2ba923f3ac9844a9b4ffd3df9c7aaed49bc5f16352230597210685a6e",
+      "source_sha256": "96eb97bb522f94fd3610852861a66a02c66cacb7a012c632dc805ddab628b27f",
+      "source_words": 3159
     },
     {
       "file": "ABCA4_supervisor_supplement.pdf",
       "pages": 10,
-      "sha256": "56c7974e973dfd1e7c610eb5363d23ffc4612d91f2f0c0ea8c482e26c411af5d",
-      "source_sha256": "e5544be431326ecba8e86dbaa35defbd17bc12ea3081e34ae670ff18ec587e97",
+      "sha256": "dc6cf5906831715d222cdaa7866252720965ce72aee4ad4d155c8ce924a135ab",
+      "source_sha256": "b59203c187daaf76eb38c0a24feaa64ffa63cc4446f1c1f5c426fe4f2f4e1707",
       "source_words": 4028
     }
   ]

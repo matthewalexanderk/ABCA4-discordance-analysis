@@ -30,7 +30,43 @@ if len(sys.argv)==1:
     bins=pd.read_csv(root/'report_ecd1_followup/directions_along_ecd1.csv')
     assert list(bins.am_only)==[10,14,8,1,0,2]
     assert list(bins.variants)==[12,16,9,8,10,14]
-    paths=['report_extended/performance.csv','report/performance.csv','report_penalised/penalised_performance.csv','report_ecd1_followup/directions_along_ecd1.csv','revision/results/report_robustness_2026_10_16/contrasts.csv','revision/results/report_robustness_2026_10_16/saved_primary_subgroups.csv']
+    score_table=pd.read_csv(root/'report_ecd1_followup/score_shift_by_region.csv')
+    row=score_table.loc[(score_table.variants=='AM-only')&(score_table.region=='ECD1')].iloc[0]
+    assert row['AlphaMissense median (IQR)']=='0.74 (0.68 to 0.82)'
+    assert row['ESM1b median (IQR)']=='-4.68 (-5.63 to -4.06)'
+    assert '-4.68 (IQR -5.63 to -4.06)' in main
+    assert '0.74 (0.68-0.82)' in main
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import re
+    plt.rcParams.update({'font.family':'DejaVu Sans','font.size':9,'axes.spines.top':False,'axes.spines.right':False,'savefig.facecolor':'white'})
+    fig,ax=plt.subplots(figsize=(7.1,2.85))
+    xs=list(range(len(bins)))
+    am=bins.am_only.to_numpy();esm=bins.esm1b_only.to_numpy()
+    labels=[]
+    for value in bins.bin:
+        a,b=map(int,re.findall(r'\d+',value));labels.append(f'{a}-{b-1}')
+    ax.axvspan(-.6,2.5,color='#edf2f6',zorder=0)
+    ax.bar(xs,am,width=.66,color='#203c5a',label='AlphaMissense-only',zorder=2)
+    ax.bar(xs,esm,bottom=am,width=.66,color='#bcc7d3',label='ESM1b-only',zorder=2)
+    for x,a,e in zip(xs,am,esm):
+        if a==1:
+            ax.annotate('1',xy=(x,.5),xytext=(x-.50,2.4),ha='center',va='center',fontsize=9,color='#203c5a',
+                        arrowprops={'arrowstyle':'-','color':'#203c5a','lw':.8},bbox={'facecolor':'white','edgecolor':'none','pad':.5},clip_on=False,zorder=4)
+        elif a>0:ax.text(x,a/2,str(int(a)),ha='center',va='center',color='white',fontsize=9,clip_on=False,zorder=3)
+        if e==1:
+            ax.annotate('1',xy=(x,a+.5),xytext=(x,a+e+1.3),ha='center',va='center',fontsize=9,
+                        arrowprops={'arrowstyle':'-','color':'#596777','lw':.8},clip_on=False,zorder=4)
+        elif e>0:ax.text(x,a+e/2,str(int(e)),ha='center',va='center',color='#253343',fontsize=9,clip_on=False,zorder=3)
+    ax.axvline(2.5,color='#7b8792',ls=':',lw=1)
+    ax.text(1,20.1,'N-terminal half',ha='center',fontsize=9)
+    ax.text(4,20.1,'C-terminal half',ha='center',fontsize=9)
+    ax.set(ylim=(0,21.5),xlim=(-.6,5.6),xticks=xs,xticklabels=labels,yticks=[0,5,10,15,20],xlabel='ECD1 residue interval',ylabel='Discordant variants (count)')
+    ax.legend(frameon=False,ncol=2,loc='upper center',bbox_to_anchor=(.5,1.23),fontsize=8.5)
+    ax.grid(axis='y',color='#e6e6e6',zorder=0)
+    fig.tight_layout();fig.savefig(out/'figure1_ecd1.png',dpi=300,bbox_inches='tight');plt.close(fig)
+    paths=['report_ecd1_followup/score_shift_by_region.csv','report_extended/performance.csv','report/performance.csv','report_penalised/penalised_performance.csv','report_ecd1_followup/directions_along_ecd1.csv','revision/results/report_robustness_2026_10_16/contrasts.csv','revision/results/report_robustness_2026_10_16/saved_primary_subgroups.csv']
     def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
     before={p:sha(root/p) for p in paths}
     docs=[]
@@ -40,7 +76,7 @@ if len(sys.argv)==1:
         with pdfplumber.open(pdf) as reader:n=len(reader.pages)
         docs.append(dict(file=pdf.name,pages=n,sha256=sha(pdf),source_sha256=sha(out/(stem+'.md')),source_words=len((out/(stem+'.md')).read_text().split())))
     assert before=={p:sha(root/p) for p in paths}
-    result=dict(editorial_source_commit='65bab8b51192e8e254c40a90ad97f69d7f90f4bb',prepared_date_local='2026-10-17',timezone='Australia/Brisbane',new_analyses=False,scientific_results_changed=False,numeric_checks='passed',source_reports_unchanged=True,source_report_hashes=before,renderer_sha256=sha(Path(__file__)),python=platform.python_version(),document_packages={p:importlib.metadata.version(p) for p in ['reportlab','pdfplumber','Pillow']},documents=docs)
+    result=dict(editorial_source_commit='65bab8b51192e8e254c40a90ad97f69d7f90f4bb',prepared_date_local='2026-10-17',timezone='Australia/Brisbane',new_analyses=False,scientific_results_changed=False,numeric_checks='passed',source_reports_unchanged=True,source_report_hashes=before,renderer_sha256=sha(Path(__file__)),python=platform.python_version(),figure_sha256=sha(out/'figure1_ecd1.png'),document_packages={p:importlib.metadata.version(p) for p in ['reportlab','pdfplumber','Pillow','matplotlib']},documents=docs)
     (out/'document_manifest.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2));sys.exit(0)
 
@@ -91,6 +127,7 @@ for block in re.split(r'\n\s*\n',text.strip()):
     if block.startswith('# '):story.append(Paragraph(inline(block[2:]),title))
     elif block.startswith('## '):
         heading=block[3:]
+        if heading=='References' and not SUPPLEMENT:story.append(PageBreak())
         if heading.startswith('Preparation record'):story.append(PageBreak())
         in_refs=heading=='References'
         story.append(Paragraph(inline(heading),h2))

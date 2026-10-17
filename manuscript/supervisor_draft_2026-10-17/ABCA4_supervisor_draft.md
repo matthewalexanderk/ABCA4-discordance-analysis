@@ -6,7 +6,7 @@ Supervisor review draft | 17 October 2026 | Exploratory computational study
 
 **Background:** Missense-effect predictors can disagree on the same variant. We examined whether the direction of disagreement between AlphaMissense and ESM1b follows regional and other variant properties within ABCA4.
 
-**Methods:** The primary cohort comprised 237 reference-labelled, non-gnomAD discordant variants at 190 residue positions: 40 AlphaMissense-only and 197 ESM1b-only. The designated primary procedure jointly selected descriptor subsets and logistic-regression settings from 148 candidates using nested cross-validation grouped by residue. Supporting analyses included a 133-candidate baseline, penalised regression without subset search and an alternative comparator. A descriptive ECD1 follow-up and a dated exploratory revision assessed 44 threshold/cohort scenarios, position-cluster uncertainty, position influence, structural coverage and 31 block offsets for a fixed one-feature regional model.
+**Methods:** The primary cohort comprised 237 reference-labelled, non-gnomAD discordant variants at 190 residue positions: 40 AlphaMissense-only and 197 ESM1b-only. The designated primary procedure jointly selected descriptor subsets and logistic-regression settings from 148 candidates using nested cross-validation grouped by residue. Supporting analyses included a 133-candidate baseline, penalised regression without subset search and VESM as an alternative comparator. The regional pattern was examined using a descriptive ECD1 follow-up, 44 threshold and cohort scenarios, position-cluster uncertainty, position influence, structural coverage and 31 block offsets for a fixed one-feature regional model.
 
 **Results:** ECD1 contained 35 AlphaMissense-only and 34 ESM1b-only variants, compared with five and 163 outside ECD1. Its N-terminal half contained 32 and five, compared with three and 29 in the C-terminal half. The ECD1-minus-outside AlphaMissense-only share difference was 0.477 (conditional position-cluster percentile interval 0.311-0.627). Both regional contrasts retained their direction across all 44 scenarios and both weighting schemes, although magnitude varied. The primary procedure achieved mean-fold ROC-AUC 0.867 and pooled average precision 0.535; ECD1 was retained in all five outer models. The 133-candidate penalised analysis achieved 0.886 and 0.672. Saved primary pooled ROC-AUC was 0.607 within ECD1 and 0.400 outside, where only five positives were available.
 
@@ -32,7 +32,7 @@ Variant keys were joined one-to-one to AlphaMissense and ESM1b scores for canoni
 
 Calls used AlphaMissense >=0.564 and ESM1b <=-7.5. The former is the released likely-pathogenic cutoff set at 90% precision for pathogenic ClinVar variants (Cheng et al., 2023); the latter was reported by the ESM1b developers for separating pathogenic and benign variants in ClinVar and HGMD/gnomAD comparisons (Brandes et al., 2023). Possible overlap with the supplied reference records cannot be excluded. These study definitions are not a new clinical calibration. AlphaMissense scores in its ambiguous band counted as not called pathogenic, rather than necessarily benign.
 
-Exactly one pathogenic call defined eligibility. AlphaMissense-only was the positive outcome (40 variants) and ESM1b-only the negative outcome (197). Reference labels restricted eligibility but did not define the outcome. Of the 237 variants, 228 had pathogenic reference labels, including all 40 positives, so this is not a representative clinical diagnostic population.
+Exactly one pathogenic call defined eligibility. AlphaMissense-only (AM-only) was the positive outcome (40 variants) and ESM1b-only the negative outcome (197). Reference labels restricted eligibility but did not define the outcome. Of the 237 variants, 228 had pathogenic reference labels, including all 40 positives, so this is not a representative clinical diagnostic population.
 
 ### 2.2. Modelling and evaluation
 
@@ -71,7 +71,7 @@ The last two rows subdivide the first row. Counts refer to selected discordant v
 
 Within ECD1, the N-terminal-minus-C-terminal share difference was 0.771 (0.570-0.922), or 0.746 (0.561-0.903) with equal position weighting. In the six successive intervals, AM-only counts were 10/12, 14/16, 8/9, 1/8, 0/10 and 2/14 (Figure 1). This localised the observed concentration to the N-terminal portion of ECD1.
 
-![Discordance directions along ECD1](../figures/figure2.png)
+![Discordance directions along ECD1](figure1_ecd1.png)
 
 **Figure 1. Distribution of discordance directions along ECD1.** Stacked counts show AM-only and ESM1b-only variants in the six descriptive intervals. The first three intervals contain 32 AM-only and five ESM1b-only variants; the last three contain three and 29. The denominator is the selected discordant cohort.
 
@@ -94,6 +94,8 @@ At 148 candidates, penalised regression had lower AUC but higher AP than the pri
 
 A fixed ECD1 membership score achieved mean-fold AUC 0.851 and pooled AP 0.465; its binary calls differed from the primary model in only two variants. Removing the domain family and repeating the nested search reduced mean AUC to 0.726. These results support regional separation as a major component of the observed modelling behaviour, without isolating a biological cause. Supporting comparator and ablation details are in the supplement.
 
+With VESM as the comparator (Dinh et al., 2026), ECD1 membership was retained in four of five folds with 133 candidates; with 148 candidates, distance to ATP, which largely reflected position within the luminal domains, was retained in four folds and ECD1 membership in one (Supplement S7).
+
 ### 3.3. Global discrimination concealed limited within-region ranking
 
 The primary model's pooled AUC was 0.857 overall, distinct from its mean-fold AUC of 0.867. Within ECD1 it was 0.607; outside ECD1 it was 0.400, based on only five positives at five positions (Table 3). These conditional summaries provide limited evidence for useful ranking within a region.
@@ -114,7 +116,9 @@ Both regional contrasts remained positive across all 44 scenarios under both wei
 
 Dropping one position at a time caused no regional direction reversals. Variant-weighted differences ranged 0.439-0.493 for ECD1 minus outside and 0.750-0.832 for the two ECD1 halves. All 31 block offsets were feasible for the fixed one-feature model: mean-fold AUC across offsets had median 0.848 and range 0.838-0.857, compared with 0.851 under exact-position grouping. These findings do not establish block-grouped performance of the primary search.
 
-### 3.5. Structural coverage limited biological interpretation
+### 3.5. Score distributions and structural coverage
+
+In ECD1, AM-only variants had a median ESM1b score of -4.68 (IQR -5.63 to -4.06), 2.82 units above the pathogenic-call cutoff, and a median AlphaMissense score of 0.74 (0.68-0.82); these distributions are constrained by cohort selection.
 
 Eleven of 35 AM-only ECD1 variants were unresolved in the unbound cryo-EM structure, versus none of 34 ESM1b-only ECD1 variants. The resolved-only analysis removed those 11 variants and five ESM1b-only variants outside ECD1. Variant-weighted differences remained positive but were smaller: 0.383 for ECD1 minus outside and 0.714 for the ECD1 halves. Unequal resolution therefore affected cohort composition and effect magnitude.
 
@@ -122,7 +126,7 @@ Contact counts among resolved ECD1 variants were sparse, and only two of the 190
 
 ## 4. Discussion
 
-The clearest finding is a regional association between ABCA4 predictor-discordance direction and ECD1, concentrated in its N-terminal half. That direction persisted across specified threshold and eligibility changes, alternative position weighting, position deletion and resolved-only descriptions. ECD1 also dominated the primary models, while a simple regional score reproduced nearly all their threshold-based calls. Together, these observations support a description of where disagreement occurs more strongly than a stable multifeature explanation.
+The clearest finding is a regional association between ABCA4 predictor-discordance direction and ECD1, concentrated in its N-terminal half. That direction persisted across specified threshold and eligibility changes, alternative position weighting, position deletion and resolved-only descriptions. ECD1 also dominated the primary models, while a simple regional score reproduced nearly all their threshold-based calls. Together, these observations support a description of where disagreement occurs more strongly than a stable multifeature explanation. For ABCA4 curation, the N-terminal ECD1 pattern provides regional context for discordant predictions and motivates independent assessment of supporting evidence; disagreement alone does not identify which predictor is wrong.
 
 The modelling comparisons qualify the contribution of the search framework. Its 148-candidate version increased AUC relative to the 133-candidate baseline but reduced AP. At matched candidate count, penalised regression traded lower AUC for higher AP; the 133-candidate penalised procedure performed better on both measures. Broader feature availability can also change the route taken by a finite search. Accordingly, neither feature extension nor history-guided subset selection demonstrated a consistent predictive benefit, and an ablation cannot be interpreted solely as the removed family's biological information content.
 
@@ -149,6 +153,8 @@ Brandes N, Goldman G, Wang CH, Ye CJ, Ntranos V. Genome-wide prediction of disea
 Cheng J, Novati G, Pan J, et al. Accurate proteome-wide missense variant effect prediction with AlphaMissense. Science. 2023;381:eadg7492. doi:10.1126/science.adg7492.
 
 Cornelis SS, Bauwens M, Haer-Wigman L, et al. Compendium of clinical variant classification for 2,246 unique ABCA4 variants to clarify variant pathogenicity in Stargardt disease using a modified ACMG/AMP framework. Human Mutation. 2023;2023:6815504. doi:10.1155/2023/6815504.
+
+Dinh T, Jang SK, Zaitlen N, Ntranos V. Compressing the collective knowledge of ESM into a single protein language model. Nature Methods. 2026;23:772-784. doi:10.1038/s41592-026-03050-9.
 
 Kovacs A, Portelli S, Silk M, Rodrigues CHM, Ascher DB. MTR3D-AF2: expanding the coverage of spatially derived missense tolerance scores across the human proteome using AlphaFold2. Protein Science. 2024;33:e5112. doi:10.1002/pro.5112.
 
