@@ -1,7 +1,13 @@
 name: Dated exploratory robustness revision
 on:
   push:
-    branches: [reproducibility/combined-report-2026-10-16]
+    branches: [master]
+    paths:
+      - revision/run_robustness.py
+      - revision/test_robustness.py
+      - .github/workflows/robustness_revision.yml
+  pull_request:
+    branches: [master]
     paths:
       - revision/run_robustness.py
       - revision/test_robustness.py

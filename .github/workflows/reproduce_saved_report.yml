@@ -1,8 +1,22 @@
 name: Verify combined ABCA4 report from frozen fits
 
+# Runs when the analysis, its saved fits or reports, or the verifier change;
+# document-only edits (manuscript text, PDFs, notes) do not need a re-execution.
 on:
   push:
-    branches: [reproducibility/combined-report-2026-10-16]
+    branches: [master]
+    paths-ignore:
+      - 'manuscript/**'
+      - 'publication/**'
+      - 'literature/**'
+      - '**/*.md'
+  pull_request:
+    branches: [master]
+    paths-ignore:
+      - 'manuscript/**'
+      - 'publication/**'
+      - 'literature/**'
+      - '**/*.md'
   workflow_dispatch:
 
 permissions:
