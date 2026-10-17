@@ -39,20 +39,20 @@
     {
       "file": "ABCA4_supervisor_draft.pdf",
       "pages": 9,
-      "sha256": "b02e81f5bf091e12b4deab816e0c6068d5b386d2c74f2fbd6af5c2b84ae63167",
+      "sha256": "8c2fee0a21572fd770c337e82a876776679b2dd49c9271695e573e907ae30497",
       "source_sha256": "902dd70923a3e37612b5a916e802b89c494b000323746cf31cffdbaf81bef2f3",
       "source_words": 3482
     },
     {
       "file": "ABCA4_supervisor_supplement.pdf",
       "pages": 13,
-      "sha256": "e64b11464a31bc6eb894a1016d6fd50261ed2820b86e3b9dad860aa0763f6648",
-      "source_sha256": "f33a54034eaa5104e4dafed8766e09e36aafd29d9a912ae6f337afad2de7cb71",
+      "sha256": "e4c161870cc9f53723f2df7dc4073971b2f44b191ad49e41c6fe57c7bb43090b",
+      "source_sha256": "eaf2d7b96a001b428702007031c76045051b06afaf7e6dc26ffb27ba7e6f4fad",
       "source_words": 5217
     }
   ],
   "document_update_date_local": "2026-10-18",
-  "document_update_base_commit": "f4879cc0af392d49134899dc44a2b39b655d93b6",
+  "document_update_base_commit": "f251653028718e49895994de778527444e1d2ef7",
   "dome_numeric_checks": {
     "table_content_preserved": true,
     "visible_placeholders": 6,
@@ -119,7 +119,7 @@
     "block_width_recorded": true
   },
   "dome_verifier_sha256": "4a05eb5913380e9e0e5053cfb67bbcaa8b21ea1b6b68c169c79fc65550c94366",
-  "document_revision_scope": "Phase 1: 33 approved document-only edits; 9 held items unchanged",
+  "document_revision_scope": "Section S10 label follow-up; prior Phase 1 edits and held items unchanged",
   "phase1_verification": {
     "edit_ids": [
       "E1",
@@ -175,7 +175,7 @@
   },
   "editorial_source_hashes": {
     "manuscript/supervisor_draft_2026-10-17/ABCA4_supervisor_draft.md": "902dd70923a3e37612b5a916e802b89c494b000323746cf31cffdbaf81bef2f3",
-    "manuscript/supervisor_draft_2026-10-17/ABCA4_supervisor_supplement.md": "f33a54034eaa5104e4dafed8766e09e36aafd29d9a912ae6f337afad2de7cb71",
+    "manuscript/supervisor_draft_2026-10-17/ABCA4_supervisor_supplement.md": "eaf2d7b96a001b428702007031c76045051b06afaf7e6dc26ffb27ba7e6f4fad",
     "manuscript/dome_summary_table.md": "ff72e3cafd26735f89f2eac1b18c6e923055007ef5779f39d71a8473137c6fcf",
     "manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.md": "062fa0dd33a2939a59fa82feb7afc14a192fbf06d69d0fc7fe9bfd71080b4560",
     "manuscript/supervisor_draft_2026-10-17/README.md": "53a05fd545532fc5b5f7eb1603800ecc42d4ca454d1151c7e432e8a0c296732e"
@@ -185,5 +185,14 @@
     "sha256": "18f6f4f60f54c8d0303ae8510586026f5c1e90497621e09631872ddb5d365f48",
     "source_sha256": "062fa0dd33a2939a59fa82feb7afc14a192fbf06d69d0fc7fe9bfd71080b4560",
     "renderer_sha256": "f5f7ed9b7b5b2f1f2f527cbba396bd1d0662e7c18e5d04baf9d13a0690cc0a5b"
+  },
+  "label_followup_verification": {
+    "base_commit": "f251653028718e49895994de778527444e1d2ef7",
+    "text_replacements": 1,
+    "dome_checks_passed": 42,
+    "held_items_unchanged": true,
+    "scientific_files_unchanged": true,
+    "verify_combined_rerun": false,
+    "full_length_pdf_rebuilt": false
   }
 }
