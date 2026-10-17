@@ -40,7 +40,7 @@ COSMIC-derived somatic variants and variants of uncertain significance were excl
 
 ### 2.3. Predictor calls and outcome
 
-AlphaMissense was called pathogenic at a score of at least 0.564 and ESM1b at a score of at most -7.5. No annotated variant had an AlphaMissense score exactly equal to 0.564, so using a strict greater-than rule would give the same cohort. AlphaMissense scores in its ambiguous interval counted as not called pathogenic, which is distinct from a benign classification.
+AlphaMissense was called pathogenic at a score of at least 0.564, the released likely-pathogenic threshold, which its developers set at 90% precision for pathogenic variants in ClinVar (Cheng et al., 2023). ESM1b was called pathogenic at a score of at most -7.5, the threshold its developers reported for separating pathogenic from benign variants in ClinVar and in HGMD and gnomAD (Brandes et al., 2023). Both cutoffs were therefore set with ClinVar-derived labels, and overlap between those variants and the present reference labels cannot be excluded. No annotated variant had an AlphaMissense score exactly equal to 0.564, so using a strict greater-than rule would give the same cohort. AlphaMissense scores in its ambiguous interval counted as not called pathogenic, which is distinct from a benign classification.
 
 Variants with exactly one pathogenic call entered the discordance analysis. The binary outcome was AlphaMissense-only (1) or ESM1b-only (0). The cohort contained 40 AlphaMissense-only and 197 ESM1b-only variants; the positive-class prevalence was 0.169. Of the 237 variants, 228 had pathogenic reference labels, including all 40 AlphaMissense-only variants. Consequently, the analysis primarily describes disagreement among variants already labelled pathogenic in the supplied records.
 
@@ -76,7 +76,7 @@ VESM-3B replaced ESM1b in secondary 133- and 148-candidate subset-search analyse
 
 ### 2.8. Descriptive ECD1 follow-up
 
-The follow-up used the same ESM1b discordance cohort and fitted no model. First, predictor-score medians and interquartile ranges were tabulated inside and outside ECD1, overall and by discordance direction. Second, positions with multiple substitutions were classified by whether their variants shared or spanned directions; substitutions were described using volume, isoelectric point, hydropathy, charge, proline/glycine involvement and the DeMaSk matrix (Munro and Singh, 2020).
+The follow-up used the same ESM1b discordance cohort and fitted no model. First, predictor-score medians and interquartile ranges were tabulated inside and outside ECD1, overall and by discordance direction. Second, positions with multiple substitutions were classified by whether their variants shared or spanned directions; substitutions were described using volume, isoelectric point, Kyte-Doolittle hydropathy (Kyte and Doolittle, 1982), charge, proline/glycine involvement and the DeMaSk matrix (Munro and Singh, 2020).
 
 Third, ECD1 variants were counted by contact with ECD2 and transmembrane helices in the unbound structure and with lipid or N-retinylidene-phosphatidylethanolamine in the substrate-bound structure. Contact was defined by proximity within 5 angstroms, and unresolved residues were counted separately. Fourth, disagreement directions were counted in six approximately equal bins across residues 43-646, and minimum ECD1-NBD1 heavy-atom distances were recorded in unbound and ATP-bound structures. All four descriptive analyses were retained regardless of their findings. Regional proportions use discordant variants as their denominator and do not estimate discordance rates among all possible substitutions.
 
@@ -147,7 +147,7 @@ For VESM, the 133-candidate analysis achieved ROC-AUC 0.830 (SD 0.092) and avera
 
 ### 3.5. Discordance concentrated in the N-terminal half of ECD1
 
-The six-bin description showed a pronounced change across ECD1 (Figure 2). Residues 43-344 contained 32 AlphaMissense-only and five ESM1b-only variants; residues 345-646 contained three and 29. AlphaMissense-only shares in the six successive bins were 0.83, 0.88, 0.89, 0.13, 0.00 and 0.14. This localised the observed enrichment to the N-terminal portion of the domain, within the selected discordance cohort.
+The six-bin description showed a pronounced change across ECD1 (Figure 2). Residues 43-344 contained 32 AlphaMissense-only and five ESM1b-only variants; residues 345-646 contained three and 29. In the six successive bins, AlphaMissense-only variants numbered 10 of 12, 14 of 16, 8 of 9, 1 of 8, 0 of 10 and 2 of 14. This localised the observed enrichment to the N-terminal portion of the domain, within the selected discordance cohort.
 
 ![Discordance directions along ECD1](figures/figure2.png)
 
@@ -221,7 +221,7 @@ The main finding is a regional association between ABCA4 discordance direction a
 
 The dated exploratory revision supports persistence of the regional direction across the specified threshold and eligibility changes, with marked variation in magnitude. Equal position weighting, position deletion and resolved-only descriptions retained that direction. This is a narrower claim than threshold-independent effect size or independent replication. The weak within-region primary ranking further limits interpretation of the global discrimination. Block validation supports a regional pattern for the fixed simple model only, while leaving the primary feature-selection procedure's response to neighbouring-residue grouping untested.
 
-The feature-extension experiment provided mixed evidence. Mean ROC-AUC increased in the primary subset-search procedure, whereas average precision decreased. Extension reduced both measures in the penalised regression and VESM analyses. Consequently, the added domain, tolerance and structural measurements did not establish a consistent incremental benefit. Their availability can also alter the path taken by a finite search, so an apparent effect of adding or removing a family cannot be read solely as that family's biological information content.
+The feature-extension experiment provided mixed evidence. Mean ROC-AUC increased in the primary subset-search procedure, whereas average precision decreased. Extension reduced both measures in the penalised regression and VESM analyses. Consequently, the added domain, tolerance and structural measurements did not establish a consistent incremental benefit. Their availability can also alter the path taken by a finite search, so an apparent effect of adding or removing a family cannot be read solely as that family's biological information content. The two regional tolerance scores, MTR3D-AF2 and the supplied MTR score, were available to every search and were retained in no outer model.
 
 The penalised sensitivity analysis is important for interpreting the modelling contribution. Its 133-candidate version scored higher than the primary procedure on both reported ranking measures. This does not justify selecting a new primary model from held-out performance; it shows that the more elaborate subset search did not demonstrate superiority. The original primary designation is retained, and the sensitivity result qualifies the value of the search rather than being hidden by it.
 
@@ -252,6 +252,8 @@ Cornelis SS, Bauwens M, Haer-Wigman L, et al. Compendium of clinical variant cla
 Dinh T, Jang SK, Zaitlen N, Ntranos V. Compressing the collective knowledge of ESM into a single protein language model. Nature Methods. 2026;23:772-784. doi:10.1038/s41592-026-03050-9.
 
 Kovacs A, Portelli S, Silk M, Rodrigues CHM, Ascher DB. MTR3D-AF2: expanding the coverage of spatially derived missense tolerance scores across the human proteome using AlphaFold2. Protein Science. 2024;33:e5112. doi:10.1002/pro.5112.
+
+Kyte J, Doolittle RF. A simple method for displaying the hydropathic character of a protein. Journal of Molecular Biology. 1982;157:105-132. doi:10.1016/0022-2836(82)90515-0.
 
 Lundberg SM, Lee SI. A unified approach to interpreting model predictions. Advances in Neural Information Processing Systems. 2017;30. https://proceedings.neurips.cc/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html.
 
