@@ -1,0 +1,43 @@
+{
+  "editorial_source_commit": "65bab8b51192e8e254c40a90ad97f69d7f90f4bb",
+  "prepared_date_local": "2026-10-17",
+  "timezone": "Australia/Brisbane",
+  "new_analyses": false,
+  "scientific_results_changed": false,
+  "numeric_checks": "passed",
+  "source_reports_unchanged": true,
+  "source_report_hashes": {
+    "report_ecd1_followup/score_shift_by_region.csv": "d0353ee8447304080f47890ffda7bb4b16fe9e5fd8cc30a2fb5d6642b48fc0e0",
+    "report_extended/performance.csv": "eb63bf7159fe967d19c50eccb3f07970bcf2151297a6372c0986abde4689f4bd",
+    "report/performance.csv": "4e4e6498a9fe50a37162c93a8b42920fcd18d04a205b9f167bb87fbeb6823e3a",
+    "report_penalised/penalised_performance.csv": "59b16607cd3539f8738bd3d54e9b75953dd1576b532961518ded836c20221b42",
+    "report_ecd1_followup/directions_along_ecd1.csv": "78b94020b3c3bb12c7b1a16ebd50b0e0048a0c55306dcb6933556213bd86fadd",
+    "revision/results/report_robustness_2026_10_16/contrasts.csv": "4be3919974564a96543ff8b152568028611c9a3d4288fa4869083f5ffac56c16",
+    "revision/results/report_robustness_2026_10_16/saved_primary_subgroups.csv": "a6f7113b1afa44fe07b446ae4834acf2e8be9335331ffe5e860762c7f44a3e1a"
+  },
+  "renderer_sha256": "663647f53e1019d74f1a879145588924952a14cbb3a01f8e02117e6cde5733c8",
+  "python": "3.12.14",
+  "figure_sha256": "20fdcf5023af97fa3c58214c1638a82050a83f95d8c948d8daca98b6763547a0",
+  "document_packages": {
+    "reportlab": "4.4.9",
+    "pdfplumber": "0.11.9",
+    "Pillow": "12.3.0",
+    "matplotlib": "3.10.8"
+  },
+  "documents": [
+    {
+      "file": "ABCA4_supervisor_draft.pdf",
+      "pages": 8,
+      "sha256": "b2f2b3b2ba923f3ac9844a9b4ffd3df9c7aaed49bc5f16352230597210685a6e",
+      "source_sha256": "96eb97bb522f94fd3610852861a66a02c66cacb7a012c632dc805ddab628b27f",
+      "source_words": 3159
+    },
+    {
+      "file": "ABCA4_supervisor_supplement.pdf",
+      "pages": 10,
+      "sha256": "dc6cf5906831715d222cdaa7866252720965ce72aee4ad4d155c8ce924a135ab",
+      "source_sha256": "b59203c187daaf76eb38c0a24feaa64ffa63cc4446f1c1f5c426fe4f2f4e1707",
+      "source_words": 4028
+    }
+  ]
+}
