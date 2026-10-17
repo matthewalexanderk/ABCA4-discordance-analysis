@@ -28,7 +28,7 @@ The renderer requires DejaVu fonts in the usual Linux font directory. Original f
 
 The main draft now includes the whole-ECD1 AM-only score distributions, the supporting VESM selection result and a bounded practical curation interpretation. AM-only is defined on first use, abstract wording is simplified and references are alphabetised. The whole-ECD1 score summary must not be described as a N-terminal-half estimate. The ECD1 figure is redrawn from the same saved counts with external callouts for one-count segments; values are unchanged. No new analytical result or model fit is introduced.
 
-The editable main source on this PR branch is manuscript/supervisor_draft_2026-10-17/ABCA4_supervisor_draft.md; the renderer in the same directory rebuilds both PDFs and the figure. The branch is writing/supervisor-draft-2026-10-17, not master.
+The editable main source is manuscript/supervisor_draft_2026-10-17/ABCA4_supervisor_draft.md; the renderer in the same directory rebuilds both PDFs and the figure.
 
 ## DOME table and PDF refresh - 18 October 2026
 
