@@ -20,7 +20,8 @@ ROOT=Path.cwd()
 OUT=ROOT/'manuscript'
 STEM='ABCA4_discordance_manuscript_robustness_2026-10-16'
 text=(OUT/(STEM+'.md')).read_text()
-font_root=Path('/usr/share/fonts/truetype/dejavu')
+import os
+font_root=Path(os.environ.get('ABCA4_FONT_DIR','/usr/share/fonts/truetype/dejavu'))
 for name,file in [('Paper','DejaVuSerif.ttf'),('Paper-Bold','DejaVuSerif-Bold.ttf'),('Sans','DejaVuSans.ttf'),('Sans-Bold','DejaVuSans-Bold.ttf')]:
     pdfmetrics.registerFont(TTFont(name,str(font_root/file)))
 pdfmetrics.registerFontFamily('Paper',normal='Paper',bold='Paper-Bold',italic='Paper',boldItalic='Paper-Bold')
@@ -86,4 +87,6 @@ with pdfplumber.open(path) as pdf:
     for required in ['0.867','0.477','0.607','0.400','44 scenarios','31 offsets']:
         assert required in rendered,required
     assert '{{' not in rendered
+    for required in ['Kovacs AS,', 'Kyte J, Doolittle RF.', 'Cheng et al., 2023', 'Brandes et al., 2023']:
+        assert required in rendered,required
     print(f'{path}; {len(pdf.pages)} pages; text checks passed')

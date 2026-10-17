@@ -42,6 +42,8 @@ Five stratified outer folds grouped substitutions by residue position. Within ea
 
 ROC-AUC was summarised as the mean and sample SD across outer folds. Average precision (AP) and threshold-based measures used pooled held-out predictions; AP was interpreted beside positive-class prevalence (Saito and Rehmsmeier, 2015). Balanced model scores were not calibrated clinical probabilities. Supporting analyses evaluated penalised regression without subset search, feature-family ablation, selection stability, held-out SHAP and VESM as an alternative comparator. Their full methods and results are retained in the supplement.
 
+To support the reproducibility of the machine learning method of this study, the machine learning summary table (Supplementary Table S5) is included in the supporting information as per DOME recommendations (Walsh et al., 2021).
+
 ### 2.3. Regional descriptions and sensitivity analyses
 
 Descriptive analyses counted directions inside/outside ECD1 and within its previously examined halves, residues 43-344 and 345-646. Six intervals described the within-domain distribution. Predictor-score, substitution and structural-contact summaries used the same selected discordant cohort; their denominators are not all possible ABCA4 substitutions. Substitution summaries included Kyte-Doolittle hydropathy (Kyte and Doolittle, 1982).
@@ -163,5 +165,7 @@ Kyte J, Doolittle RF. A simple method for displaying the hydropathic character o
 Pejaver V, Byrne AB, Feng BJ, et al. Calibration of computational tools for missense variant pathogenicity classification and ClinGen recommendations for PP3/BP4 criteria. American Journal of Human Genetics. 2022;109:2163-2177. doi:10.1016/j.ajhg.2022.10.013.
 
 Saito T, Rehmsmeier M. The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. PLOS ONE. 2015;10:e0118432. doi:10.1371/journal.pone.0118432.
+
+Walsh I, Fishman D, Garcia-Gasulla D, et al. DOME: recommendations for supervised machine learning validation in biology. Nature Methods. 2021;18:1122-1127. doi:10.1038/s41592-021-01205-4.
 
 Xie T, Zhang Z, Fang Q, Du B, Gong X. Structural basis of substrate recognition and translocation by human ABCA4. Nature Communications. 2021;12:3853. doi:10.1038/s41467-021-24194-6.

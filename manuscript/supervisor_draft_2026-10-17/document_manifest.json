@@ -7,37 +7,116 @@
   "numeric_checks": "passed",
   "source_reports_unchanged": true,
   "source_report_hashes": {
-    "report_ecd1_followup/score_shift_by_region.csv": "d0353ee8447304080f47890ffda7bb4b16fe9e5fd8cc30a2fb5d6642b48fc0e0",
-    "report_extended/performance.csv": "eb63bf7159fe967d19c50eccb3f07970bcf2151297a6372c0986abde4689f4bd",
+    "ABCA4_discordance_analysis_extended.ipynb": "f2ab3549454d15625db2d73e6871203f16d10ccede281959212911d5e2f3e959",
+    "inputs/ABCA4_mutations_annotated_with_features.csv": "4058fc1b91b3212afda6acd8bbd4d2c0aa11d017b4f02d83dde5a62c8c2e317a",
+    "manuscript/dome_summary_table.md": "ccfa9d2467a7b2f742b9e46d0f401adda64a2f9bdf5d7d0f028ed886ece8b8a3",
     "report/performance.csv": "4e4e6498a9fe50a37162c93a8b42920fcd18d04a205b9f167bb87fbeb6823e3a",
-    "report_penalised/penalised_performance.csv": "59b16607cd3539f8738bd3d54e9b75953dd1576b532961518ded836c20221b42",
     "report_ecd1_followup/directions_along_ecd1.csv": "78b94020b3c3bb12c7b1a16ebd50b0e0048a0c55306dcb6933556213bd86fadd",
+    "report_ecd1_followup/score_shift_by_region.csv": "d0353ee8447304080f47890ffda7bb4b16fe9e5fd8cc30a2fb5d6642b48fc0e0",
+    "report_extended/SHAP_interpretation.csv": "2fafaac48c1f27eee351f6e593d082d82f704f2abf472ba95a22e72621e00ddb",
+    "report_extended/out_of_fold_predictions.csv": "44fe4a6a8769a5a437c126ead19514990038648fd507ec9517dfc7ed6a75e386",
+    "report_extended/performance.csv": "eb63bf7159fe967d19c50eccb3f07970bcf2151297a6372c0986abde4689f4bd",
+    "report_extended/presentation_data.json": "cca96239c3448ef11979a10adb49e2ad098610ddc8b5d21b77a373a779bd04f1",
+    "report_penalised/penalised_performance.csv": "59b16607cd3539f8738bd3d54e9b75953dd1576b532961518ded836c20221b42",
+    "results_extended/RUN_MANIFEST.json": "2606f1b426589f7a4ee5cfec91499c56c1a5f57fead3590d7369b2390fe8eb0d",
+    "revision/results/report_robustness_2026_10_16/block_folds.csv": "ca394984f01b66425fa09be1ab9e1e3e3a29303df96dcd7154ddce355f2ab2a8",
+    "revision/results/report_robustness_2026_10_16/block_runs.csv": "4dd1cbd8316d759269f446bc2f903b44e6b065d730ae60a9d71f21071a2ddd9d",
     "revision/results/report_robustness_2026_10_16/contrasts.csv": "4be3919974564a96543ff8b152568028611c9a3d4288fa4869083f5ffac56c16",
-    "revision/results/report_robustness_2026_10_16/saved_primary_subgroups.csv": "a6f7113b1afa44fe07b446ae4834acf2e8be9335331ffe5e860762c7f44a3e1a"
+    "revision/results/report_robustness_2026_10_16/feature_provenance.csv": "5745a9c61646d21f46d057aee29b987439b05d3d182b9c8126698bb4264aa633",
+    "revision/results/report_robustness_2026_10_16/saved_primary_subgroups.csv": "a6f7113b1afa44fe07b446ae4834acf2e8be9335331ffe5e860762c7f44a3e1a",
+    "revision/robustness_parameters_2026-10-16.json": "65fee444d60a823c0f98052840b1d5c05907aad7a34a2869a66ebef7308b2e6f"
   },
-  "renderer_sha256": "663647f53e1019d74f1a879145588924952a14cbb3a01f8e02117e6cde5733c8",
+  "renderer_sha256": "8ac031a6c978dc148bcf211090d5d3bacb68cbc2f229c42a42213f10bacec1b0",
   "python": "3.12.14",
   "figure_sha256": "20fdcf5023af97fa3c58214c1638a82050a83f95d8c948d8daca98b6763547a0",
   "document_packages": {
     "reportlab": "4.4.9",
     "pdfplumber": "0.11.9",
     "Pillow": "12.3.0",
-    "matplotlib": "3.10.8"
+    "matplotlib": "3.11.2"
   },
   "documents": [
     {
       "file": "ABCA4_supervisor_draft.pdf",
       "pages": 8,
-      "sha256": "b2f2b3b2ba923f3ac9844a9b4ffd3df9c7aaed49bc5f16352230597210685a6e",
-      "source_sha256": "96eb97bb522f94fd3610852861a66a02c66cacb7a012c632dc805ddab628b27f",
-      "source_words": 3159
+      "sha256": "69e77ba59456ea095dde2970823df2833077723d2b76644d40e83c93a140d7d9",
+      "source_sha256": "902d11174102db32a48f5bd9688355c0a7855f02c9c5484fd4687f7622517025",
+      "source_words": 3214
     },
     {
       "file": "ABCA4_supervisor_supplement.pdf",
-      "pages": 10,
-      "sha256": "dc6cf5906831715d222cdaa7866252720965ce72aee4ad4d155c8ce924a135ab",
-      "source_sha256": "b59203c187daaf76eb38c0a24feaa64ffa63cc4446f1c1f5c426fe4f2f4e1707",
-      "source_words": 4028
+      "pages": 13,
+      "sha256": "745394a9b301cf49d08b42cd6b7f51571bf991e17857f3880a2c0b9c807c661f",
+      "source_sha256": "ca1f66e39557ec0e57dbe068dec0b1f5e2c15eab66c6e571bb8958735568a4bb",
+      "source_words": 4971
     }
-  ]
+  ],
+  "document_update_date_local": "2026-10-18",
+  "document_update_base_commit": "7889288",
+  "dome_numeric_checks": {
+    "table_content_preserved": true,
+    "visible_placeholders": 6,
+    "supplied_variants": 3915,
+    "primary_variants": 237,
+    "primary_positions": 190,
+    "positive_variants": 40,
+    "negative_variants": 197,
+    "positive_positions": 28,
+    "outer_folds": 5,
+    "train_n": [
+      189,
+      190
+    ],
+    "test_n": [
+      47,
+      48
+    ],
+    "test_am": [
+      8
+    ],
+    "test_groups": [
+      37,
+      38,
+      39
+    ],
+    "block_offsets": 31,
+    "block_auc_min": "0.838",
+    "block_auc_max": "0.857",
+    "position_auc": "0.851",
+    "penalties": [
+      "L1",
+      "L2",
+      "elastic_net",
+      "unpenalised"
+    ],
+    "penalty_strengths": [
+      0.1,
+      1.0,
+      10.0
+    ],
+    "maximum_subset": 8,
+    "correlation_cutoff": 0.9,
+    "vif_ceiling": 10.0,
+    "candidates": 148,
+    "feature_families": 8,
+    "mean_jaccard": "0.20",
+    "ecd1_shap": "1.43",
+    "next_feature_shap": "0.25",
+    "ecd1_positive_folds": 5,
+    "TP": 35,
+    "FP": 32,
+    "TN": 165,
+    "FN": 5,
+    "primary_auc": "0.867",
+    "primary_ap": "0.535",
+    "penalised_133_auc": "0.886",
+    "penalised_133_ap": "0.672",
+    "penalised_148_auc": "0.852",
+    "penalised_148_ap": "0.598",
+    "binary_ecd1_ap": "0.465",
+    "inner_folds_five_or_three": true,
+    "python_version_recorded": true,
+    "block_width_recorded": true
+  },
+  "dome_verifier_sha256": "4a05eb5913380e9e0e5053cfb67bbcaa8b21ea1b6b68c169c79fc65550c94366"
 }
