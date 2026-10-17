@@ -1,0 +1,16 @@
+{
+  "offsets_requested": 31,
+  "offsets_feasible": 31,
+  "aggregate_conclusion_allowed": true,
+  "scope": "fixed simple regional model only",
+  "mean_fold_auc": {
+    "median": 0.8484808174281857,
+    "minimum": 0.8384493284493285,
+    "maximum": 0.8566265374192202
+  },
+  "pooled_ap": {
+    "median": 0.4012660500721269,
+    "minimum": 0.37107378997458706,
+    "maximum": 0.4410338949550506
+  }
+}

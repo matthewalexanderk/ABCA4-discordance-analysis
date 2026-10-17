@@ -1,0 +1,308 @@
+{
+  "specification_id": "abca4-ecd1-robustness-2026-10-16",
+  "date_local": "2026-10-16",
+  "timezone": "Australia/Brisbane",
+  "status": "specified_not_executed",
+  "interpretation": "Exploratory revision after prior results and historical sensitivity analyses were seen",
+  "scientific_source_commit": "523f67ca3474eb6fd773ceca7a401bf7308f189a",
+  "pre_specification_branch_commit": "1d6864bccb539724f954ccb4827cdf4a5f8df4f3",
+  "saved_fit_execution_commit": "99e45c9dbc7a472f0121eb4e4befd0133cd3d79b",
+  "primary_analysis_unchanged": true,
+  "input_files": [
+    "inputs/ABCA4_mutations_annotated_with_features_domains_mtr3d_structure.csv",
+    "inputs/AlphaMissense_aa_substitutions_P78363.tsv",
+    "inputs/ESM1b-P78363.csv",
+    "inputs/uniprot_live/uniprot_P78363_2026_03.json",
+    "inputs/ecd1_contacts_by_position.csv",
+    "inputs/ecd1_contacts_by_position.provenance.json",
+    "report_extended/out_of_fold_predictions.csv",
+    "results_extended/RUN_MANIFEST.json",
+    "results_extended/CACHE_MANIFEST.json"
+  ],
+  "anchor": {
+    "am_threshold": 0.564,
+    "esm1b_threshold": -7.5,
+    "am_operator": ">=",
+    "esm1b_operator": "<=",
+    "scope": "B0",
+    "annotated_variants": 3915,
+    "discordant_variants": 237,
+    "positions": 190,
+    "am_only": 40,
+    "esm1b_only": 197,
+    "require_variant_identity_match": true
+  },
+  "regions": {
+    "ECD1": [
+      43,
+      646
+    ],
+    "ECD1_N_terminal": [
+      43,
+      344
+    ],
+    "ECD1_C_terminal": [
+      345,
+      646
+    ],
+    "ECD1_bins": [
+      [
+        43,
+        143
+      ],
+      [
+        144,
+        243
+      ],
+      [
+        244,
+        344
+      ],
+      [
+        345,
+        445
+      ],
+      [
+        446,
+        545
+      ],
+      [
+        546,
+        646
+      ]
+    ],
+    "inclusive": true
+  },
+  "scopes": [
+    {
+      "id": "B0",
+      "include_gnomAD": false,
+      "include_VUS": false
+    },
+    {
+      "id": "B1",
+      "include_gnomAD": true,
+      "include_VUS": false
+    },
+    {
+      "id": "B2",
+      "include_gnomAD": false,
+      "include_VUS": true
+    },
+    {
+      "id": "B3",
+      "include_gnomAD": true,
+      "include_VUS": true
+    }
+  ],
+  "excluded_source_all_scopes": "COSMIC",
+  "gnomAD_source_literal": "gnomAD",
+  "VUS_significance_literal": "VUS",
+  "labelled_significance_literals": [
+    "Benign",
+    "Pathogenic"
+  ],
+  "threshold_grid": {
+    "am": [
+      0.464,
+      0.564,
+      0.664
+    ],
+    "esm1b": [
+      -8.5,
+      -7.5,
+      -6.5
+    ],
+    "cross_all_scopes": true,
+    "treatment": "Stress tests, not clinical evidence-strength thresholds"
+  },
+  "ambiguous_exclusion": {
+    "am_lower_inclusive": 0.34,
+    "am_upper_exclusive": 0.564,
+    "am_threshold": 0.564,
+    "esm1b_threshold": -7.5,
+    "cross_all_scopes": true
+  },
+  "historical_esm1b_check": {
+    "am_threshold": 0.564,
+    "esm1b_threshold": -10,
+    "cross_all_scopes": true,
+    "exclude_ambiguous": false
+  },
+  "expected_scenarios": 44,
+  "contrasts": [
+    {
+      "id": "D_ECD1",
+      "first": "ECD1",
+      "second": "outside_ECD1",
+      "role": "main_robustness_estimand"
+    },
+    {
+      "id": "D_N_C",
+      "first": "ECD1_N_terminal",
+      "second": "ECD1_C_terminal",
+      "role": "previously_observed_descriptive_followup"
+    }
+  ],
+  "effect_measures": [
+    "AM_only_share_difference_variant_weighted",
+    "AM_only_share_difference_position_equal",
+    "uncorrected_odds_ratio"
+  ],
+  "odds_ratio_continuity_correction": null,
+  "bootstrap": {
+    "draws": 2000,
+    "seed": 42,
+    "unit": "position",
+    "stratification": "within each of the two contrast regions",
+    "retain_all_substitutions": true,
+    "retain_sampling_multiplicity": true,
+    "percentiles": [
+      0.025,
+      0.975
+    ],
+    "min_positions_per_region_for_interval": 10,
+    "min_positions_per_outcome_across_contrast_for_interval": 5,
+    "refit": false,
+    "confirmatory": false
+  },
+  "fixed_ECD1_score": {
+    "inside": 1,
+    "outside": 0,
+    "metrics": [
+      "pooled_ROC_AUC",
+      "pooled_AP",
+      "prevalence"
+    ],
+    "fit": false
+  },
+  "saved_primary_OOF": {
+    "scope": "B0",
+    "thresholds": "original",
+    "subgroups": [
+      "ECD1",
+      "outside_ECD1"
+    ],
+    "metrics": [
+      "pooled_ROC_AUC",
+      "pooled_AP",
+      "prevalence"
+    ],
+    "allow_relabelled_heldout_claim": false
+  },
+  "position_influence": {
+    "scope": "B0",
+    "thresholds": "original",
+    "drop_unit": "all variants at one position",
+    "positions_expected": 190,
+    "estimands": [
+      "D_ECD1",
+      "D_N_C",
+      "saved_primary_pooled_OOF_AUC",
+      "saved_primary_pooled_OOF_AP"
+    ],
+    "refit": false,
+    "highlight_top_n": 10,
+    "tie_break": "numeric position"
+  },
+  "simple_regional_model": {
+    "feature": "ECD1_membership",
+    "penalty": "L2",
+    "C": 1,
+    "fit_intercept": true,
+    "class_weight": "balanced",
+    "solver": "lbfgs",
+    "max_iter": 10000,
+    "tol": 0.000001,
+    "seed": 42,
+    "standardise_training_only": true,
+    "imputation": false,
+    "tuning": false,
+    "subset_search": false,
+    "constant_training_feature": "infeasible"
+  },
+  "grouped_validation": {
+    "scope": "B0",
+    "thresholds": "original",
+    "folds": 5,
+    "splitter": "StratifiedGroupKFold",
+    "shuffle": true,
+    "seed": 42,
+    "exact_position_baseline": true,
+    "block_size": 31,
+    "offsets": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "block_formula": "(Position - 1 + offset) // 31",
+    "min_feasible_offsets_for_aggregate_conclusion": 25,
+    "require_both_outcomes_in_train_and_test": true,
+    "failed_split_policy": "Report; no reseeding or fold changes",
+    "probability_call_threshold": 0.5,
+    "summary": [
+      "median",
+      "minimum",
+      "maximum"
+    ],
+    "applies_to": "fixed simple regional model, not primary 148-candidate pipeline"
+  },
+  "structural_coverage": {
+    "scope": "B0",
+    "thresholds": "original",
+    "resolved_column": "RSA_unbound_7E7I",
+    "resolved_rule": "nonmissing",
+    "compare_ECD1_contact_missingness": true,
+    "resolved_only_regional_contrasts": true,
+    "refit": false
+  },
+  "permutation": {
+    "run": false,
+    "requires_separate_dated_null_and_exchangeability_specification": true
+  },
+  "external_validation": {
+    "initial_stage": "provenance_and_independence_feasibility_only",
+    "score_new_variants": false,
+    "requires_separate_eligibility_specification": true
+  },
+  "environment": {
+    "python": "3.12.11",
+    "requirements_file": "requirements.txt"
+  },
+  "outputs": {
+    "report": "report_robustness_2026_10_16",
+    "simple_model_results": "results_robustness_2026_10_16",
+    "preserve_originals": true
+  },
+  "full_primary_search_refits": false,
+  "optimising_cutoffs_regions_or_seeds": false,
+  "new_predictors_or_features": false
+}

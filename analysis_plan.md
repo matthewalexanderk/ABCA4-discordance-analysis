@@ -3250,6 +3250,34 @@ After the first run, the table along ECD1 was given a column for each direction,
 - **ECD1 and NBD1 are about 40 Å apart in both states,** so proximity to NBD1 in three dimensions does not account for the pattern.
 - **Interpretation:** all of this is descriptive and found after the results had been seen. It is consistent with a sequence-only model reading this region as weakly constrained, but it does not show why either tool scores as it does.
 
+## ECD1 robustness revision, 2026-10-16, specified before current-edition execution
+
+A focused exploratory revision will assess whether the ECD1 discordance pattern persists under fixed threshold, cohort and dependence checks. The complete design is [revision/robustness_specification_2026-10-16.md](revision/robustness_specification_2026-10-16.md); its operative parameters are [revision/robustness_parameters_2026-10-16.json](revision/robustness_parameters_2026-10-16.json). Commit this specification before implementing or running its new scenarios. No results of those scenarios are recorded here.
+
+Already seen: every earlier result in this plan, the current main, baseline, penalised and VESM runs, the descriptive ECD1 follow-up and its N-terminal pattern, the manuscript, the automated review, and earlier threshold, ambiguous-band, gnomAD and neighbouring-residue checks for superseded models. The historical ESM1b -10 comparison and 31-residue block-offset analyses informed this revision. Consequently this is a dated exploratory specification, not independent preregistration or a new confirmatory design.
+
+The saved-fit reproduction of the combined notebook has now passed: Python 3.12.11 and pinned packages, all 36 code cells executed, all 21 CSV tables byte-identical to the frozen reports, and no tracked source changes. See [verification/README.md](verification/README.md). This did not repeat model fitting from scratch.
+
+The revision fixes:
+- 36 local-grid scenarios: four cohort scopes crossed with AlphaMissense 0.464/0.564/0.664 and ESM1b -8.5/-7.5/-6.5;
+- four original-cutoff scenarios excluding the released AlphaMissense ambiguous band, and four broader ESM1b -10 scenarios: 44 in total;
+- ECD1 43-646 and its previously observed halves 43-344 and 345-646, with no boundary search;
+- complete direction/position/cohort counts, variant-weighted and position-equal share differences, descriptive odds ratios, and 2,000 position-cluster bootstrap draws with explicit sparse-data gates;
+- original-OOF subgroup and leave-one-position-out descriptions with predictions held fixed;
+- exact-position and 31-residue/31-offset grouped validation for a fixed ECD1-only L2 model, without extending its conclusion to the primary search;
+- resolved-only regional descriptions, a feature/source provenance inventory, and external-evaluation feasibility checks.
+
+The designated primary analysis is unchanged. Thresholds are stress tests rather than calibrated clinical evidence boundaries. Report all scenarios, failures and undefined outcomes; do not select a preferred cutoff, model, seed or region by the new results. No initial permutation p-value or full primary-search threshold/block refit is specified. Each requires a separate dated amendment with an explicit null or fitting/evaluation design before execution.
+
+Implementation will read the revision JSON directly and write to new dated report/results directories, preserving the original inputs, fits and reports. The historical `Declared parameters` block below belongs to the removed `abca4_core.py` implementation; it does not govern this revision or override the new JSON.
+
+
+## 2026-10-16 - Dated exploratory robustness revision executed
+
+The frozen specification at commit b98e3811e11f3c998538037f2bb87d7394beefda was implemented at 57bf157dc30df5b541cb84f023a0a4a7067ce357. GitHub Actions run 38858710800 passed with Python 3.12.11 and pinned packages, five scientific-rule tests, all 44 scenarios and all 31 fixed-simple-model block offsets. Original input/scientific-source/cohort identity gates passed. No full primary search refit or external validation was performed.
+
+Both regional contrasts retained their point-estimate direction across the specified perturbations and both weighting schemes, with variable magnitude. Saved primary pooled AUC was 0.607 within ECD1 and 0.400 outside it (only five positives outside). These limits qualify global discrimination. Full results, structural-coverage/provenance audit, manifests and archived evidence are described in revision/robustness_results_2026-10-16.md. The revised manuscript PDF/source and notebook incorporate these results while preserving the original scientific analysis. No p-values or confirmatory interpretation were added. Historical parameter declarations below remain historical; the dated revision JSON is its direct parameter source.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it
