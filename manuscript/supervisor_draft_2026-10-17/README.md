@@ -29,3 +29,11 @@ The renderer requires DejaVu fonts in the usual Linux font directory. Original f
 The main draft now includes the whole-ECD1 AM-only score distributions, the supporting VESM selection result and a bounded practical curation interpretation. AM-only is defined on first use, abstract wording is simplified and references are alphabetised. The whole-ECD1 score summary must not be described as a N-terminal-half estimate. The ECD1 figure is redrawn from the same saved counts with external callouts for one-count segments; values are unchanged. No new analytical result or model fit is introduced.
 
 The editable main source on this PR branch is manuscript/supervisor_draft_2026-10-17/ABCA4_supervisor_draft.md; the renderer in the same directory rebuilds both PDFs and the figure. The branch is writing/supervisor-draft-2026-10-17, not master.
+
+## DOME table and PDF refresh - 18 October 2026
+
+Supplementary Table S5 incorporates the four sections of manuscript/dome_summary_table.md unchanged, including all six visible [to complete: ...] markers. The main Methods cites the table; both reference lists include Walsh et al. (2021). The two optional standalone sentences in the source table file remain for supervisor review and have not been added to the main text.
+
+The supervisor PDFs and the full-length manuscript PDF were rebuilt from their current Markdown sources, including the Kovacs AS correction. The full-length PDF also incorporates the earlier threshold citations, Kyte-Doolittle reference and ECD1-bin count wording. The writing branch named above describes the original preparation history; it was merged and deleted before this update.
+
+The supervisor renderer now runs verify_dome_summary.py before building, recording checks against the saved reports, input counts and frozen settings in document_manifest.json. No analysis or model fit is executed. The frozen ECD1 figure is reused for editorial rebuilds. On systems with DejaVu fonts outside the default Linux directory, set ABCA4_FONT_DIR to their directory; both renderers honour this setting. The manifest records the document-build runtime separately from the original analysis environment.
