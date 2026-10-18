@@ -9,7 +9,7 @@
   "source_report_hashes": {
     "ABCA4_discordance_analysis_extended.ipynb": "f2ab3549454d15625db2d73e6871203f16d10ccede281959212911d5e2f3e959",
     "inputs/ABCA4_mutations_annotated_with_features.csv": "4058fc1b91b3212afda6acd8bbd4d2c0aa11d017b4f02d83dde5a62c8c2e317a",
-    "manuscript/dome_summary_table.md": "ff72e3cafd26735f89f2eac1b18c6e923055007ef5779f39d71a8473137c6fcf",
+    "manuscript/dome_summary_table.md": "1b48d28f0e38fc03a536b75e54b9dc98f9f1287196310a136487f3f650e43720",
     "report/performance.csv": "4e4e6498a9fe50a37162c93a8b42920fcd18d04a205b9f167bb87fbeb6823e3a",
     "report_ecd1_followup/directions_along_ecd1.csv": "78b94020b3c3bb12c7b1a16ebd50b0e0048a0c55306dcb6933556213bd86fadd",
     "report_ecd1_followup/score_shift_by_region.csv": "d0353ee8447304080f47890ffda7bb4b16fe9e5fd8cc30a2fb5d6642b48fc0e0",
@@ -39,20 +39,20 @@
     {
       "file": "ABCA4_supervisor_draft.pdf",
       "pages": 9,
-      "sha256": "8c2fee0a21572fd770c337e82a876776679b2dd49c9271695e573e907ae30497",
-      "source_sha256": "902dd70923a3e37612b5a916e802b89c494b000323746cf31cffdbaf81bef2f3",
-      "source_words": 3482
+      "sha256": "02334121b34e12bf1c8673179c57cb2c8fe38dcdbebaac5186fc85a23a27f080",
+      "source_sha256": "99cd13ae18813c280fe8542fdf76922af889b532e1d1fa7b2a07ad99cd6c89bd",
+      "source_words": 3704
     },
     {
       "file": "ABCA4_supervisor_supplement.pdf",
       "pages": 13,
-      "sha256": "e4c161870cc9f53723f2df7dc4073971b2f44b191ad49e41c6fe57c7bb43090b",
-      "source_sha256": "eaf2d7b96a001b428702007031c76045051b06afaf7e6dc26ffb27ba7e6f4fad",
-      "source_words": 5217
+      "sha256": "97809942cccb388cc7b9613e51e7165d715acd3d7d2fbd7d774a10ffcf9009e9",
+      "source_sha256": "2a3930e231547fd771e4d15a179f83b5fe8e0964ab80f55e80d4a212b3d9460d",
+      "source_words": 5287
     }
   ],
   "document_update_date_local": "2026-10-18",
-  "document_update_base_commit": "f251653028718e49895994de778527444e1d2ef7",
+  "document_update_base_commit": "2075009213c0574a4d7a139aba27ab227fbde72f",
   "dome_numeric_checks": {
     "table_content_preserved": true,
     "visible_placeholders": 6,
@@ -119,7 +119,7 @@
     "block_width_recorded": true
   },
   "dome_verifier_sha256": "4a05eb5913380e9e0e5053cfb67bbcaa8b21ea1b6b68c169c79fc65550c94366",
-  "document_revision_scope": "Section S10 label follow-up; prior Phase 1 edits and held items unchanged",
+  "document_revision_scope": "Phase 2 citations C1-C4; prior Phase 1 edits, Section S10 label follow-up and held items unchanged",
   "phase1_verification": {
     "edit_ids": [
       "E1",
@@ -174,9 +174,9 @@
     "approved_layout_renderer_change": true
   },
   "editorial_source_hashes": {
-    "manuscript/supervisor_draft_2026-10-17/ABCA4_supervisor_draft.md": "902dd70923a3e37612b5a916e802b89c494b000323746cf31cffdbaf81bef2f3",
-    "manuscript/supervisor_draft_2026-10-17/ABCA4_supervisor_supplement.md": "eaf2d7b96a001b428702007031c76045051b06afaf7e6dc26ffb27ba7e6f4fad",
-    "manuscript/dome_summary_table.md": "ff72e3cafd26735f89f2eac1b18c6e923055007ef5779f39d71a8473137c6fcf",
+    "manuscript/supervisor_draft_2026-10-17/ABCA4_supervisor_draft.md": "99cd13ae18813c280fe8542fdf76922af889b532e1d1fa7b2a07ad99cd6c89bd",
+    "manuscript/supervisor_draft_2026-10-17/ABCA4_supervisor_supplement.md": "2a3930e231547fd771e4d15a179f83b5fe8e0964ab80f55e80d4a212b3d9460d",
+    "manuscript/dome_summary_table.md": "1b48d28f0e38fc03a536b75e54b9dc98f9f1287196310a136487f3f650e43720",
     "manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.md": "062fa0dd33a2939a59fa82feb7afc14a192fbf06d69d0fc7fe9bfd71080b4560",
     "manuscript/supervisor_draft_2026-10-17/README.md": "53a05fd545532fc5b5f7eb1603800ecc42d4ca454d1151c7e432e8a0c296732e"
   },
@@ -194,5 +194,23 @@
     "scientific_files_unchanged": true,
     "verify_combined_rerun": false,
     "full_length_pdf_rebuilt": false
+  },
+  "phase2_citation_verification": {
+    "citation_ids": [
+      "C1",
+      "C2",
+      "C3",
+      "C4"
+    ],
+    "main_references_added": 4,
+    "supplement_references_added": 2,
+    "dome_table_identical": true,
+    "dome_checks_passed": 42,
+    "held_items_unchanged": true,
+    "scientific_files_unchanged": true,
+    "new_analyses": false,
+    "verify_combined_rerun": false,
+    "full_length_pdf_rebuilt": false,
+    "external_requests_made": false
   }
 }

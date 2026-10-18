@@ -206,7 +206,7 @@ Draft for supervisor review. The rows follow the checklist in Box 1 of Walsh et 
 | --- | --- |
 | Evaluation method | Nested cross-validation grouped by residue position. No independent or temporal held-out dataset and no experimental validation. |
 | Performance measures | Mean outer-fold ROC-AUC with fold SD (primary); pooled average precision against prevalence; confusion matrix at a fixed 0.5 threshold (35 true positives, 32 false positives, 165 true negatives, 5 false negatives), with sensitivity, specificity, precision and Matthews correlation coefficient. |
-| Comparison | No published method addresses this task. Baselines on the same folds: the fixed binary ECD1 score (mean ROC-AUC 0.851, AP 0.465) and penalised regression without subset search (0.886 and 0.672 with 133 candidates; 0.852 and 0.598 with 148), against the primary procedure (0.867 and 0.535). |
+| Comparison | We identified no published study that models the direction of disagreement between two predictors at the variant level; related work characterises predictor–assay discordance (Livesey and Marsh, 2026) and protein-level agreement among predictors (Jonsson et al., 2026, preprint). Baselines on the same folds: the fixed binary ECD1 score (mean ROC-AUC 0.851, AP 0.465) and penalised regression without subset search (0.886 and 0.672 with 133 candidates; 0.852 and 0.598 with 148), against the primary procedure (0.867 and 0.535). |
 | Confidence | Fold SDs are reported; conditional position-bootstrap ranges are in the repository (report_extended/conditional_performance_ranges.csv). Neither is a confidence interval. Position-cluster percentile intervals are reported for the regional contrasts. No significance tests were performed, because ECD1 was identified from these data and variants at neighbouring positions are not independent; differences between procedures are therefore described, not tested. |
 | Availability of evaluation | Out-of-fold predictions, per-fold choices, confusion-matrix counts and all report tables are in the repository. **[to complete: public release]** |
 
@@ -220,11 +220,15 @@ Cornelis SS, Bauwens M, Haer-Wigman L, et al. Compendium of clinical variant cla
 
 Dinh T, Jang SK, Zaitlen N, Ntranos V. Compressing the collective knowledge of ESM into a single protein language model. Nature Methods. 2026;23:772-784. doi:10.1038/s41592-026-03050-9.
 
+Jonsson NF, Marsh JA, Lindorff-Larsen K. Disagreement among variant effect predictors guides experimental prioritization of target proteins. bioRxiv [preprint]. 2026. doi:10.64898/2026.03.18.712765.
+
 Kennedy WB. HistoryBasedFeatureSelection. Source code reviewed in the source analysis at commit c4cc869e0995135facfb63f73b0a5eb12b7527a5. https://github.com/Brett-Kennedy/HistoryBasedFeatureSelection.
 
 Kovacs AS, Portelli S, Silk M, Rodrigues CHM, Ascher DB. MTR3D-AF2: expanding the coverage of spatially derived missense tolerance scores across the human proteome using AlphaFold2. Protein Science. 2024;33:e5112. doi:10.1002/pro.5112.
 
 Kyte J, Doolittle RF. A simple method for displaying the hydropathic character of a protein. Journal of Molecular Biology. 1982;157:105-132. doi:10.1016/0022-2836(82)90515-0.
+
+Livesey BJ, Marsh JA. Why variant effect predictors and multiplexed assays agree and disagree. Nature Communications. 2026;17:10295. doi:10.1038/s41467-026-77211-x.
 
 Lundberg SM, Lee SI. A unified approach to interpreting model predictions. Advances in Neural Information Processing Systems. 2017;30. https://proceedings.neurips.cc/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html.
 
