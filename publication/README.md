@@ -1,5 +1,11 @@
 # Publication work packet - 17 October 2026
 
+This is the historical provenance and planning packet. The current journal-neutral article and
+supplement are in [`manuscript/publication_draft_2026-10-18/`](../manuscript/publication_draft_2026-10-18/).
+Use its [readiness checklist](../manuscript/publication_draft_2026-10-18/submission_readiness.md)
+alongside the unresolved provenance records below. The packet and proposed protocols are retained;
+they do not establish that the proposed work was carried out.
+
 PR #1 was merged into master at `17b82cb5b4a70cc0a95d604fe236f4cfb69ee29d` after checking the unchanged PR head, file scope, absence of review objections, and successful saved-report and robustness workflows. This is repository integration, not scientific peer review or journal acceptance.
 
 ## Completed
