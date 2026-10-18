@@ -14,12 +14,14 @@ identified while exploring these data, and independent validation has not been d
 
 | To read | Open |
 |---|---|
-| The current draft (main text and supplement) | [`manuscript/supervisor_draft_2026-10-17/`](manuscript/supervisor_draft_2026-10-17/) |
-| The full-length manuscript with the complete robustness write-up | [`manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.pdf`](manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.pdf) and its [Markdown source](manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.md) |
+| The current publication manuscript and supplement | [`manuscript/publication_draft_2026-10-18/`](manuscript/publication_draft_2026-10-18/) |
+| Historical manuscript editions and their roles | [`manuscript/README.md`](manuscript/README.md) |
+| The historical full-length manuscript with the complete robustness write-up | [`manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.pdf`](manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.pdf) and its [Markdown source](manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.md) |
 | The analysis, as a manuscript with its code | [`ABCA4_discordance_analysis_combined.ipynb`](ABCA4_discordance_analysis_combined.ipynb) |
 | The same notebook with the robustness results added | [`revision/ABCA4_discordance_analysis_combined_robustness.ipynb`](revision/ABCA4_discordance_analysis_combined_robustness.ipynb) |
 | Every design decision and result, with dates | [`analysis_plan.md`](analysis_plan.md) |
-| What is still needed before submission | [`publication/README.md`](publication/README.md) |
+| Current submission-readiness checklist | [`manuscript/publication_draft_2026-10-18/submission_readiness.md`](manuscript/publication_draft_2026-10-18/submission_readiness.md) |
+| Provenance findings and proposed future-work protocols | [`publication/README.md`](publication/README.md) |
 
 ## How the pieces fit
 
@@ -38,9 +40,11 @@ identified while exploring these data, and independent validation has not been d
    structurally resolved variants only, and sequence-block grouping of a fixed one-feature model.
    Its results are archived in `revision/results/` and summarised in
    [`revision/robustness_results_2026-10-16.md`](revision/robustness_results_2026-10-16.md).
-5. **Manuscript.** [`manuscript/`](manuscript/) holds the full-length manuscript (source, PDF built
-   by `revision/build_manuscript.py`, and figures) and, in `supervisor_draft_2026-10-17/`, the
-   current shorter draft and its supplement, with their own build script.
+5. **Manuscript.** [`manuscript/publication_draft_2026-10-18/`](manuscript/publication_draft_2026-10-18/)
+   holds the current journal-neutral article, supplement, renderer and readiness checklist.
+   The supervisor edition and full-length manuscript remain historical checkpoints at their
+   original paths. The publication document checks depend on those sources and original figures;
+   see the [manuscript map](manuscript/README.md) before moving or removing any of them.
 
 ## The analysis runs
 
