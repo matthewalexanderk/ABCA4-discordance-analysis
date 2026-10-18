@@ -77,6 +77,8 @@ The primary procedure achieved mean outer-fold ROC-AUC 0.867 (SD 0.083) and pool
 
 **Table 2. Primary and supporting procedures on the same ESM1b discordance cohort.**
 
+**Table 2A. Discrimination across model-score thresholds.**
+
 | Procedure | Candidates | Mean outer-fold ROC-AUC (SD) | Pooled AP |
 | --- | --- | --- | --- |
 | Subset search, baseline | 133 | 0.833 (0.090) | 0.559 |
@@ -84,9 +86,20 @@ The primary procedure achieved mean outer-fold ROC-AUC 0.867 (SD 0.083) and pool
 | Penalised regression | 133 | 0.886 (0.083) | 0.672 |
 | Penalised regression | 148 | 0.852 (0.089) | 0.598 |
 
-All rows use 237 variants, 40 positives and the same outer splits. SD describes fold variation, not a confidence interval. Both candidate count and procedure differ between the primary row and the strongest supporting penalised result.
+**Table 2B. Classification metrics at the fixed model-score threshold of 0.5.**
 
-At the fixed 0.5 threshold, pooled held-out predictions from the primary procedure gave Matthews correlation coefficient (MCC) 0.593, F1 score 0.654, sensitivity (recall) 0.875, specificity 0.838, precision 0.522 and balanced accuracy 0.856. The model recovered 35 of 40 AM-only variants and classified 32 of 197 ESM1b-only variants as AM-only (Supplementary Section S7).
+| Metric | Subset search, 133 | Subset search, 148 (primary) | Penalised regression, 133 | Penalised regression, 148 |
+| --- | --- | --- | --- | --- |
+| MCC | 0.586 | 0.593 | 0.600 | 0.573 |
+| F1 score | 0.648 | 0.654 | 0.660 | 0.636 |
+| Sensitivity (recall) | 0.875 | 0.875 | 0.875 | 0.875 |
+| Specificity | 0.832 | 0.838 | 0.843 | 0.822 |
+| Precision | 0.515 | 0.522 | 0.530 | 0.500 |
+| Balanced accuracy | 0.854 | 0.856 | 0.859 | 0.849 |
+
+All procedures use 237 variants, 40 positives and the same outer splits. SD describes fold variation, not a confidence interval. Both candidate count and procedure differ between the primary row and the strongest supporting penalised result. Panel B uses pooled held-out predictions; MCC denotes Matthews correlation coefficient. Sensitivity measures recovery of AM-only variants and specificity measures recognition of ESM1b-only variants.
+
+At the fixed 0.5 threshold, the primary model recovered 35 of 40 AM-only variants and classified 32 of 197 ESM1b-only variants as AM-only (Table 2B; Supplementary Section S7).
 
 At 148 candidates, penalised regression had lower ROC-AUC and higher AP than the primary subset search. With 133 candidates, penalised regression achieved higher values on both measures (Figure 2). Neither subset search nor feature extension demonstrated a consistent advantage. The designated primary procedure was retained rather than chosen from these outer-held-out comparisons.
 

@@ -1,7 +1,7 @@
 {
   "prepared_date_local": "2026-10-18",
   "timezone": "Australia/Brisbane",
-  "editorial_base_commit": "5e49207e78662c514d91f2e8101dd0399a119d01",
+  "editorial_base_commit": "6d7d7d9b6fba4b65292e7ada13f3647af9b4de46",
   "analysis_source_commit": "65bab8b51192e8e254c40a90ad97f69d7f90f4bb",
   "document_status": "publication manuscript; author information and release arrangements unresolved",
   "target_journal": null,
@@ -81,6 +81,7 @@
     "visible_dome_placeholders": 6,
     "dome_rows": 21,
     "main_tables_unchanged": 3,
+    "table_2b_saved_metric_cells": 24,
     "supporting_tables_unchanged": 4,
     "dome_result_literals_unchanged": true,
     "main_references": 18,
@@ -109,10 +110,10 @@
   "documents": [
     {
       "file": "ABCA4_manuscript.pdf",
-      "pages": 9,
-      "sha256": "71632e7a0b2f1a453977807b4bb1187e6affcb3c1ad43c33dd906b3c23afc05e",
-      "source_sha256": "5717e1ac71b6bfc08e64e30e243cb9fb0abe47a33a5bab9c4005de2c76dd2a8d",
-      "source_words": 3836
+      "pages": 10,
+      "sha256": "ae3450cb01adf91c01fe91c6cd037090ccb88ef86c84a342a5346966b55d8183",
+      "source_sha256": "edca993d8ccca66deb507c3f6853fdb095b5050f26056e3f0e870bbb386a1af4",
+      "source_words": 3953
     },
     {
       "file": "ABCA4_supplement.pdf",
@@ -122,8 +123,8 @@
       "source_words": 5548
     }
   ],
-  "renderer_sha256": "514a5186069a214f82060f307089cd10f3b1e96fb709eabd1e3e59db2df5dce6",
-  "verifier_sha256": "642dfb665cd49101b8aa3f74411ecad569977d11089fd817e794b170be58f3a0",
+  "renderer_sha256": "d8065160d546b8f4b55a8c22762f4658e93e9ea59d697a24e683edd7eddf07a5",
+  "verifier_sha256": "7b15b91b53a3cfd7e68d8070b81fc3ae0a017d1a972a03928e365dcbdd79ebcb",
   "python": "3.12.14",
   "document_packages": {
     "reportlab": "4.4.9",
@@ -136,44 +137,61 @@
     "model_comparison.png": "fdcb89239b47154b6ddd4d2ae0049e2ebbdfacba9672bf49c46f5dc42106522a"
   },
   "editorial_source_hashes": {
-    "ABCA4_manuscript.md": "5717e1ac71b6bfc08e64e30e243cb9fb0abe47a33a5bab9c4005de2c76dd2a8d",
+    "ABCA4_manuscript.md": "edca993d8ccca66deb507c3f6853fdb095b5050f26056e3f0e870bbb386a1af4",
     "ABCA4_supplement.md": "2bc0032e98899f9c5bd3f64a7ec13ee38f05b31712a9e2fdd98a651c4094b004",
-    "README.md": "18555a9f8b1a733299d25d49fe90d3549fff01884faba2a8c913d9b26a4bd356",
+    "README.md": "8f2d163408e60a332e2b1f430fb432c48e8ed0ec4948f5ec10be41a1d8cea943",
     "dome_summary_table.md": "ac7eb2502e31051519dda32df0843c5c0eb029265f4353f8e9a48862f8074b14",
-    "editorial_changes.md": "e7e9b0d95b2f3c14298bd6e664d75022383641b5247ba0a97bb0288f95c67f60",
+    "editorial_changes.md": "c185b96ac15877435baf748416dc8768e84510ed867d0f320ef597c66b13bc06",
     "submission_readiness.md": "89e1012ee45dc3909c80cc3e9af859d95b8c0ca4a44f9e63d55eb0886dd21622"
   },
   "audit_source_hashes": {
-    "numeric_evidence.csv": "186a28398189f977c894c27f12b3bd281f5276b57569e2acee362835d46e6efd"
+    "numeric_evidence.csv": "2d7c916bc626f7ed336e4bbaf9070aff75b0766a9db22e28e1316bc1ab93861d"
   },
   "preservation_verification": {
-    "existing_tracked_files_checked": 494,
-    "all_byte_identical": true,
-    "baseline_commit": "5e49207e78662c514d91f2e8101dd0399a119d01"
+    "scientific_and_historical_files_changed": false,
+    "changed_paths": [
+      "README.md",
+      "manuscript/publication_draft_2026-10-18/ABCA4_manuscript.md",
+      "manuscript/publication_draft_2026-10-18/ABCA4_manuscript.pdf",
+      "manuscript/publication_draft_2026-10-18/README.md",
+      "manuscript/publication_draft_2026-10-18/build_publication_pdfs.py",
+      "manuscript/publication_draft_2026-10-18/document_manifest.json",
+      "manuscript/publication_draft_2026-10-18/editorial_changes.md",
+      "manuscript/publication_draft_2026-10-18/numeric_evidence.csv",
+      "manuscript/publication_draft_2026-10-18/verify_documents.py"
+    ],
+    "comparison_commit": "a7767326fca56eb06764a47e3c0d6584eebe5a5f"
   },
   "layout_verification": {
-    "main_pages_rendered_and_reviewed": 9,
-    "supplement_pages": 13,
+    "main_pages_rendered_and_reviewed": 10,
     "main_layout_passed": true,
+    "table_2b_page": 6,
+    "table_2b_rows_kept_together": true,
     "figures_and_captions_kept_together": true,
-    "note": "Main manuscript reviewed after threshold-metric addition; supplement rebuilt from unchanged source and passed text and bounds checks."
+    "supplement_source_unchanged": true,
+    "supplement_pdf_preserved_byte_identical": true,
+    "note": "Supplement rebuild text matched all 13 original pages; original PDF bytes retained to avoid unrelated regeneration changes."
   },
   "citation_index_verification": {
     "references": 21,
     "citation_occurrences": 44,
-    "review_units": 501,
+    "review_units": 513,
     "missing_same_document_entries": 0,
     "unused_entries": 0,
     "supported_literature_occurrences": 43,
-    "inaccessible_original_text_occurrences": 1,
-    "human_review_marks_transferred": false
+    "inaccessible_original_text_occurrences": 1
   },
-  "numeric_units_mapped": 163,
+  "numeric_units_mapped": 172,
   "threshold_metric_transcription": {
-    "source": "report_extended/performance.csv",
-    "row": "joint",
+    "source_rows": [
+      "report/performance.csv:joint",
+      "report_extended/performance.csv:joint",
+      "report_penalised/penalised_performance.csv:133",
+      "report_penalised/penalised_performance.csv:148"
+    ],
     "prediction_basis": "pooled held-out predictions",
     "fixed_threshold": 0.5,
+    "added_table_cells": 24,
     "new_calculations": false
   }
 }

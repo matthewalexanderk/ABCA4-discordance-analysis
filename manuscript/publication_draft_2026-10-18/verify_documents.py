@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import re
+import csv
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent
@@ -61,10 +62,30 @@ def verify_documents(run_frozen=True):
     checks['dome_rows'] = len(rows)
     for section in ['Data', 'Optimisation', 'Model', 'Evaluation']:
         assert '\n## ' + section + '\n' in dome
-    # Values in all three main tables must be byte-identical to the checkpoint.
+    # Preserve the three original table bodies; verify the added Table 2B
+    # against saved aggregate metrics without recalculating predictions.
     extract = lambda t: re.findall(r'(?m)^\| .*?(?:\n\| .*?)*$', t)
-    assert extract(main) == extract(prior_main)
+    main_tables = extract(main)
+    assert len(main_tables) == 4
+    assert [main_tables[i] for i in [0, 1, 3]] == extract(prior_main)
     checks['main_tables_unchanged'] = 3
+    def saved_row(path, key, value):
+        with (ROOT / path).open(newline='') as stream:
+            return next(row for row in csv.DictReader(stream) if row[key] == value)
+    metric_rows = [saved_row('report/performance.csv', '', 'joint'),
+                   saved_row('report_extended/performance.csv', '', 'joint'),
+                   saved_row('report_penalised/penalised_performance.csv', 'candidates', '133'),
+                   saved_row('report_penalised/penalised_performance.csv', 'candidates', '148')]
+    expected = [
+        '| Metric | Subset search, 133 | Subset search, 148 (primary) | Penalised regression, 133 | Penalised regression, 148 |',
+        '| --- | --- | --- | --- | --- |',
+    ]
+    for label, field in [('MCC', 'MCC'), ('F1 score', 'F1'),
+                         ('Sensitivity (recall)', 'sensitivity'), ('Specificity', 'specificity'),
+                         ('Precision', 'precision'), ('Balanced accuracy', 'balanced accuracy')]:
+        expected.append('| ' + label + ' | ' + ' | '.join(f'{float(row[field]):.3f}' for row in metric_rows) + ' |')
+    assert main_tables[2] == '\n'.join(expected)
+    checks['table_2b_saved_metric_cells'] = 24
     assert extract(supp)[:4] == extract(prior_supp)[:4]
     checks['supporting_tables_unchanged'] = 4
     old_dome = (ROOT / 'manuscript/dome_summary_table.md').read_text().split('\n## Text to add elsewhere', 1)[0]

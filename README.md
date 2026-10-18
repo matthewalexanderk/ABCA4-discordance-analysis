@@ -23,6 +23,12 @@ identified while exploring these data, and independent validation has not been d
 | Current submission-readiness checklist | [`manuscript/publication_draft_2026-10-18/submission_readiness.md`](manuscript/publication_draft_2026-10-18/submission_readiness.md) |
 | Provenance findings and proposed future-work protocols | [`publication/README.md`](publication/README.md) |
 
+The current manuscript's Table 2 reports the same four primary and supporting procedures in two
+panels: mean outer-fold ROC-AUC and pooled average precision in Table 2A, and pooled held-out MCC,
+F1, sensitivity (recall), specificity, precision and balanced accuracy at the fixed model-score
+threshold of 0.5 in Table 2B. These metrics describe disagreement direction, not clinical
+pathogenicity. Five-fold position-grouped nested validation and the original analysis are unchanged.
+
 ## How the pieces fit
 
 1. **Frozen analysis runs.** Each notebook at the top level is one analysis, with its saved fitted

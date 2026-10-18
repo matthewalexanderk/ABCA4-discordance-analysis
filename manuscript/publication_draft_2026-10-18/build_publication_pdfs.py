@@ -89,7 +89,8 @@ def render(stem):
             else:
                 ratios = {1: [.46, .17, .20, .17],
                           2: [.42, .13, .27, .18],
-                          3: [.26, .20, .22, .32]}[table_number]
+                          3: [.28, .18, .18, .18, .18],
+                          4: [.26, .20, .22, .32]}[table_number]
             table = Table([[Paragraph(inline(c), cell) for c in row] for row in rows],
                           colWidths=[width * v for v in ratios], repeatRows=1, hAlign='LEFT')
             table.setStyle(TableStyle([

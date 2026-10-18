@@ -4,6 +4,17 @@ Start with `ABCA4_manuscript.pdf`; detailed methods, supporting results and the 
 
 The manuscript describes the direction of disagreement among selected discordant variants. It does not estimate disagreement rates across all scored variants, determine pathogenicity or establish either predictor's internal mechanism. Earlier exploratory selection of ECD1 remains explicit. The 148-candidate subset search remains primary; penalised regressions and other comparators remain supporting analyses.
 
+## Performance reporting
+
+Table 2 compares the same four procedures in two panels:
+
+- **Table 2A:** mean outer-fold ROC-AUC with fold SD, and pooled average precision (AP).
+- **Table 2B:** pooled held-out Matthews correlation coefficient (MCC), F1 score, sensitivity (recall), specificity, precision and balanced accuracy at the fixed model-score threshold of 0.5.
+
+Sensitivity measures recovery of AlphaMissense-only variants; specificity measures recognition of ESM1b-only variants. Positive-class prevalence is 0.169. The primary procedure remains the 148-candidate subset search. No additional folds, threshold optimisation or model fits were introduced.
+
+The 24 numerical cells added in Table 2B are checked directly against the saved joint rows in `report/performance.csv` and `report_extended/performance.csv`, and the candidate-count rows in `report_penalised/penalised_performance.csv`. The original Table 2A values, regional tables and supplement remain unchanged.
+
 ## Build
 
 From the repository root, use the pinned document dependencies and ReportLab 4.4.9:
