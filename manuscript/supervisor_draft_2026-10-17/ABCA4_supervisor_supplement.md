@@ -110,7 +110,7 @@ AM-only denotes AlphaMissense-only; IQR, interquartile range. The AlphaMissense 
 
 Only two of 190 positions carried cohort substitutions in both directions: A60V (AlphaMissense-only) and A60G (ESM1b-only) in ECD1, and I1100T (AlphaMissense-only) and I1100M (ESM1b-only) in NBD1. The small number of split positions precluded a general substitution-level explanation.
 
-Eleven of 35 AlphaMissense-only ECD1 variants were unresolved in the unbound cryo-EM structure, compared with none of 34 ESM1b-only ECD1 variants. Among resolved variants, ECD2 contacts occurred in seven of 24 and ten of 34, respectively. Contacts with transmembrane helices occurred in two and zero variants; lipid or substrate contacts occurred in two and one. These sparse counts provide limited evidence for a contact-based explanation and must be interpreted alongside differential structural coverage.
+Eleven of 35 AlphaMissense-only ECD1 variants were unresolved in the unbound cryo-EM structure, compared with none of 34 ESM1b-only ECD1 variants. All 11 lay within residues 138–271, an ECD1 segment that was also left unmodelled in an independent ATP-free cryo-EM structure (Liu et al., 2021); this segment contained 20 of the 69 ECD1 cohort variants, 18 of them AlphaMissense-only. This comparison was made after the regional pattern had been observed. Among resolved variants, ECD2 contacts occurred in seven of 24 and ten of 34, respectively. Contacts with transmembrane helices occurred in two and zero variants; lipid or substrate contacts occurred in two and one. These sparse counts provide limited evidence for a contact-based explanation and must be interpreted alongside differential structural coverage.
 
 Minimum ECD1-NBD1 distances were 39.4 angstroms in the unbound structure and 40.1 angstroms in the ATP-bound structure. These selected states do not show direct contact between the domains. They do not exclude indirect coupling or conformations absent from the structures.
 
@@ -228,6 +228,8 @@ Kovacs AS, Portelli S, Silk M, Rodrigues CHM, Ascher DB. MTR3D-AF2: expanding th
 
 Kyte J, Doolittle RF. A simple method for displaying the hydropathic character of a protein. Journal of Molecular Biology. 1982;157:105-132. doi:10.1016/0022-2836(82)90515-0.
 
+Liu F, Lee J, Chen J. Molecular structures of the eukaryotic retinal importer ABCA4. eLife. 2021;10:e63524. doi:10.7554/eLife.63524.
+
 Livesey BJ, Marsh JA. Why variant effect predictors and multiplexed assays agree and disagree. Nature Communications. 2026;17:10295. doi:10.1038/s41467-026-77211-x.
 
 Lundberg SM, Lee SI. A unified approach to interpreting model predictions. Advances in Neural Information Processing Systems. 2017;30. https://proceedings.neurips.cc/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html.
@@ -240,7 +242,7 @@ Saito T, Rehmsmeier M. The precision-recall plot is more informative than the RO
 
 Shrake A, Rupley JA. Environment and exposure to solvent of protein atoms. Lysozyme and insulin. Journal of Molecular Biology. 1973;79:351-371. doi:10.1016/0022-2836(73)90011-9.
 
-Tien MZ, Meyer AG, Sydykova DK, Spielman SJ, Wilke CO. Maximum allowed solvent accessibilities of residues in proteins. PLOS ONE. 2013;8:e80635. doi:10.1371/journal.pone.0080635.
+Tien MZ, Meyer AG, Sydykova DK, Spielman SJ, Wilke CO. Maximum allowed solvent accessibilites of residues in proteins. PLOS ONE. 2013;8:e80635. doi:10.1371/journal.pone.0080635.
 
 Walsh I, Fishman D, Garcia-Gasulla D, et al. DOME: recommendations for supervised machine learning validation in biology. Nature Methods. 2021;18:1122-1127. doi:10.1038/s41592-021-01205-4.
 

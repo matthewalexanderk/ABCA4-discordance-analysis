@@ -30,7 +30,7 @@ The study used an existing supervisor-curated table of 3,915 ABCA4 missense vari
 
 Variant keys were joined one-to-one to AlphaMissense and ESM1b scores for canonical ABCA4 P78363. Duplicate keys, non-finite scores and inconsistent residue positions caused execution to stop. COSMIC-source and uncertain-significance records were excluded, leaving 2,648 labelled variants, of which 740 were discordant. Excluding gnomAD-source records yielded the primary 237 variants at 190 positions. Source-assignment precedence, complete clinical-label provenance and original clinical freeze dates were not established from the supplied records.
 
-Calls used AlphaMissense >=0.564 and ESM1b <=-7.5. The former is the released likely-pathogenic cutoff set at 90% precision for pathogenic ClinVar variants (Cheng et al., 2023); the latter was reported by the ESM1b developers for separating pathogenic and benign variants in ClinVar and HGMD/gnomAD comparisons (Brandes et al., 2023). Both cutoffs were set or reported against ClinVar, and 164 of the 237 primary variants come from ClinVar (63 LOVD, 10 Cornelis). Whether these exact records entered either developer's threshold work was not established, so overlap cannot be excluded. These study definitions are not a new clinical calibration. AlphaMissense scores in its ambiguous band counted as not called pathogenic, rather than necessarily benign.
+Calls used AlphaMissense >=0.564 and ESM1b <=-7.5. The former is the released likely-pathogenic cutoff set at 90% precision for pathogenic ClinVar variants (Cheng et al., 2023); the latter was reported by the ESM1b developers for separating pathogenic and benign variants in ClinVar and HGMD/gnomAD comparisons (Brandes et al., 2023). Both cutoffs were set or reported against ClinVar, and 164 of the 237 primary variants come from ClinVar (63 LOVD, 10 Cornelis). Whether these exact records entered either developer's threshold work was not established, so overlap cannot be excluded. These study definitions are not a new clinical calibration. In Bergquist et al.'s (2025) genome-wide calibration, scores at the developer cutoffs (AlphaMissense 0.564 and ESM1b −7.5) fall within indeterminate intervals and do not meet supporting-level evidence for pathogenicity. AlphaMissense scores in its ambiguous band counted as not called pathogenic, rather than necessarily benign.
 
 Exactly one pathogenic call defined eligibility. AlphaMissense-only (AM-only) was the positive outcome (40 variants) and ESM1b-only the negative outcome (197). Reference labels restricted eligibility but did not define the outcome. Of the 237 variants, 228 had pathogenic reference labels, including all 40 positives, so this is not a representative clinical diagnostic population.
 
@@ -122,7 +122,7 @@ Dropping one position at a time caused no regional direction reversals. Variant-
 
 In ECD1, AM-only variants had a median ESM1b score of -4.68 (IQR -5.63 to -4.06), 2.82 units above the pathogenic-call cutoff, and a median AlphaMissense score of 0.74 (0.68-0.82) (Table S2); these distributions are constrained by cohort selection. Because the reference labels are assumed rather than verified, may overlap the tools' calibration data, and the cohort was selected on disagreement, this does not show that ESM1b under-calls pathogenic ECD1 variants.
 
-Eleven of 35 AM-only ECD1 variants were unresolved in the unbound cryo-EM structure, versus none of 34 ESM1b-only ECD1 variants. The resolved-only analysis removed those 11 variants and five ESM1b-only variants outside ECD1. Variant-weighted differences remained positive but were smaller: 0.383 for ECD1 minus outside and 0.714 for the ECD1 halves. Unequal resolution therefore affected cohort composition and effect magnitude. Missing experimental-structure descriptors were replaced by training medians; differential structural coverage and this imputation may therefore influence fitted associations.
+Eleven of 35 AM-only ECD1 variants were unresolved in the unbound cryo-EM structure, versus none of 34 ESM1b-only ECD1 variants. All 11 lay within residues 138–271, an ECD1 segment that was also left unmodelled in an independent ATP-free cryo-EM structure (Liu et al., 2021); this segment contained 20 of the 69 ECD1 cohort variants, 18 of them AM-only. This comparison was made after the regional pattern had been observed. The resolved-only analysis removed those 11 variants and five ESM1b-only variants outside ECD1. Variant-weighted differences remained positive but were smaller: 0.383 for ECD1 minus outside and 0.714 for the ECD1 halves. Unequal resolution therefore affected cohort composition and effect magnitude. Missing experimental-structure descriptors were replaced by training medians; differential structural coverage and this imputation may therefore influence fitted associations.
 
 Contact counts among resolved ECD1 variants were sparse, and only two of the 190 positions contained substitutions spanning both discordance directions. The descriptive score, substitution and contact summaries did not establish a general mechanistic explanation; their complete results are retained in the supplement.
 
@@ -150,6 +150,8 @@ Notebooks, saved reports, model caches and execution/provenance records are main
 
 ## References
 
+Bergquist T, Stenton SL, Nadeau EAW, et al. Calibration of additional computational tools expands ClinGen recommendation options for variant classification with PP3/BP4 criteria. Genetics in Medicine. 2025;27:101402. doi:10.1016/j.gim.2025.101402.
+
 Brandes N, Goldman G, Wang CH, Ye CJ, Ntranos V. Genome-wide prediction of disease variant effects with a deep protein language model. Nature Genetics. 2023;55:1512-1522. doi:10.1038/s41588-023-01465-0.
 
 Cheng J, Novati G, Pan J, et al. Accurate proteome-wide missense variant effect prediction with AlphaMissense. Science. 2023;381:eadg7492. doi:10.1126/science.adg7492.
@@ -167,6 +169,8 @@ Kovacs AS, Portelli S, Silk M, Rodrigues CHM, Ascher DB. MTR3D-AF2: expanding th
 Kyte J, Doolittle RF. A simple method for displaying the hydropathic character of a protein. Journal of Molecular Biology. 1982;157:105-132. doi:10.1016/0022-2836(82)90515-0.
 
 Lindquist M, Darrah S, Stafie ST, Mustafi D. Benchmarking AlphaMissense against ClinVar for diagnostic interpretation of missense variants in inherited retinal diseases. Ophthalmology Science. 2026;6:100997. doi:10.1016/j.xops.2025.100997.
+
+Liu F, Lee J, Chen J. Molecular structures of the eukaryotic retinal importer ABCA4. eLife. 2021;10:e63524. doi:10.7554/eLife.63524.
 
 Livesey BJ, Marsh JA. Why variant effect predictors and multiplexed assays agree and disagree. Nature Communications. 2026;17:10295. doi:10.1038/s41467-026-77211-x.
 
