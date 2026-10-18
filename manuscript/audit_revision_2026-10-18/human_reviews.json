@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "note": "Only an accountable human records completed reviews. Keys are document name + colon + SHA256 of exact claim text. Regeneration reads but never modifies this file. Text changes invalidate a prior key; changed evidence must be reviewed again. No human review is inferred from assistant checks.",
+  "reviews": {}
+}

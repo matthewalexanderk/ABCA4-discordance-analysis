@@ -1,0 +1,460 @@
+{
+  "model_refits": 0,
+  "outer_records": 45,
+  "invalid_subset_setting_rows": 3710,
+  "ranked_outer_refit_failures": 0,
+  "units": "Invalid rows are subset-setting evaluations. Error-message events may repeat across evaluations and are not distinct optimiser calls.",
+  "scope": "Stored primary and family-ablation outer searches only; separate full-cohort fit excluded.",
+  "folds": [
+    {
+      "procedure": "primary",
+      "outer_fold": 1,
+      "invalid_subset_setting_rows": 67,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 90
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "primary",
+      "outer_fold": 2,
+      "invalid_subset_setting_rows": 77,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 105
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "primary",
+      "outer_fold": 3,
+      "invalid_subset_setting_rows": 68,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 97
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "primary",
+      "outer_fold": 4,
+      "invalid_subset_setting_rows": 96,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 179
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 5
+    },
+    {
+      "procedure": "primary",
+      "outer_fold": 5,
+      "invalid_subset_setting_rows": 56,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 66
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_1",
+      "outer_fold": 1,
+      "invalid_subset_setting_rows": 92,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 121
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_1",
+      "outer_fold": 2,
+      "invalid_subset_setting_rows": 96,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 132
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_1",
+      "outer_fold": 3,
+      "invalid_subset_setting_rows": 63,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 81
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_1",
+      "outer_fold": 4,
+      "invalid_subset_setting_rows": 107,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 210
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 5
+    },
+    {
+      "procedure": "without_family_1",
+      "outer_fold": 5,
+      "invalid_subset_setting_rows": 67,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 77
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_2",
+      "outer_fold": 1,
+      "invalid_subset_setting_rows": 92,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 135
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_2",
+      "outer_fold": 2,
+      "invalid_subset_setting_rows": 122,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 176
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_2",
+      "outer_fold": 3,
+      "invalid_subset_setting_rows": 73,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 115
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_2",
+      "outer_fold": 4,
+      "invalid_subset_setting_rows": 121,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 288
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 5
+    },
+    {
+      "procedure": "without_family_2",
+      "outer_fold": 5,
+      "invalid_subset_setting_rows": 74,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 89
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_3",
+      "outer_fold": 1,
+      "invalid_subset_setting_rows": 73,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 95
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_3",
+      "outer_fold": 2,
+      "invalid_subset_setting_rows": 52,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 67
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_3",
+      "outer_fold": 3,
+      "invalid_subset_setting_rows": 60,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 76
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_3",
+      "outer_fold": 4,
+      "invalid_subset_setting_rows": 109,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 214
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 5
+    },
+    {
+      "procedure": "without_family_3",
+      "outer_fold": 5,
+      "invalid_subset_setting_rows": 73,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 83
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_4",
+      "outer_fold": 1,
+      "invalid_subset_setting_rows": 83,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 109
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_4",
+      "outer_fold": 2,
+      "invalid_subset_setting_rows": 92,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 122
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_4",
+      "outer_fold": 3,
+      "invalid_subset_setting_rows": 68,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 92
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_4",
+      "outer_fold": 4,
+      "invalid_subset_setting_rows": 123,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 229
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 5
+    },
+    {
+      "procedure": "without_family_4",
+      "outer_fold": 5,
+      "invalid_subset_setting_rows": 89,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 107
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_5",
+      "outer_fold": 1,
+      "invalid_subset_setting_rows": 73,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 81
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_5",
+      "outer_fold": 2,
+      "invalid_subset_setting_rows": 74,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 96
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_5",
+      "outer_fold": 3,
+      "invalid_subset_setting_rows": 42,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 52
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_5",
+      "outer_fold": 4,
+      "invalid_subset_setting_rows": 112,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 234
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 5
+    },
+    {
+      "procedure": "without_family_5",
+      "outer_fold": 5,
+      "invalid_subset_setting_rows": 62,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 79
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_6",
+      "outer_fold": 1,
+      "invalid_subset_setting_rows": 83,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 108
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_6",
+      "outer_fold": 2,
+      "invalid_subset_setting_rows": 87,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 112
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_6",
+      "outer_fold": 3,
+      "invalid_subset_setting_rows": 66,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 79
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_6",
+      "outer_fold": 4,
+      "invalid_subset_setting_rows": 116,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 222
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 5
+    },
+    {
+      "procedure": "without_family_6",
+      "outer_fold": 5,
+      "invalid_subset_setting_rows": 73,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 82
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_7",
+      "outer_fold": 1,
+      "invalid_subset_setting_rows": 85,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 105
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_7",
+      "outer_fold": 2,
+      "invalid_subset_setting_rows": 85,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 120
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_7",
+      "outer_fold": 3,
+      "invalid_subset_setting_rows": 77,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 102
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_7",
+      "outer_fold": 4,
+      "invalid_subset_setting_rows": 107,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 198
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 5
+    },
+    {
+      "procedure": "without_family_7",
+      "outer_fold": 5,
+      "invalid_subset_setting_rows": 71,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 89
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_8",
+      "outer_fold": 1,
+      "invalid_subset_setting_rows": 126,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 166
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_8",
+      "outer_fold": 2,
+      "invalid_subset_setting_rows": 70,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 105
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_8",
+      "outer_fold": 3,
+      "invalid_subset_setting_rows": 106,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 160
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    },
+    {
+      "procedure": "without_family_8",
+      "outer_fold": 4,
+      "invalid_subset_setting_rows": 79,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 196
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 5
+    },
+    {
+      "procedure": "without_family_8",
+      "outer_fold": 5,
+      "invalid_subset_setting_rows": 23,
+      "recorded_inner_error_messages": {
+        "ConvergenceWarning": 23
+      },
+      "ranked_outer_refit_failures": 0,
+      "inner_folds": 3
+    }
+  ]
+}

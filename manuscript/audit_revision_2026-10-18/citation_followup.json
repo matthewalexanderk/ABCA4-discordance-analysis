@@ -1,0 +1,29 @@
+{
+  "date_local": "2026-10-18",
+  "actor": "assistant",
+  "status": "author review pending",
+  "records": [
+    {
+      "doi": "10.1155/humu/9815325",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12449092/",
+      "finding": "Cornelis Figure 1 artwork/caption correction; no variant-table revision established",
+      "evidence": "publication/independent_audit_2026-10-18/citation_management.md C1, primary retrieval reported there",
+      "current_retrieval": "PMC bot challenge; publisher/PMC-indexed identity found",
+      "action": "Correction recorded here. Actual Cornelis et al., 2022 input-source mapping remains unresolved; do not infer that the ten records changed."
+    },
+    {
+      "doi": "10.1038/s41592-021-01304-2",
+      "url": "https://www.nature.com/articles/s41592-021-01304-2.pdf",
+      "finding": "DOME specificity equation correction to TN/(TN+FP)",
+      "evidence": "Independent citation audit C1; checked project counts TN165,FP32 yield .837563",
+      "current_retrieval": "Publisher login redirect; no new primary passage verification claimed",
+      "action": "Correction recorded here. Project specificity already uses corrected definition."
+    }
+  ],
+  "open_exact_locators": [
+    "VESM -8.389 calibration crossing and released calibration version",
+    "Liu residues 138-271 atom-model omission passage or coordinate coverage",
+    "Exact developer cutoff passages and upstream feature-generation versions"
+  ],
+  "human_verification_status": "pending"
+}

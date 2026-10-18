@@ -1,0 +1,65 @@
+{
+  "status": "local author-review evidence index; redistribution clearance unresolved",
+  "feature_rows": 148,
+  "discrete_flag_source": "frozen notebook, zero-based cell 5, DISCRETE assignment; AST literal parsing only",
+  "paths": {
+    "revision/results/report_robustness_2026_10_16/feature_provenance.csv": {
+      "sha256": "5745a9c61646d21f46d057aee29b987439b05d3d182b9c8126698bb4264aa633",
+      "access": "existing private repository; no new public availability asserted"
+    },
+    "ABCA4_discordance_analysis_extended.ipynb": {
+      "sha256": "f2ab3549454d15625db2d73e6871203f16d10ccede281959212911d5e2f3e959",
+      "access": "existing private repository; no new public availability asserted"
+    },
+    "results_extended/RUN_MANIFEST.json": {
+      "sha256": "2606f1b426589f7a4ee5cfec91499c56c1a5f57fead3590d7369b2390fe8eb0d",
+      "access": "existing private repository; no new public availability asserted"
+    },
+    "results_extended/CACHE_MANIFEST.json": {
+      "sha256": "c7375ac9328911769ed23b1c944c80ac5d6b0d7d238f868e061dd44de12eba3f",
+      "access": "existing private repository; no new public availability asserted"
+    },
+    "report_extended/outer_choices.csv": {
+      "sha256": "63fddf3ad3fc80895eb7d696f54ac0ffce07840c7bf94b60ee2738c418da354d",
+      "access": "existing private repository; no new public availability asserted"
+    },
+    "report_extended/selection_frequencies.csv": {
+      "sha256": "db8422f27e953daf78a37523555c9d7bf18eec7293bdab9de0edd2651640870b",
+      "access": "existing private repository; no new public availability asserted"
+    },
+    "report_extended/outer_coefficients.csv": {
+      "sha256": "e2a326f37233a2e7473829a13a4ce8e190c649600615cee2a0f612c199aa199c",
+      "access": "existing private repository; no new public availability asserted"
+    },
+    "report_extended/family_ablation.csv": {
+      "sha256": "a0540bbedfe62a23a8ce071de5df02e7c13d71e7dc075b5c49d6eedf9f1924e6",
+      "access": "existing private repository; no new public availability asserted"
+    },
+    "report_extended/out_of_fold_predictions.csv": {
+      "sha256": "44fe4a6a8769a5a437c126ead19514990038648fd507ec9517dfc7ed6a75e386",
+      "access": "existing private repository; no new public availability asserted"
+    },
+    "report_extended/conditional_performance_ranges.csv": {
+      "sha256": "ca49168c17a2cf147d77f20f965eaa009c8d1370c77d63baaa43b0e2ae9097ef",
+      "access": "existing private repository; no new public availability asserted"
+    },
+    "revision/results/report_robustness_2026_10_16/contrasts.csv": {
+      "sha256": "4be3919974564a96543ff8b152568028611c9a3d4288fa4869083f5ffac56c16",
+      "access": "existing private repository; no new public availability asserted"
+    },
+    "publication/input_source_audit.csv": {
+      "sha256": "f414bc3d2dce80142387df96d4a078016cb9e2bbd92d9d7642da2c5e7d68fb0b",
+      "access": "existing private repository; no new public availability asserted"
+    },
+    "publication/provenance_handoff.md": {
+      "sha256": "a55ea6b61a3cebe23b5718fd70a99ccefeaf04c896d905a1c1ef3e4eee225cc3",
+      "access": "existing private repository; no new public availability asserted"
+    }
+  },
+  "limits": [
+    "Feature units and older generators remain unresolved",
+    "No clinical accession or date reconstruction from file timestamps",
+    "No full primary refit or independent validation",
+    "This index is not permission to redistribute inputs or outputs"
+  ]
+}

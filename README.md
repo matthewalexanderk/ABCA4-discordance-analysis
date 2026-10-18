@@ -14,14 +14,15 @@ identified while exploring these data, and independent validation has not been d
 
 | To read | Open |
 |---|---|
-| The arXiv review draft and remaining work | [`manuscript/arxiv_draft_2026-10-18/`](manuscript/arxiv_draft_2026-10-18/) |
-| The current publication manuscript and supplement | [`manuscript/publication_draft_2026-10-18/`](manuscript/publication_draft_2026-10-18/) |
+| The working edition implementing the publication audit | [`manuscript/audit_revision_2026-10-18/`](manuscript/audit_revision_2026-10-18/) |
+| The preserved arXiv review checkpoint | [`manuscript/arxiv_draft_2026-10-18/`](manuscript/arxiv_draft_2026-10-18/) |
+| The preserved publication manuscript and supplement | [`manuscript/publication_draft_2026-10-18/`](manuscript/publication_draft_2026-10-18/) |
 | Historical manuscript editions and their roles | [`manuscript/README.md`](manuscript/README.md) |
 | The historical full-length manuscript with the complete robustness write-up | [`manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.pdf`](manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.pdf) and its [Markdown source](manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.md) |
 | The analysis, as a manuscript with its code | [`ABCA4_discordance_analysis_combined.ipynb`](ABCA4_discordance_analysis_combined.ipynb) |
 | The same notebook with the robustness results added | [`revision/ABCA4_discordance_analysis_combined_robustness.ipynb`](revision/ABCA4_discordance_analysis_combined_robustness.ipynb) |
 | Every design decision and result, with dates | [`analysis_plan.md`](analysis_plan.md) |
-| Current submission-readiness checklist | [`manuscript/publication_draft_2026-10-18/submission_readiness.md`](manuscript/publication_draft_2026-10-18/submission_readiness.md) |
+| Current submission-readiness checklist | [`manuscript/audit_revision_2026-10-18/submission_readiness.md`](manuscript/audit_revision_2026-10-18/submission_readiness.md) |
 | Provenance findings and proposed future-work protocols | [`publication/README.md`](publication/README.md) |
 
 The current manuscript's Table 2 reports the same four primary and supporting procedures in two
@@ -82,11 +83,10 @@ python revision/run_robustness.py
 
 The first command re-executes the combined notebook from the saved fits. The second runs the
 robustness revision; it refuses to overwrite existing output folders. Both run in GitHub Actions
-(`.github/workflows/`). To run a single analysis notebook, execute it in place, for example
-`jupyter nbconvert --to notebook --execute --inplace ABCA4_discordance_analysis_extended.ipynb`.
-Its switch `RECOMPUTE_MODELS = True` repeats all model fitting into a fresh `results_*` folder
-(move the saved one aside first); by default the saved fits are checked against their hashes and
-reused.
+(`.github/workflows/`). Preserve the frozen analysis notebooks and saved results. For a complete primary refit, use an
+isolated working copy and the [refit plan](publication/primary_refit_plan.md); do not execute or
+overwrite the installed checkpoints in place. The notebook switch `RECOMPUTE_MODELS = True`
+requests model fitting; by default saved fits are checked against their hashes and reused.
 
 The saved fits are joblib pickles. Load them only from this repository, where their hashes are
 checked, and with the pinned scikit-learn version.

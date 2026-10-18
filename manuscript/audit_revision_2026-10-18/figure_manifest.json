@@ -1,0 +1,18 @@
+{
+  "model_refits": 0,
+  "source_sha256": {
+    "report_ecd1_followup/directions_along_ecd1.csv": "78b94020b3c3bb12c7b1a16ebd50b0e0048a0c55306dcb6933556213bd86fadd",
+    "report/performance.csv": "4e4e6498a9fe50a37162c93a8b42920fcd18d04a205b9f167bb87fbeb6823e3a",
+    "report_extended/performance.csv": "eb63bf7159fe967d19c50eccb3f07970bcf2151297a6372c0986abde4689f4bd",
+    "report_penalised/penalised_performance.csv": "59b16607cd3539f8738bd3d54e9b75953dd1576b532961518ded836c20221b42"
+  },
+  "exports": {
+    "model_comparison.svg": "35366f96b31a48ca48a642487b5f5637bb68f6965ed7a8323b024ca16005065f",
+    "ecd1_direction.svg": "26957af5e74101248dbfff58cb73a3b83a4db7e72254cca93027af606b3e1b99",
+    "model_comparison.pdf": "807ccbcb69e3cfd131cd60be9399f1c7adc5339e749f3f4607f8b5b2507f1328",
+    "ecd1_direction.png": "4c6fd14b338e55ef8d0adcbdd8fc32157ec53d306a17d18acfed3d2a688c64b2",
+    "model_comparison.png": "11ff66537300172f3ca46dcac0f4583d49b2ce27d5bef03ba923f1aea10b2551",
+    "ecd1_direction.pdf": "1760f0876b1f9a0fb7a73ff5e3de4215c02667640a04495ba96f243e645d64c4"
+  },
+  "note": "New plotting recipes from unchanged saved summary tables; these are not byte-identical reproductions of the historical charts. SVG text requires DejaVu Sans; PDF fonts are embedded."
+}

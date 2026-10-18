@@ -1,0 +1,146 @@
+{
+  "audit_date": "2026-10-18",
+  "verification_actor": "assistant",
+  "human_verification_status": "pending",
+  "scope": "Targeted citation and software provenance checks; not a systematic review",
+  "private_source_paths_are_not_release_inputs": true,
+  "sources": [
+    {
+      "id": "shrake1973",
+      "doi": "10.1016/0022-2836(73)90011-9",
+      "title": "Environment and exposure to solvent of protein atoms. Lysozyme and insulin",
+      "authors": [
+        "A. Shrake",
+        "J. A. Rupley"
+      ],
+      "journal": "Journal of Molecular Biology",
+      "year": 1973,
+      "volume": "79",
+      "issue": "2",
+      "pages": "351–371",
+      "url": "https://www.sciencedirect.com/science/article/pii/0022283673900119",
+      "access_route": [
+        "local library checked: absent",
+        "ordinary web: inaccessible",
+        "Firecrawl publisher: abstract only",
+        "user-supplied local original PDF: accessed"
+      ],
+      "private_local_path": "user-supplied local copy, not in the repository",
+      "sha256": "e65b6efc077710afe649b3460fa5abcf70b20e74d3c523cf899446ac2359dd99",
+      "locators": [
+        {
+          "printed_page": 351,
+          "pdf_page": 1,
+          "section": "2. Methods",
+          "supports": "Solvated van der Waals spheres with nearly uniform surface test points; overlap testing."
+        },
+        {
+          "printed_page": 353,
+          "pdf_page": 3,
+          "section": "Methods continuation, second paragraph",
+          "supports": "Solvent exposure from unoccluded test points on the solvated sphere.",
+          "visually_checked": true
+        }
+      ],
+      "status": "original passage checked by assistant",
+      "limits": [
+        "Does not verify project generator or chosen parameters.",
+        "Does not substitute for residue-specific normalisation source."
+      ],
+      "copied_to_package": false
+    },
+    {
+      "id": "kennedy",
+      "url": "https://github.com/Brett-Kennedy/HistoryBasedFeatureSelection",
+      "author_handle": "Brett-Kennedy",
+      "title": "HistoryBasedFeatureSelection",
+      "project_pinned_commit": "c4cc869e0995135facfb63f73b0a5eb12b7527a5",
+      "status": "public repository and profile identity checked by assistant",
+      "recommended_correction": "Replace unverified Kennedy WB with author handle Brett-Kennedy.",
+      "limits": [
+        "Author initials WB not verified.",
+        "Pinned-commit implementation not revalidated by this citation audit."
+      ]
+    },
+    {
+      "id": "jonsson2026",
+      "doi": "10.64898/2026.03.18.712765",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.03.18.712765v1",
+      "authors": [
+        "Nicolas F. Jonsson",
+        "Joseph A. Marsh",
+        "Kresten Lindorff-Larsen"
+      ],
+      "title": "Disagreement among variant effect predictors guides experimental prioritization of target proteins",
+      "posted_date": "2026-03-20",
+      "access_route": "Firecrawl public bioRxiv page",
+      "status": "preprint designation and metadata checked by assistant",
+      "supports": "Protein-level inter-predictor concordance and structural, functional and gene-level associations.",
+      "limits": [
+        "No published-version link in retrieved record; not exhaustive proof of absence of journal publication.",
+        "Full manuscript claims not exhaustively audited."
+      ]
+    },
+    {
+      "id": "matarage2026",
+      "doi": "10.64898/2026.06.25.734683",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.06.25.734683v1",
+      "authors": [
+        "Nadee N. J. Matarage Don",
+        "Subhasis B. Biswas",
+        "Esther E. Biswas-Fiss"
+      ],
+      "title": "Pathogenic impact of ABCA4 missense variants in the structurally uncharacterized ECD1 region: implications for Stargardt disease",
+      "posted_date": "2026-07-01",
+      "access_route": "Firecrawl public bioRxiv page",
+      "status": "preprint designation and metadata checked by assistant",
+      "supports": "Expression, trafficking and ATPase effects in the preprint’s studied VUS.",
+      "limits": [
+        "No published-version link in retrieved record; not exhaustive proof of absence of journal publication.",
+        "Does not establish cohort overlap or validation of this project."
+      ]
+    },
+    {
+      "id": "ddmut2023",
+      "doi": "10.1093/nar/gkad472",
+      "private_local_path": "literature/papers/gkad472 (1).pdf (untracked)",
+      "authors": [
+        "Yunzhuo Zhou",
+        "Qisheng Pan",
+        "Douglas E. V. Pires",
+        "Carlos H. M. Rodrigues",
+        "David B. Ascher"
+      ],
+      "title": "DDMut: predicting effects of mutations on protein stability using deep learning",
+      "status": "local original title and author list checked by assistant",
+      "limits": [
+        "Exact supplied-column generator/version/transformation and sign remain unknown.",
+        "Do not infer supplied-column provenance from the paper or column name."
+      ]
+    },
+    {
+      "id": "scientific_agent_skills2026",
+      "doi": "10.48550/arXiv.2609.00065",
+      "url": "https://arxiv.org/abs/2609.00065",
+      "authors": [
+        "Timothy Kassis",
+        "Vinayak Agarwal",
+        "Yuhuan He",
+        "Darshil Patel",
+        "Aubrey M. Brueckner"
+      ],
+      "title": "Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents",
+      "year": 2026,
+      "inspected_version": "v2",
+      "revised_date": "2026-09-02",
+      "journal_reference_in_inspected_record": null,
+      "status": "primary arXiv metadata checked by assistant",
+      "use": "Software-assistance provenance, not support for ABCA4 scientific claims."
+    }
+  ],
+  "unresolved_source_facts": [
+    "DDMut supplied-column generator/version/transformation/sign",
+    "Other previously unresolved source and descriptor-generation records"
+  ],
+  "inaccessible_dois_remaining": []
+}

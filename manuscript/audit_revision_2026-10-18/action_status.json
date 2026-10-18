@@ -1,0 +1,65 @@
+{
+  "date_local": "2026-10-18",
+  "status": "working edition; not submission-ready",
+  "implemented": [
+    "Explicit percentile endpoints and pooled-AUC uncertainty estimand",
+    "Separate durable human-review ledger and regression tests",
+    "Standalone figure exporters, stronger light-bar outlines, vector outputs, searchable descriptions and semantic figure-data HTML/CSV",
+    "148-row feature provenance dictionary with exact frozen MI flags",
+    "Local hash-bound evidence index",
+    "Recorded citation corrections and DDMut software attribution",
+    "Bounded saved invalid-evaluation summary",
+    "Current navigation and repository instruction paths"
+  ],
+  "partial": [
+    {
+      "action": "Claim-evidence sign-off",
+      "completed": "Key source tables checked and linked; inventory regenerated; human ledger preserved separately",
+      "remaining": "Accountable human proposition-level review; original upstream provenance still unknown"
+    },
+    {
+      "action": "Citations",
+      "completed": "Correction history recorded, supplied-source distinction retained, DDMut metadata attribution added",
+      "remaining": "Exact calibration/structural passages and final current preprint histories require review; current correction page retrieval was blocked, previous independent retrieval is identified"
+    },
+    {
+      "action": "Accessible delivery",
+      "completed": "Descriptions are searchable in PDF; standalone semantic HTML and tables available",
+      "remaining": "PDF remains untagged; no accessibility conformance certification"
+    },
+    {
+      "action": "Reproducibility access",
+      "completed": "Local file index, feature flags and figure recipes supplied",
+      "remaining": "Rights-cleared persistent release or truthful access route; no public release authorised"
+    }
+  ],
+  "requires_author_or_original_records": [
+    {
+      "item": "Clinical provenance",
+      "needed": "Stable accessions, actual freeze/reassessment dates, source overlap/precedence and Cornelis 2022 export identity"
+    },
+    {
+      "item": "Feature provenance",
+      "needed": "Original generator versions, jobs, transformations, units and DDMut sign"
+    },
+    {
+      "item": "Submission facts",
+      "needed": "Author order/affiliations/contributions, funding, interests, ethics/consent basis, acknowledgements and approved AI disclosure"
+    },
+    {
+      "item": "Permissions and destination",
+      "needed": "Source-specific redistribution rights, manuscript licence and target outlet/platform decisions"
+    },
+    {
+      "item": "Final approval",
+      "needed": "Named human evidence verification and approval of exact final document"
+    }
+  ],
+  "not_performed": [
+    "Full primary-search refit",
+    "Independent validation",
+    "Public release",
+    "Submission",
+    "Commit or push"
+  ]
+}

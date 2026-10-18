@@ -1,0 +1,42 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABCA4 figure descriptions and source summaries</title>
+<style>body{max-width:70rem;margin:2rem auto;padding:1rem;font:1rem/1.6 sans-serif;color:#172c40;background:white} img{max-width:100%}table{border-collapse:collapse}th,td{border:1px solid #43566b;padding:.5rem;text-align:left}</style><main>
+<h1>ABCA4 figure descriptions and source summaries</h1>
+<p>Draft for author review. These figures describe disagreement direction in a selected discordant cohort, not clinical accuracy. No model was refitted.</p>
+<section><h2>Figure 1</h2>
+<p id="desc1">Stacked counts across ECD1 intervals 43-143, 144-243, 244-344, 345-445, 446-545 and 546-646: AM-only counts 10, 14, 8, 1, 0 and 2; ESM1b-only counts 2, 2, 1, 7, 10 and 12. AM-only variants concentrate in the first three intervals of this selected discordant cohort.</p>
+<img src="figures/ecd1_direction.svg" alt="Stacked counts across ECD1 intervals 43-143, 144-243, 244-344, 345-445, 446-545 and 546-646: AM-only counts 10, 14, 8, 1, 0 and 2; ESM1b-only counts 2, 2, 1, 7, 10 and 12. AM-only variants concentrate in the first three intervals of this selected discordant cohort.">
+<p><a href="figure1_data.csv">Download exact data as CSV</a></p>
+<table><caption>Source values for Figure 1</caption><thead><tr>
+<th scope="col">bin</th>
+<th scope="col">variants</th>
+<th scope="col">positions</th>
+<th scope="col">am_only</th>
+<th scope="col">esm1b_only</th>
+<th scope="col">AM-only share</th>
+<th scope="col">ESM1b-only share</th>
+</tr></thead><tbody>
+<tr><th scope="row">[43, 144)</th><td>12</td><td>7</td><td>10</td><td>2</td><td>0.8333333333333334</td><td>0.16666666666666666</td></tr>
+<tr><th scope="row">[144, 244)</th><td>16</td><td>10</td><td>14</td><td>2</td><td>0.875</td><td>0.125</td></tr>
+<tr><th scope="row">[244, 345)</th><td>9</td><td>8</td><td>8</td><td>1</td><td>0.8888888888888888</td><td>0.1111111111111111</td></tr>
+<tr><th scope="row">[345, 446)</th><td>8</td><td>8</td><td>1</td><td>7</td><td>0.125</td><td>0.875</td></tr>
+<tr><th scope="row">[446, 546)</th><td>10</td><td>8</td><td>0</td><td>10</td><td>0.0</td><td>1.0</td></tr>
+<tr><th scope="row">[546, 647)</th><td>14</td><td>11</td><td>2</td><td>12</td><td>0.14285714285714285</td><td>0.8571428571428571</td></tr>
+</tbody></table></section>
+<section><h2>Figure 2</h2>
+<p id="desc2">Four procedures evaluated on the same 237 variants: baseline subset search with 133 candidates, primary subset search with 148, and penalised regression with 133 and 148. Panel A shows mean ROC-AUC and descriptive SD across five outer folds; panel B shows pooled AP against prevalence 0.169. Exact data are supplied in the figure-data companion.</p>
+<img src="figures/model_comparison.svg" alt="Four procedures evaluated on the same 237 variants: baseline subset search with 133 candidates, primary subset search with 148, and penalised regression with 133 and 148. Panel A shows mean ROC-AUC and descriptive SD across five outer folds; panel B shows pooled AP against prevalence 0.169. Exact data are supplied in the figure-data companion.">
+<p><a href="figure2_data.csv">Download exact data as CSV</a></p>
+<table><caption>Source values for Figure 2</caption><thead><tr>
+<th scope="col">procedure</th>
+<th scope="col">ROC-AUC mean</th>
+<th scope="col">ROC-AUC SD</th>
+<th scope="col">AP</th>
+<th scope="col">prevalence</th>
+</tr></thead><tbody>
+<tr><th scope="row">Subset search, 133</th><td>0.832508012820513</td><td>0.08990995911390043</td><td>0.5594366104288037</td><td>0.16877637130801687</td></tr>
+<tr><th scope="row">Subset search, 148 (primary)</th><td>0.8670352564102565</td><td>0.08335702845909368</td><td>0.5354548710659428</td><td>0.16877637130801687</td></tr>
+<tr><th scope="row">Penalised regression, 133</th><td>0.8856570512820513</td><td>0.08279310530768345</td><td>0.6715055319515698</td><td>0.16877637130801687</td></tr>
+<tr><th scope="row">Penalised regression, 148</th><td>0.8524198717948718</td><td>0.08926484167715901</td><td>0.5979988026947656</td><td>0.16877637130801687</td></tr>
+</tbody></table></section></main></html>
