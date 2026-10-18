@@ -16,9 +16,9 @@ Supervisor review draft | 17 October 2026 | Exploratory computational study
 
 ## 1. Introduction
 
-ABCA4-associated retinal disease presents a difficult setting for missense-variant interpretation, with extensive clinical variation and a transporter containing large luminal and nucleotide-binding domains (Cornelis et al., 2023; Xie et al., 2021). Computational evidence can assist interpretation, but its clinical strength depends on calibration and the context in which it is used (Pejaver et al., 2022).
+ABCA4-associated retinal disease presents a difficult setting for missense-variant interpretation, with extensive clinical variation and a transporter containing large luminal and nucleotide-binding domains (Cornelis et al., 2023; Xie et al., 2021). Computational evidence can assist interpretation, but its clinical strength depends on calibration and the context in which it is used (Pejaver et al., 2022). In a ClinVar benchmark restricted to variants present in gnomAD across inherited-retinal-disease genes, AlphaMissense reached 100% specificity among the evaluated ABCA4 variants but performed less well for hypomorphic variants, particularly in ABCA4-associated Stargardt disease (Lindquist et al., 2026).
 
-AlphaMissense combines sequence and structural context, whereas ESM1b scores substitutions using a protein language model (Cheng et al., 2023; Brandes et al., 2023). These different approaches motivate examining systematic disagreement. However, disagreement alone cannot reveal which predictor is correct or attribute a difference to a particular input or learned representation.
+AlphaMissense combines sequence and structural context, whereas ESM1b scores substitutions using a protein language model (Cheng et al., 2023; Brandes et al., 2023). These different approaches motivate examining systematic disagreement. Related work has shown that disagreement between predictors and multiplexed assays is structured by protein features such as burial, hydrophobicity and disorder (Livesey and Marsh, 2026), and that agreement among predictors varies between proteins with structural and gene-level features (Jonsson et al., 2026, preprint). However, disagreement alone cannot reveal which predictor is correct or attribute a difference to a particular input or learned representation.
 
 We asked a descriptive question: among ABCA4 variants for which exactly one predictor makes a pathogenic call, which variant and protein-context properties associate with the direction of that call? We used position-grouped modelling to characterise the separation and supporting analyses to assess its dependence on model complexity, regional definitions and cohort construction. The outcome was predictor disagreement, not agreement with a clinical reference standard.
 
@@ -138,7 +138,7 @@ Several limitations remain. Only 28 positions carried positive variants, relativ
 
 Structural resolution was imbalanced across directions, and restriction to resolved variants changed the effect size. The available structures and contact summaries do not show how either predictor produces its scores. No new disorder, MSA-depth or regional-constraint experiment is claimed here. Source precedence, clinical freeze/reassessment dates and some original feature-generation conventions, including DDMut direction, remain unresolved. Some candidate descriptors, including DDMut stability predictions, are outputs of other predictors whose training data may overlap the variants studied here. Shared data used for threshold calibration or predictor development cannot be excluded. VESM comparisons involve different selected cohorts and are not independent replication.
 
-Independent evaluation should retain the present regional definitions and distinguish unseen substitutions at known positions from unseen positions. A defensible temporal cohort first requires the original source freeze date and record-level overlap checks. Functional evidence could subsequently examine whether the regional disagreements correspond to ABCA4 effects. Until then, the contribution is an exploratory, gene-specific characterisation of disagreement in which the more elaborate subset search did not demonstrate a consistent advantage on these data.
+Independent evaluation should retain the present regional definitions and distinguish unseen substitutions at known positions from unseen positions. A defensible temporal cohort first requires the original source freeze date and record-level overlap checks. Functional evidence could subsequently examine whether the regional disagreements correspond to ABCA4 effects. A preprint reports expression, trafficking or ATPase defects for several uncertain-significance variants in the structurally unresolved part of ECD1 (Matarage Don et al., 2026, preprint); the substitutions explicitly named in its abstract are labelled of uncertain significance in the supplied table and are not in the present cohort. Until then, the contribution is an exploratory, gene-specific characterisation of disagreement in which the more elaborate subset search did not demonstrate a consistent advantage on these data.
 
 ## 5. Conclusions
 
@@ -158,13 +158,21 @@ Cornelis SS, Bauwens M, Haer-Wigman L, et al. Compendium of clinical variant cla
 
 Dinh T, Jang SK, Zaitlen N, Ntranos V. Compressing the collective knowledge of ESM into a single protein language model. Nature Methods. 2026;23:772-784. doi:10.1038/s41592-026-03050-9.
 
+Jonsson NF, Marsh JA, Lindorff-Larsen K. Disagreement among variant effect predictors guides experimental prioritization of target proteins. bioRxiv [preprint]. 2026. doi:10.64898/2026.03.18.712765.
+
 Kennedy WB. HistoryBasedFeatureSelection. Source code reviewed in the source analysis at commit c4cc869e0995135facfb63f73b0a5eb12b7527a5. https://github.com/Brett-Kennedy/HistoryBasedFeatureSelection.
 
 Kovacs AS, Portelli S, Silk M, Rodrigues CHM, Ascher DB. MTR3D-AF2: expanding the coverage of spatially derived missense tolerance scores across the human proteome using AlphaFold2. Protein Science. 2024;33:e5112. doi:10.1002/pro.5112.
 
 Kyte J, Doolittle RF. A simple method for displaying the hydropathic character of a protein. Journal of Molecular Biology. 1982;157:105-132. doi:10.1016/0022-2836(82)90515-0.
 
+Lindquist M, Darrah S, Stafie ST, Mustafi D. Benchmarking AlphaMissense against ClinVar for diagnostic interpretation of missense variants in inherited retinal diseases. Ophthalmology Science. 2026;6:100997. doi:10.1016/j.xops.2025.100997.
+
+Livesey BJ, Marsh JA. Why variant effect predictors and multiplexed assays agree and disagree. Nature Communications. 2026;17:10295. doi:10.1038/s41467-026-77211-x.
+
 Lundberg SM, Lee SI. A unified approach to interpreting model predictions. Advances in Neural Information Processing Systems. 2017;30. https://proceedings.neurips.cc/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html.
+
+Matarage Don NNJ, Biswas SB, Biswas-Fiss EE. Pathogenic impact of ABCA4 missense variants in the structurally uncharacterized ECD1 region: implications for Stargardt disease. bioRxiv [preprint]. 2026. doi:10.64898/2026.06.25.734683.
 
 Pejaver V, Byrne AB, Feng BJ, et al. Calibration of computational tools for missense variant pathogenicity classification and ClinGen recommendations for PP3/BP4 criteria. American Journal of Human Genetics. 2022;109:2163-2177. doi:10.1016/j.ajhg.2022.10.013.
 
