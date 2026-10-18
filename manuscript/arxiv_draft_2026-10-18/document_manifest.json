@@ -1,0 +1,80 @@
+{
+  "prepared_date_local": "2026-10-18",
+  "timezone": "Australia/Brisbane",
+  "status": "draft_for_author_review",
+  "submission_ready": false,
+  "author_details_deferred_by_user": true,
+  "new_model_fits": false,
+  "original_publication_checkpoint_preserved": true,
+  "checks": {
+    "checkpoint_files_preserved": 14,
+    "frozen_source_report_hashes": 14,
+    "checkpoint_verifier_passed": true,
+    "unchanged_result_tables": 7,
+    "result_tables_reoriented_without_value_changes": 1,
+    "paired_dome_rows": 21,
+    "table_2_panels_have_matching_procedure_rows": true,
+    "table_2b_saved_metric_cells": 24,
+    "unchanged_figures": 2,
+    "registry": {
+      "bound_inventory_entries": 586,
+      "human_verified_entries": 0
+    },
+    "pdf": {
+      "pages": 23,
+      "pdf_sha256": "b4a344e5cee74d5fbbbef2c3d39abf1581f8d3dab39b633f2bae107e2c208a41",
+      "embedded_fonts": {
+        "/AAAAAA+DejaVuSans": "/TrueType",
+        "/AAAAAA+DejaVuSans-Bold": "/TrueType",
+        "/AAAAAA+DejaVuSerif": "/TrueType"
+      },
+      "encrypted": false,
+      "javascript_actions_found": false,
+      "table_2b_caption_and_all_rows_page": 5,
+      "page_text_and_bounds_passed": true,
+      "submission_ready": false
+    }
+  },
+  "visual_review": {
+    "pages_reviewed": 23,
+    "actor": "assistant",
+    "table_2b_caption_and_rows_together": true,
+    "note": "All pages reviewed in rendered contact sheets; performance-table pages rechecked after matching panel orientation and column widths."
+  },
+  "python": "3.12.14",
+  "document_packages": {
+    "reportlab": "4.4.9",
+    "pdfplumber": "0.11.9",
+    "pypdf": "6.10.0",
+    "Pillow": "12.3.0"
+  },
+  "file_hashes": {
+    "ABCA4_arxiv_review.pdf": "b4a344e5cee74d5fbbbef2c3d39abf1581f8d3dab39b633f2bae107e2c208a41",
+    "ABCA4_manuscript.md": "5fce85bfb030a9b9128fba3fbdd6bee93f77c71f6f0fb09ad2bf650441aa94ea",
+    "ABCA4_supplement.md": "18c812375299360c26165fd15982a6904c300488df8aac868a79c698e8f0aa02",
+    "README.md": "ef987d90cde9cd1bf6dc31302de679166f49d1190e8f84686568818e7670e339",
+    "arxiv_metadata.json": "51e6757ed23f8ee961d9d85113a2a5f2b182caf8c7c64e3e2bca10b5fe224eca",
+    "audit_report.md": "44d37096fde8197619f4660616d06fd670e3debca98ff113eb99ad61684efd5d",
+    "build_arxiv_pdf.py": "43bf39005c2b93606aa40a45f70bb2f2f6299a46a5c2133337e8dfd93bb9ee45",
+    "build_claim_registry.py": "481f81228e2f93f04df6adb77f07bc7c7dc4491151d2d33dc2ef7134a4a3866b",
+    "checkpoint_hashes.json": "db5f5138b11d93f46c4d2be030474188fce3afc55cc2a7d5e2ba608b560ca09a",
+    "citation_audit.md": "e60191bfe718c66d848336cd89fb6bcecd9fbf1fef365e380a9e08219e595ec2",
+    "claims.csv": "cc084a814921a98b95601dd6aac25973695fe4cdd1835712dec46509eda7612d",
+    "dome_summary_table.md": "eef61b38ac388b60c0a5058c56b1ca3eed99e368b5240e3841d5e534be872c6a",
+    "figures/ecd1_direction.png": "20fdcf5023af97fa3c58214c1638a82050a83f95d8c948d8daca98b6763547a0",
+    "figures/model_comparison.png": "fdcb89239b47154b6ddd4d2ae0049e2ebbdfacba9672bf49c46f5dc42106522a",
+    "refresh_manifest.py": "6d51d16f2102b5052ec1a3d96d9b7623624a6fd25054d5ddc0b3024f42a07acb",
+    "sources.json": "069fd5609fad05bbf15bcd732e898fa7cd5316c2873ea89763820c826c8261e6",
+    "submission_readiness.md": "c0106bbd83797bf8303ec44e6dce3604a1e00f18e5d68b24dfa32ccda7781b12",
+    "test_training_boundaries.py": "da464924009d7efea7b49a5636db649096360a7c4b8516127f03950502889477",
+    "validation.json": "edd0a39c093e4929e5a7ffe6e39d66d32b06acce4a501ca8c814464f4876641f",
+    "verify_arxiv.py": "420179ee6724fd95d29580cb95a57dcf79b17b411dc16af7f50397085335e3ec",
+    "verify_saved_models.py": "7264102d4f95385b78301fe43ccd7867bcfc5a2cb403620edcdc603c8351628c"
+  },
+  "verification_limits": [
+    "No full primary-search refit",
+    "No independent validation",
+    "Claim inventory is not full claim verification",
+    "Human verification and final approval remain pending"
+  ]
+}

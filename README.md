@@ -14,6 +14,7 @@ identified while exploring these data, and independent validation has not been d
 
 | To read | Open |
 |---|---|
+| The arXiv review draft and remaining work | [`manuscript/arxiv_draft_2026-10-18/`](manuscript/arxiv_draft_2026-10-18/) |
 | The current publication manuscript and supplement | [`manuscript/publication_draft_2026-10-18/`](manuscript/publication_draft_2026-10-18/) |
 | Historical manuscript editions and their roles | [`manuscript/README.md`](manuscript/README.md) |
 | The historical full-length manuscript with the complete robustness write-up | [`manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.pdf`](manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.pdf) and its [Markdown source](manuscript/ABCA4_discordance_manuscript_robustness_2026-10-16.md) |

@@ -1,0 +1,37 @@
+{
+  "date_local": "2026-10-18",
+  "evidence_type": "summary of checks executed in this session",
+  "independent_skill_reviews": 6,
+  "saved_models": {
+    "command": "python manuscript/arxiv_draft_2026-10-18/verify_saved_models.py",
+    "runtime": "pinned analysis environment",
+    "status": "passed",
+    "verified_outer_fits": 45,
+    "variants": 237,
+    "positions": 190,
+    "positives": 40,
+    "positive_positions": 28,
+    "invalid_inner_candidate_configuration_rows": 3710,
+    "ranked_outer_refit_failures": 0,
+    "model_refits": 0,
+    "primary_mean_fold_auc": 0.8670352564102565,
+    "primary_ap": 0.5354548710659428,
+    "primary_mcc": 0.5926861651887413
+  },
+  "synthetic_training_rules": {
+    "command": "python manuscript/arxiv_draft_2026-10-18/test_training_boundaries.py -v",
+    "status": "passed",
+    "tests": 5,
+    "project_observations_fitted": false
+  },
+  "existing_robustness_rules": {
+    "command": "python -m unittest discover -s revision -p test_robustness.py -v",
+    "status": "passed",
+    "tests": 5
+  },
+  "original_document_verifier": {
+    "status": "passed",
+    "historical_verifier_modified": false
+  },
+  "scientific_limit": "Saved-fit verification and synthetic tests do not establish full fitting reproducibility, independent validation or complete claim verification."
+}

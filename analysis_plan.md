@@ -3323,3 +3323,17 @@ ECD1_RANGE: [43, 646]     # UniProt ECD1 residues, for the exploratory ECD1 feat
 CORR_FEATURES: ["DDmut_score", "Consurf_score", "MTR_score", "HH:1.50", "Envision_deltaPI", "d_Hbond", "IUPRED_score", "Demask_matrix"]   # every selected feature, correlated with each tool's score (amendment 2026-09-28)
 NEIGHBOUR_BLOCK: 31       # residues per block in the neighbouring-residue check (amendment 2026-09-28)
 ```
+
+
+## 2026-10-18 — Independent skills audit and separate arXiv review edition
+
+Six independent skill reviews covered scientific critical thinking, scikit-learn, statistical analysis, citation management, scientific writing and venue preparation. The bounded audit found no material defect requiring a refit. A read-only verifier checked 45 primary/family-ablation outer fits against frozen hashes, folds and regenerated predictions; five bounded synthetic training-rule tests passed. No project model was refitted.
+
+The separate `manuscript/arxiv_draft_2026-10-18/` edition preserves the publication checkpoint, result tables and figures. It corrects feature-count and score/uncertainty wording, replaces DOME placeholders with truthful unresolved states, omits unsupported historical segment-specific cohort aggregates and records the now-accessible original Shrake–Rupley methods passage. A sentence/row inventory remains explicitly pending full claim and human verification. The combined 23-page PDF is a draft for author review, not submission-ready.
+
+Author details are deferred at the user's request. Original source/generator records, permissions and release decisions remain unresolved. No submission, public release, commit or push was performed. The audit report, validation summary, edition verifier and document manifest record scope and limits.
+
+
+## 2026-10-18 — Consistent Table 2 panels and authorised repository update
+
+At the user's request, Table 2B in the separate arXiv edition was transposed to use the same procedure rows, candidate-count column and matching first-column widths as Table 2A. All 24 metric values are unchanged and checked directly against frozen reports. The publication checkpoint remains unchanged. The combined PDF, bound claim inventory and edition manifest were regenerated and inspected. The user authorised committing and pushing the arXiv revision and its navigation/history records; unrelated local files are excluded.
