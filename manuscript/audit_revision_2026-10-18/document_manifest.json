@@ -1,5 +1,5 @@
 {
-  "date_local": "2026-10-20",
+  "date_local": "2026-10-21",
   "timezone": "Australia/Brisbane",
   "status": "draft_for_author_review",
   "submission_ready": false,
@@ -11,14 +11,14 @@
     "dome_rows": 21,
     "feature_rows": 148,
     "human_review_statuses": {
-      "pending": 615
+      "pending": 614
     },
     "model_refits": 0,
     "submission_ready": false,
     "evidence_index_targets_checked": 14,
     "pdf": {
       "pages": 23,
-      "pdf_sha256": "73ac25539bd5da39098399927ded1949d844cb25eb798180c25267545ab5016f",
+      "pdf_sha256": "0db7cad6b17767860f40b234ff08d08346198aeaef01b6341c0828b8211dde03",
       "embedded_fonts": {
         "/AAAAAA+DejaVuSans": "/TrueType",
         "/AAAAAA+DejaVuSans-Bold": "/TrueType",
@@ -40,12 +40,11 @@
     "scope": "Synthetic fixtures: review persistence, changed-text invalidation and incomplete-approval rejection; rerun during this refresh"
   },
   "visual_review": {
-    "date_local": "2026-10-20",
+    "date_local": "2026-10-21",
     "reviewer": "Editorial page review",
-    "scope": "Page 1 of both rebuilt documents visually inspected. Every remaining rendered page is pixel-identical to the previously reviewed final build at a4d2230; prior full-page inspection is retained for those unchanged pages. No scientific sign-off inferred.",
-    "baseline_commit": "a4d22302ab6f10b688e8a7cc9b201a7cf3f7c91b",
+    "scope": "Page8 of both rebuilt documents visually inspected. Every other rendered page is pixel-identical to the previously reviewed final version at950a6d8; prior full-page inspection is retained for unchanged pages. No scientific sign-off inferred.",
     "pdf": {
-      "artifact_sha256": "73ac25539bd5da39098399927ded1949d844cb25eb798180c25267545ab5016f",
+      "artifact_sha256": "0db7cad6b17767860f40b234ff08d08346198aeaef01b6341c0828b8211dde03",
       "page_count": 23,
       "pages_reviewed": [
         1,
@@ -74,16 +73,16 @@
       ],
       "all_pages_reviewed": true,
       "newly_inspected_pages": [
-        1
+        8
       ],
       "unchanged_pages_confirmed_by_pixel_comparison": [
+        1,
         2,
         3,
         4,
         5,
         6,
         7,
-        8,
         9,
         10,
         11,
@@ -102,7 +101,7 @@
       ]
     },
     "word": {
-      "artifact_sha256": "736d7f2bf73b1e7c987283346484c9325d79b8641ee5aebb3e4aa283d571dd39",
+      "artifact_sha256": "ba53aae9425b865e1d1ad3ff466ef9fa1504d2f3f2ff3c972d46c5cb7fde1fd0",
       "page_count": 22,
       "pages_reviewed": [
         1,
@@ -130,16 +129,16 @@
       ],
       "all_pages_reviewed": true,
       "newly_inspected_pages": [
-        1
+        8
       ],
       "unchanged_pages_confirmed_by_pixel_comparison": [
+        1,
         2,
         3,
         4,
         5,
         6,
         7,
-        8,
         9,
         10,
         11,
@@ -166,19 +165,19 @@
     "python-docx": "1.2.0"
   },
   "file_hashes": {
-    "ABCA4_arxiv_review.pdf": "73ac25539bd5da39098399927ded1949d844cb25eb798180c25267545ab5016f",
-    "ABCA4_manuscript.md": "882eee3cb199431eec285651294d21072a3967814a1a66e4a5baa7023d96ba1a",
-    "ABCA4_manuscript_and_supplement.docx": "736d7f2bf73b1e7c987283346484c9325d79b8641ee5aebb3e4aa283d571dd39",
+    "ABCA4_arxiv_review.pdf": "0db7cad6b17767860f40b234ff08d08346198aeaef01b6341c0828b8211dde03",
+    "ABCA4_manuscript.md": "002aec7e6e1ca9d71518a849659513ea6127e0d9c005377ebda051ea06589286",
+    "ABCA4_manuscript_and_supplement.docx": "ba53aae9425b865e1d1ad3ff466ef9fa1504d2f3f2ff3c972d46c5cb7fde1fd0",
     "ABCA4_supplement.md": "d4c44426a0b3f232002473673704efac6e63757becc8883885b8bd68e10623ec",
     "README.md": "fd54bbe69c2b61b6d2cd2d1c2dcc45935cd123a8ccbcdc7b6ef6ad0cbe455de2",
     "action_status.json": "d0232a13e29d5c82108817a696a7320fd68117930d26333ba0c9c3d6c1318334",
-    "arxiv_metadata.json": "200cfb32a00f869baf108b577b6c98e2a2bad1bcf9f0c9f1b599a67b6d095d62",
+    "arxiv_metadata.json": "5963edc85c9d8ec75f6aba0d85c4fe9e28b7b174e59289ed4c727a1e07840455",
     "build_arxiv_pdf.py": "617f2921fdf18c93de411d7468ffe9e0dee42fe6cb7a15eb496b2b103951264c",
     "build_claim_registry.py": "1931547a3fac92c4583bd98969b602d56973141b20abec21326af84f750d3915",
     "build_word.py": "9d313e820ef600009848dac168e5666cb3c84d11b1907a6fe3fc9f7336c7a9be",
     "checkpoint_hashes.json": "fb2d9ee7458deda4370ae7ca1bd37e62a7170d91e88b815ab63aa833e1871ef1",
     "citation_followup.json": "a1f134c4412af3fafb41b91c5fbc96385661f4588af8fc0b7a87aa6b251b9206",
-    "claims.csv": "c428daa60a5c1d1bbabfeba4a9fdcbd53d6980d7286ae8c6dee134c10c615e15",
+    "claims.csv": "c18fb60723b7cf88786a933d05e66f53c600df10e99f601af7a22edb9f424c2c",
     "dome_summary_table.md": "7ce7007574f84f1c558856f04337367b929c96ccc0aafd7d739f325a17d5e45d",
     "evidence_index.json": "aec85c4c33aa80fdac6dea29f4221074fa78cee6637ea41379a1289ae2e00993",
     "export_figures.py": "5ce358f5ae4b152cfc8e06cc8652e4408cbf6d2f8fac350909d82877437cc5f3",
@@ -202,7 +201,7 @@
     "summarise_fit_records.py": "335f8ae841be28b8da0c2f532a502d407f96326b8509f0e72fe5c0c69a916629",
     "test_review_ledger.py": "025d254299522ad96d2e74165d0b2ac98d4a4c195d30182e6f4d128a1cd2c2cf",
     "verify_revision.py": "c039c1188fb280172725a8807514230221f795d8b32dc00c5ebb86e77f4c8dd7",
-    "word_manifest.json": "0ec5180b402ab25dd2ae0f18f51ebfa70338fe4f22797d0c7848d65f7460da40"
+    "word_manifest.json": "a6da3d63b7a0a8061d21845a12c7dc48af6f7b3b992b66f49b61ac4817ba34c6"
   },
   "limits": [
     "No complete primary-search refit or independent validation",

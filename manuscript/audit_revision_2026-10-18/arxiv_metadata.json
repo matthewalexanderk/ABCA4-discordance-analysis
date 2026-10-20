@@ -30,5 +30,5 @@
     "https://info.arxiv.org/help/license/index.html"
   ],
   "note": "The builder refreshes title and abstract from the current article source. Null author/licence fields require author input; no PDF-only ancillary uploads are supported. Local source, metadata and verification files are review records, not upload files.",
-  "source_sha256": "882eee3cb199431eec285651294d21072a3967814a1a66e4a5baa7023d96ba1a"
+  "source_sha256": "002aec7e6e1ca9d71518a849659513ea6127e0d9c005377ebda051ea06589286"
 }

@@ -1,12 +1,12 @@
 {
   "sources": {
-    "ABCA4_manuscript.md": "882eee3cb199431eec285651294d21072a3967814a1a66e4a5baa7023d96ba1a",
+    "ABCA4_manuscript.md": "002aec7e6e1ca9d71518a849659513ea6127e0d9c005377ebda051ea06589286",
     "ABCA4_supplement.md": "d4c44426a0b3f232002473673704efac6e63757becc8883885b8bd68e10623ec"
   },
   "paragraphs_verified": 186,
   "tables": 12,
   "figures": 2,
-  "output_sha256": "736d7f2bf73b1e7c987283346484c9325d79b8641ee5aebb3e4aa283d571dd39",
+  "output_sha256": "ba53aae9425b865e1d1ad3ff466ef9fa1504d2f3f2ff3c972d46c5cb7fde1fd0",
   "scope": "Editorial Markdown conversion; paragraph and table text checked against parsed sources; human approval remains pending",
   "output": "ABCA4_manuscript_and_supplement.docx",
   "builder_sha256": "9d313e820ef600009848dac168e5666cb3c84d11b1907a6fe3fc9f7336c7a9be",
