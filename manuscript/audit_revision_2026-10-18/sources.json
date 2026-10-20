@@ -136,11 +136,243 @@
       "journal_reference_in_inspected_record": null,
       "status": "primary arXiv metadata checked by assistant",
       "use": "Software-assistance provenance, not support for ABCA4 scientific claims."
+    },
+    {
+      "id": "fawzy2025",
+      "title": "Assessing variant effect predictors and disease mechanisms in intrinsically disordered proteins",
+      "authors": [
+        "M. Fawzy",
+        "J. A. Marsh"
+      ],
+      "access_route": "local primary source; relevant passages checked 19 October 2026",
+      "private_local_path": "literature/papers/journal.pcbi.1013400.pdf",
+      "sha256": "6db43f00c83231237db93dc0fbfaa221493cb2c4f13cca7c43c359c811d55fde",
+      "locators": [
+        {
+          "pdf_pages": [
+            10,
+            11,
+            13
+          ],
+          "section": "VEPs show discordant predictions in disordered regions; Figure 5; Assessing VEP performance and agreement",
+          "supports": "Pairwise Cohen kappa across structural regions, using global Youden-selected thresholds."
+        }
+      ],
+      "status": "targeted passages checked; human verification pending",
+      "limits": [
+        "Targeted source check; not a systematic review or human claim sign-off."
+      ],
+      "doi": "10.1371/journal.pcbi.1013400"
+    },
+    {
+      "id": "davis2026",
+      "title": "Beyond Genome-Wide Predictors: A Domain-Specific Model for ABCA4 Variant Interpretation",
+      "authors": [
+        "Zachary R. Davis",
+        "Shawn W. Polson",
+        "Subhasis B. Biswas",
+        "Esther E. Biswas-Fiss"
+      ],
+      "access_route": "local primary source; relevant passages checked 19 October 2026",
+      "private_local_path": "literature/papers/6b59b4cb-f8c3-4335-b02e-32c34c0e7174.pdf",
+      "sha256": "88b542676eb1cb6ec0892a76457916ce83fb76c1e69789ff4376d6f7b300afdf",
+      "locators": [
+        {
+          "pdf_pages": [
+            1,
+            3,
+            4,
+            5
+          ],
+          "section": "Construction of the Localized ABCA4 Regulatory Domain Dataset; Localized Random Forest Model Construction and Validation; Table 1",
+          "supports": "RD1/RD2 reference-pathogenicity classifier, 18 labelled variants, leave-one-out cross-validation; local v1 posted 24 September 2026."
+        }
+      ],
+      "status": "targeted passages checked; human verification pending",
+      "limits": [
+        "Installed preprint v1 only; current publication status not refreshed.",
+        "No quoted performance or clinical-validation claim adopted."
+      ],
+      "doi": "10.21203/rs.3.rs-10413744/v1"
+    },
+    {
+      "id": "varma2006",
+      "title": "Bias in error estimation when using cross-validation for model selection",
+      "authors": [
+        "Sudhir Varma",
+        "Richard Simon"
+      ],
+      "access_route": "local primary source; relevant passages checked 19 October 2026",
+      "private_local_path": "literature/papers/1471-2105-7-91.pdf",
+      "sha256": "57774312aef0dbb552395ed34adc0fd7515549ebd05501888bdb24b416ab09d9",
+      "locators": [
+        {
+          "pdf_pages": [
+            1,
+            6,
+            7
+          ],
+          "section": "Abstract; nested cross-validation results and discussion",
+          "supports": "Parameter selection should be repeated within training/validation loops when evaluating the selection procedure."
+        }
+      ],
+      "status": "targeted passages checked; human verification pending",
+      "limits": [
+        "Targeted source check; not a systematic review or human claim sign-off."
+      ],
+      "doi": "10.1186/1471-2105-7-91"
+    },
+    {
+      "id": "cawley2010",
+      "title": "On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation",
+      "authors": [
+        "Gavin C. Cawley",
+        "Nicola L. C. Talbot"
+      ],
+      "access_route": "local primary source; relevant passages checked 19 October 2026",
+      "private_local_path": "literature/papers/cawley10a.pdf",
+      "sha256": "db01ac8fabef3064a0297bfcf64fb9791bf35c4d03be7a51f5862260adfca206",
+      "locators": [
+        {
+          "pdf_pages": [
+            1,
+            2,
+            25,
+            26
+          ],
+          "section": "Abstract; Introduction; section 6 Conclusions",
+          "supports": "Variance of a model-selection criterion can permit over-fitting in selection."
+        }
+      ],
+      "status": "targeted passages checked; human verification pending",
+      "limits": [
+        "General methodological support, not a diagnosis of this study's performance differences."
+      ],
+      "url": "https://www.jmlr.org/papers/v11/cawley10a.html"
+    },
+    {
+      "id": "chen2020",
+      "title": "True to the Model or True to the Data?",
+      "authors": [
+        "Hugh Chen",
+        "Joseph D. Janizek",
+        "Scott Lundberg",
+        "Su-In Lee"
+      ],
+      "access_route": "local primary source; relevant passages checked 19 October 2026",
+      "private_local_path": "literature/papers/2006.16234v1.pdf",
+      "sha256": "23ecc0fbb298c76dea115638711e50fe119087e46b84cc697161d33e32ffcbfe",
+      "locators": [
+        {
+          "pdf_pages": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "section": "Sections 1-4, interventional versus observational expectations and effects of correlation",
+          "supports": "Attribution depends on the explanation definition and treatment of feature dependence."
+        }
+      ],
+      "status": "targeted passages checked; human verification pending",
+      "limits": [
+        "Installed arXiv v1 used; no later journal identity asserted.",
+        "Independent masker implementation is separately documented in the frozen notebook, not established by this paper."
+      ],
+      "url": "https://arxiv.org/abs/2006.16234v1"
+    },
+    {
+      "id": "lindquist2026",
+      "title": "Benchmarking AlphaMissense against ClinVar for diagnostic interpretation of missense variants in inherited retinal diseases",
+      "authors": [
+        "M. Lindquist",
+        "S. Darrah",
+        "S. T. Stafie",
+        "D. Mustafi"
+      ],
+      "access_route": "local primary source; relevant passages checked 19 October 2026",
+      "private_local_path": "literature/papers/PIIS2666914525002957.pdf",
+      "sha256": "0013889b762b5fb1d7e5071c06af3cb5324063fd7584973424eba58fc7e859d7",
+      "locators": [
+        {
+          "pdf_pages": [
+            2,
+            5
+          ],
+          "section": "Methods; Table 1, ABCA4 row",
+          "supports": "gnomAD-restricted ClinVar benchmark excluding ambiguous AlphaMissense scores; TN22, FP0; reported specificity100%, 95%CI85.1-100%."
+        }
+      ],
+      "status": "targeted passages checked; human verification pending",
+      "limits": [
+        "Targeted source check; not a systematic review or human claim sign-off."
+      ],
+      "doi": "10.1016/j.xops.2025.100997"
+    },
+    {
+      "id": "liu2021",
+      "title": "Molecular structures of the eukaryotic retinal importer ABCA4",
+      "authors": [
+        "F. Liu",
+        "J. Lee",
+        "J. Chen"
+      ],
+      "access_route": "local primary source; relevant passages checked 19 October 2026",
+      "private_local_path": "literature/papers/elife-63524-v2.pdf",
+      "sha256": "7b562545582cd9f3b9a31de4184f5c7ac23527036be24012cfb5c54eeab53339",
+      "locators": [
+        {
+          "pdf_pages": [
+            3,
+            4,
+            13
+          ],
+          "section": "ATP-free structure; Figure 2B; Model building, refinement, and analysis",
+          "supports": "Density corresponding to residues138-271 did not permit an atomic model; WT model ranges stop at137 and restart at272."
+        }
+      ],
+      "status": "targeted passages checked; human verification pending",
+      "limits": [
+        "Literature structural coverage, distinct from this study's operational resolution definition in Xie7E7I."
+      ],
+      "doi": "10.7554/eLife.63524"
+    },
+    {
+      "id": "vesmviewer",
+      "title": "VESM-Variants viewer logistic transformation",
+      "url": "https://huggingface.co/spaces/ntranoslab/vesm-variants/blob/6724932ccb849bd57ffa4bbb26628fced940ec42/app.py",
+      "revision": "6724932ccb849bd57ffa4bbb26628fced940ec42",
+      "access_route": "previously archived public source and parameter file; exact derivation already verified",
+      "locators": [
+        {
+          "file": "app.py",
+          "lines": [
+            19,
+            20,
+            33,
+            161
+          ],
+          "supports": "Parameter loading, logistic transformation, default VESM3B raw score identification."
+        },
+        {
+          "file": "logreg_params.npz",
+          "coef": -0.6804994567692184,
+          "intercept": -5.708647860180747,
+          "raw_half_crossing": -8.388908768984885,
+          "rounded_project_cutoff": -8.389
+        }
+      ],
+      "status": "derivation checked; human verification pending",
+      "limits": [
+        "Exact records used to fit viewer transformation unknown.",
+        "Not an ABCA4-specific clinical calibration."
+      ]
     }
   ],
   "unresolved_source_facts": [
     "DDMut supplied-column generator/version/transformation/sign",
     "Other previously unresolved source and descriptor-generation records"
   ],
-  "inaccessible_dois_remaining": []
+  "inaccessible_dois_remaining": [],
+  "editorial_passage_checks_date": "2026-10-19"
 }

@@ -61,5 +61,23 @@
     "Public release",
     "Submission",
     "Commit or push"
-  ]
+  ],
+  "editorial_revision_date": "2026-10-19",
+  "editorial_revision": {
+    "status": "source and document revision; author approval pending",
+    "scope": [
+      "DOME comparison and targeted source locators",
+      "External specificity denominator and interval",
+      "Pinned viewer cutoff attribution",
+      "Archived unresolved-variant pointer",
+      "Draft related work and targeted methods citations",
+      "Checked manifests and same-source PDF/Word recipes"
+    ],
+    "deferred": [
+      "Eligibility sentence and broader emphasis change",
+      "Original provenance and author facts",
+      "Optional analyses and human claim sign-off"
+    ],
+    "model_refits": 0
+  }
 }

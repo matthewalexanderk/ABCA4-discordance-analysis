@@ -21,9 +21,25 @@
     }
   ],
   "open_exact_locators": [
-    "VESM -8.389 calibration crossing and released calibration version",
-    "Liu residues 138-271 atom-model omission passage or coordinate coverage",
-    "Exact developer cutoff passages and upstream feature-generation versions"
+    "Other exact developer-cutoff passages and upstream feature-generation versions"
   ],
-  "human_verification_status": "pending"
+  "human_verification_status": "pending",
+  "editorial_update": "2026-10-19",
+  "closed_exact_locators": [
+    {
+      "item": "VESM cutoff",
+      "source_id": "vesmviewer",
+      "scope": "Pinned viewer transformation crossing and rounding; clinical calibration provenance remains unknown."
+    },
+    {
+      "item": "Liu138-271",
+      "source_id": "liu2021",
+      "scope": "Local PDF pp3,4,13; density-to-atomic-model distinction."
+    },
+    {
+      "item": "Lindquist specificity",
+      "source_id": "lindquist2026",
+      "scope": "Local PDF p2 Methods and p5 Table1; denominator, interval and ambiguous-score exclusion."
+    }
+  ]
 }

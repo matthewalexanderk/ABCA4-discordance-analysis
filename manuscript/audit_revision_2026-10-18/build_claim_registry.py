@@ -79,6 +79,18 @@ def support(text, claim_type, sources):
         state = 'assistant_source_inspected'
         notes = ['Hash-checked cached-record summary; evaluation rows are not distinct optimiser calls. Human support review pending.']
 
+    if 'All 11 occurred within residues 138-271' in text:
+        candidate('revision/results/report_robustness_2026_10_16/coverage_removed.csv',
+                  'Previously inspected archived ECD1 unresolved rows: positions 184, 205, 229, 230 and 241; all 11 AM-only. No new recount in this editorial pass.')
+        state = 'assistant_source_inspected'
+        notes = ['Archived pointer restored; human proposition-level verification remains pending.']
+
+    if 'ABCA4 specificity was 100% among 22 evaluable benign-reference variants' in text:
+        candidate(str((HERE/'sources.json').relative_to(ROOT)),
+                  'lindquist2026: local PDF p2 Methods and p5 Table 1, ABCA4 row; ambiguous scores excluded, TN22/FP0, reported specificity interval85.1-100%.')
+        state = 'assistant_source_inspected'
+        notes = ['Targeted source passage checked; human proposition-level verification remains pending.']
+
     # Narrow checks performed directly against saved source records, no refitting.
     if '17 distinct features were retained, including ECD1' in text:
         candidate('report_extended/selection_frequencies.csv',
@@ -124,19 +136,31 @@ def support(text, claim_type, sources):
     # Match source records by explicit DOI or explicit cited author name, not old IDs.
     aliases = {'shrake1973': 'Shrake', 'kennedy': 'Brett-Kennedy',
                'jonsson2026': 'Jonsson', 'matarage2026': 'Matarage Don',
-               'ddmut2023': 'Zhou', 'scientific_agent_skills2026': 'Kassis'}
+               'ddmut2023': 'Zhou', 'scientific_agent_skills2026': 'Kassis',
+               'fawzy2025': 'Fawzy', 'davis2026': 'Davis',
+               'varma2006': 'Varma', 'cawley2010': 'Cawley',
+               'chen2020': 'Chen', 'lindquist2026': 'Lindquist',
+               'liu2021': 'Liu', 'vesmviewer': 'viewer'}
     matches = []
     for source in sources:
         doi = source.get('doi')
         name = aliases.get(source['id'])
-        if (doi and doi in text) or (name and re.search(r'\b' + re.escape(name) + r'\b', text)):
+        year = re.search(r'(?:19|20)\d{2}$', source['id'])
+        named_citation = False
+        if name:
+            pattern = r'\b' + re.escape(name) + r'\b'
+            if year:
+                pattern += r'(?: et al\.)?(?: and [A-Z][A-Za-z-]+)?,\s*' + year.group()
+            named_citation = bool(re.search(pattern, text))
+        url = source.get('url')
+        if (doi and doi in text) or (url and url in text) or named_citation:
             matches.append(source['id'])
     if matches:
         candidate(str((HERE / 'sources.json').relative_to(ROOT)),
                   'sources IDs ' + ', '.join(matches) + '; targeted source checks have limited scopes; full sentence support pending')
         notes.append('Matched source IDs refer to targeted citation-agent records, not independent full-claim verification.')
     if re.search(r'\b(?:et al\.,?\s*|and [A-Z][A-Za-z-]+,?\s*)(?:19|20)\d{2}', text) and not matches:
-        notes.append('Citation has no matching targeted sources.json record; claim support unresolved, including any Lindquist attribution.')
+        notes.append('Citation has no matching targeted sources.json record; claim support unresolved.')
     if paths and state == 'pending_claim_level_verification':
         notes.append('Evidence links are candidates only; existence does not establish support for every clause.')
     return paths, locators, state, ' '.join(notes)

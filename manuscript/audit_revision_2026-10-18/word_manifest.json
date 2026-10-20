@@ -1,0 +1,15 @@
+{
+  "sources": {
+    "ABCA4_manuscript.md": "0e606290e4840dc362c2eec9bc086e4c126870e7d0a79b99fedb7573efad685c",
+    "ABCA4_supplement.md": "d4c44426a0b3f232002473673704efac6e63757becc8883885b8bd68e10623ec"
+  },
+  "paragraphs_verified": 186,
+  "tables": 12,
+  "figures": 2,
+  "output_sha256": "6501aec212b2447d84440913d36e315058f551a3fb93b3d0c7bf9efc70f9fe4c",
+  "scope": "Editorial Markdown conversion; paragraph and table text checked against parsed sources; human approval remains pending",
+  "output": "ABCA4_manuscript_and_supplement.docx",
+  "builder_sha256": "9d313e820ef600009848dac168e5666cb3c84d11b1907a6fe3fc9f7336c7a9be",
+  "python": "3.12.14",
+  "document_package_version": "1.2.0"
+}

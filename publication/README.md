@@ -1,8 +1,8 @@
 # Publication work packet - 17 October 2026
 
 This is the historical provenance and planning packet. The current journal-neutral article and
-supplement are in [`manuscript/publication_draft_2026-10-18/`](../manuscript/publication_draft_2026-10-18/).
-Use its [readiness checklist](../manuscript/publication_draft_2026-10-18/submission_readiness.md)
+supplement are in [`manuscript/audit_revision_2026-10-18/`](../manuscript/audit_revision_2026-10-18/).
+Use its [readiness checklist](../manuscript/audit_revision_2026-10-18/submission_readiness.md)
 alongside the unresolved provenance records below. The packet and proposed protocols are retained;
 they do not establish that the proposed work was carried out.
 

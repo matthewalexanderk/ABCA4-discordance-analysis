@@ -20,7 +20,7 @@ def tables(text):
     return re.findall(r'(?m)^\| .*?(?:\n\| .*?)*$', text)
 
 
-def verify(pdf=False):
+def verify(pdf=False, manifest=False):
     protected = json.loads((HERE/'checkpoint_hashes.json').read_text())
     for path, value in protected.items():
         assert sha(ROOT/path) == value, ('Protected evidence changed', path)
@@ -33,13 +33,24 @@ def verify(pdf=False):
     assert len([r for r in dome_rows if not r.startswith(('| Item |', '| ---'))]) == 21
     assert tables(dome) == tables(supp)[4:]
     old_rows = [r for r in (BASE/'dome_summary_table.md').read_text().splitlines() if r.startswith('|')]
-    assert [r for r in dome_rows if not r.startswith('| Confidence |')] == [r for r in old_rows if not r.startswith('| Confidence |')]
+    allowed = ('| Confidence |', '| Comparison |')
+    assert [r for r in dome_rows if not r.startswith(allowed)] == [r for r in old_rows if not r.startswith(allowed)]
+    comparison = next(r for r in dome_rows if r.startswith('| Comparison |'))
+    old_comparison = next(r for r in old_rows if r.startswith('| Comparison |'))
+    expected_intro = ('Related studies cited here examine predictor–assay discordance '
+                      '(Livesey and Marsh, 2026), regional agreement among predictors '
+                      '(Fawzy and Marsh, 2025) and protein-level agreement '
+                      '(Jonsson et al., 2026, preprint); this study examines AM-only '
+                      'versus ESM1b-only direction within a selected discordant ABCA4 cohort.')
+    # Permit only the authorised prose replacement, preserving the numerical baselines.
+    baseline_tail = old_comparison.split(' Baselines on the same folds:', 1)[1]
+    assert comparison == '| Comparison | ' + expected_intro + ' Baselines on the same folds:' + baseline_tail
     assert '2.5th and 97.5th percentiles of 2,000' in main
     assert 'pooled held-out ROC-AUC and AP, not uncertainty about the primary mean' in supp
-    manifest = json.loads((HERE/'figure_manifest.json').read_text())
-    for path, value in manifest['source_sha256'].items():
+    figures = json.loads((HERE/'figure_manifest.json').read_text())
+    for path, value in figures['source_sha256'].items():
         assert sha(ROOT/path) == value
-    for name, value in manifest['exports'].items():
+    for name, value in figures['exports'].items():
         assert sha(HERE/'figures'/name) == value
     reviews = json.loads((HERE/'human_reviews.json').read_text())['reviews']
     counts = {}
@@ -67,9 +78,28 @@ def verify(pdf=False):
         features = list(csv.DictReader(stream))
     assert len(features) == 148
     assert all(r['MI_discrete'] in ('true', 'false') for r in features)
+    evidence = json.loads((HERE/'evidence_index.json').read_text())
+    for path, item in evidence['paths'].items():
+        assert sha(ROOT/path) == item['sha256'], ('Evidence index target changed', path)
+    sources = json.loads((HERE/'sources.json').read_text())['sources']
+    for source in sources:
+        path = source.get('private_local_path', '')
+        if path.startswith('literature/papers/') and source.get('sha256'):
+            assert sha(ROOT/path) == source['sha256'], ('Local source changed', path)
     record = {'protected_hashes_checked': len(protected), 'result_tables_unchanged': 8,
               'dome_rows': 21, 'feature_rows': 148, 'human_review_statuses': counts,
               'model_refits': 0, 'submission_ready': False}
+    record['evidence_index_targets_checked'] = len(evidence['paths'])
+    if manifest:
+        document = json.loads((HERE/'document_manifest.json').read_text())
+        for path, value in document['file_hashes'].items():
+            assert sha(HERE/path) == value, ('Document manifest target changed', path)
+        word = json.loads((HERE/'word_manifest.json').read_text())
+        for path, value in word['sources'].items():
+            assert sha(HERE/path) == value
+        assert sha(HERE/'build_word.py') == word['builder_sha256']
+        assert sha(HERE/word['output']) == word['output_sha256']
+        record['document_manifest_targets_checked'] = len(document['file_hashes'])
     if pdf:
         spec = importlib.util.spec_from_file_location('prior_pdf_checks', BASE/'verify_arxiv.py')
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
@@ -86,4 +116,4 @@ def verify(pdf=False):
 
 
 if __name__ == '__main__':
-    print(json.dumps(verify('--pdf' in sys.argv), indent=2))
+    print(json.dumps(verify('--pdf' in sys.argv, '--manifest' in sys.argv), indent=2))

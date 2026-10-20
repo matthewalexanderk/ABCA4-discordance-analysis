@@ -16,11 +16,12 @@ Working edition, 18 October 2026. Open `ABCA4_arxiv_review.pdf` for the combined
 Run from the repository root. Use the existing pinned analysis Python for plotting, and the bundled document Python for PDF rendering. No dependencies need upgrading.
 
 ```bash
-python manuscript/audit_revision_2026-10-18/prepare_evidence.py
-python manuscript/audit_revision_2026-10-18/export_figures.py
+# Initial evidence/figure bootstrap only; skip both for editorial text revisions:
+# python manuscript/audit_revision_2026-10-18/prepare_evidence.py
+# python manuscript/audit_revision_2026-10-18/export_figures.py
 python manuscript/audit_revision_2026-10-18/build_claim_registry.py
 python manuscript/audit_revision_2026-10-18/test_review_ledger.py -v
-# Optional read-only summary of trusted hash-checked cached execution records:
+# Optional regeneration of fit_exclusions.json from trusted hash-checked caches:
 python manuscript/audit_revision_2026-10-18/summarise_fit_records.py
 # With the bundled document runtime:
 python manuscript/audit_revision_2026-10-18/build_arxiv_pdf.py
@@ -42,3 +43,23 @@ See `action_status.json` and `submission_readiness.md`. Original clinical record
 ## Software assistance
 
 The installed scientific-writing, statistical-analysis, citation-management, scientific-visualization and PDF skill instructions were used for this implementation. Scientific Agent Skills materially supported preparation: Kassis T, Agarwal V, He Y, Patel D, Brueckner AM. *Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents*. 2026. [doi:10.48550/arXiv.2609.00065](https://doi.org/10.48550/arXiv.2609.00065). Current arXiv record checked 18 October 2026. Final author-approved AI disclosure remains outstanding.
+
+## Editorial revision, 19 October 2026
+
+The current edition remains at this path on the editorial revision branch; commit `75f7750` preserves its prior state. Source repairs qualify the external specificity example, identify the pinned VESM viewer transformation, clarify atomic-model coverage and restore the archived all-11 unresolved ECD1 pointer. The new related-work paragraph is explicitly a draft for supervisor approval. Broader reframing, the proposed eligibility sentence, original-record recovery, optional analyses and human sign-off remain deferred.
+
+The same Markdown pair builds the combined PDF and editable Word document. `build_word.py` is the retained Word recipe; it checks paragraph/table transcription and records source, builder and output hashes in `word_manifest.json`. Use the bundled document runtime. Preserve the earlier Word export as a checkpoint.
+
+After editing, run the claim builder and ledger tests above. Set `ABCA4_FONT_DIR` to a complete DejaVu font directory, then run `build_arxiv_pdf.py` and `build_word.py`. Render the final PDF and Word output and inspect every page before recording final visual review. The optional `summarise_fit_records.py` command regenerates `fit_exclusions.json`; it is not a read-only command and is unnecessary for editorial-only changes.
+
+`refresh_document_manifest.py` checks the protected checkpoints, unchanged numerical tables, exact authorised DOME Comparison wording, evidence-index hashes and source/output bindings. It also preserves every package file outside the explicit editorial allowlist against the manifest at `75f7750`. It does not infer scientific support or human approval from hashes.
+
+Supply a local visual-review JSON only after inspection. It requires `date_local`, `reviewer`, `scope` and `pdf`/`word` objects. Each object records `artifact_sha256`, `page_count`, `pages_reviewed` (every page number) and `all_pages_reviewed: true`. Do not reuse a record after changing either artifact. Then run:
+
+```bash
+python manuscript/audit_revision_2026-10-18/refresh_document_manifest.py --refresh --visual-record /tmp/final_visual_review.json
+python manuscript/audit_revision_2026-10-18/refresh_document_manifest.py
+python manuscript/audit_revision_2026-10-18/verify_revision.py --pdf --manifest
+```
+
+The first command writes a refreshed manifest only after its gates pass. The latter two commands check without writing. Hash refresh is not permission to accept scientific changes, sign off claims or release restricted material.

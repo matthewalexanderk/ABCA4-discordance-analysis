@@ -48,7 +48,7 @@ pathogenicity. Five-fold position-grouped nested validation and the original ana
    structurally resolved variants only, and sequence-block grouping of a fixed one-feature model.
    Its results are archived in `revision/results/` and summarised in
    [`revision/robustness_results_2026-10-16.md`](revision/robustness_results_2026-10-16.md).
-5. **Manuscript.** [`manuscript/publication_draft_2026-10-18/`](manuscript/publication_draft_2026-10-18/)
+5. **Manuscript.** [`manuscript/audit_revision_2026-10-18/`](manuscript/audit_revision_2026-10-18/)
    holds the current journal-neutral article, supplement, renderer and readiness checklist.
    The supervisor edition and full-length manuscript remain historical checkpoints at their
    original paths. The publication document checks depend on those sources and original figures;

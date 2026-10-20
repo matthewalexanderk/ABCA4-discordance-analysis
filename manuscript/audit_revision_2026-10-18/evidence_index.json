@@ -54,6 +54,11 @@
     "publication/provenance_handoff.md": {
       "sha256": "a55ea6b61a3cebe23b5718fd70a99ccefeaf04c896d905a1c1ef3e4eee225cc3",
       "access": "existing private repository; no new public availability asserted"
+    },
+    "revision/results/report_robustness_2026_10_16/coverage_removed.csv": {
+      "sha256": "64420ebc392279db51baaa07eb9266f2243917dce5a76b676636998c925ed81a",
+      "access": "existing private repository; no new public availability asserted",
+      "locator": "Previously checked archived removed rows: all11 ECD1 unresolved entries are AM-only at184,205,229,230,241; no new count calculation in this editorial pass."
     }
   },
   "limits": [
