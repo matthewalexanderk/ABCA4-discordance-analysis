@@ -18,7 +18,7 @@
     "evidence_index_targets_checked": 14,
     "pdf": {
       "pages": 23,
-      "pdf_sha256": "0db7cad6b17767860f40b234ff08d08346198aeaef01b6341c0828b8211dde03",
+      "pdf_sha256": "714294939b54f3fc2ca43f59fd5451a47e8d0fa984ff7228857d9f423091ea76",
       "embedded_fonts": {
         "/AAAAAA+DejaVuSans": "/TrueType",
         "/AAAAAA+DejaVuSans-Bold": "/TrueType",
@@ -42,9 +42,9 @@
   "visual_review": {
     "date_local": "2026-10-21",
     "reviewer": "Editorial page review",
-    "scope": "Page8 of both rebuilt documents visually inspected. Every other rendered page is pixel-identical to the previously reviewed final version at950a6d8; prior full-page inspection is retained for unchanged pages. No scientific sign-off inferred.",
+    "scope": "Pages 1 and 8 of both rebuilt documents visually inspected. All other pages are pixel-identical to the previously reviewed version at 617783d; prior page inspection is retained for those pages. No scientific sign-off inferred.",
     "pdf": {
-      "artifact_sha256": "0db7cad6b17767860f40b234ff08d08346198aeaef01b6341c0828b8211dde03",
+      "artifact_sha256": "714294939b54f3fc2ca43f59fd5451a47e8d0fa984ff7228857d9f423091ea76",
       "page_count": 23,
       "pages_reviewed": [
         1,
@@ -73,10 +73,10 @@
       ],
       "all_pages_reviewed": true,
       "newly_inspected_pages": [
+        1,
         8
       ],
       "unchanged_pages_confirmed_by_pixel_comparison": [
-        1,
         2,
         3,
         4,
@@ -101,7 +101,7 @@
       ]
     },
     "word": {
-      "artifact_sha256": "ba53aae9425b865e1d1ad3ff466ef9fa1504d2f3f2ff3c972d46c5cb7fde1fd0",
+      "artifact_sha256": "e34f8f03cad4231d54c57d3f58c437ab059ccb09dbb8ab33de6ea7fc0f3b3af5",
       "page_count": 22,
       "pages_reviewed": [
         1,
@@ -129,10 +129,10 @@
       ],
       "all_pages_reviewed": true,
       "newly_inspected_pages": [
+        1,
         8
       ],
       "unchanged_pages_confirmed_by_pixel_comparison": [
-        1,
         2,
         3,
         4,
@@ -165,19 +165,19 @@
     "python-docx": "1.2.0"
   },
   "file_hashes": {
-    "ABCA4_arxiv_review.pdf": "0db7cad6b17767860f40b234ff08d08346198aeaef01b6341c0828b8211dde03",
-    "ABCA4_manuscript.md": "002aec7e6e1ca9d71518a849659513ea6127e0d9c005377ebda051ea06589286",
-    "ABCA4_manuscript_and_supplement.docx": "ba53aae9425b865e1d1ad3ff466ef9fa1504d2f3f2ff3c972d46c5cb7fde1fd0",
+    "ABCA4_arxiv_review.pdf": "714294939b54f3fc2ca43f59fd5451a47e8d0fa984ff7228857d9f423091ea76",
+    "ABCA4_manuscript.md": "d108fe283b5caa574405f6ef7aaf99581d76aded675eae148308f15f8e94a32b",
+    "ABCA4_manuscript_and_supplement.docx": "e34f8f03cad4231d54c57d3f58c437ab059ccb09dbb8ab33de6ea7fc0f3b3af5",
     "ABCA4_supplement.md": "d4c44426a0b3f232002473673704efac6e63757becc8883885b8bd68e10623ec",
     "README.md": "fd54bbe69c2b61b6d2cd2d1c2dcc45935cd123a8ccbcdc7b6ef6ad0cbe455de2",
     "action_status.json": "d0232a13e29d5c82108817a696a7320fd68117930d26333ba0c9c3d6c1318334",
-    "arxiv_metadata.json": "5963edc85c9d8ec75f6aba0d85c4fe9e28b7b174e59289ed4c727a1e07840455",
+    "arxiv_metadata.json": "9cd38da9b6beceed68eeeb289abfdcb54098b162c7d09ec72a8200da0dc685f4",
     "build_arxiv_pdf.py": "617f2921fdf18c93de411d7468ffe9e0dee42fe6cb7a15eb496b2b103951264c",
     "build_claim_registry.py": "1931547a3fac92c4583bd98969b602d56973141b20abec21326af84f750d3915",
     "build_word.py": "9d313e820ef600009848dac168e5666cb3c84d11b1907a6fe3fc9f7336c7a9be",
     "checkpoint_hashes.json": "fb2d9ee7458deda4370ae7ca1bd37e62a7170d91e88b815ab63aa833e1871ef1",
     "citation_followup.json": "a1f134c4412af3fafb41b91c5fbc96385661f4588af8fc0b7a87aa6b251b9206",
-    "claims.csv": "c18fb60723b7cf88786a933d05e66f53c600df10e99f601af7a22edb9f424c2c",
+    "claims.csv": "4a765023561eb319cd052a6499fce5371271ff21336d6b420f1a2fc0a3da99e0",
     "dome_summary_table.md": "7ce7007574f84f1c558856f04337367b929c96ccc0aafd7d739f325a17d5e45d",
     "evidence_index.json": "aec85c4c33aa80fdac6dea29f4221074fa78cee6637ea41379a1289ae2e00993",
     "export_figures.py": "5ce358f5ae4b152cfc8e06cc8652e4408cbf6d2f8fac350909d82877437cc5f3",
@@ -201,7 +201,7 @@
     "summarise_fit_records.py": "335f8ae841be28b8da0c2f532a502d407f96326b8509f0e72fe5c0c69a916629",
     "test_review_ledger.py": "025d254299522ad96d2e74165d0b2ac98d4a4c195d30182e6f4d128a1cd2c2cf",
     "verify_revision.py": "c039c1188fb280172725a8807514230221f795d8b32dc00c5ebb86e77f4c8dd7",
-    "word_manifest.json": "a6da3d63b7a0a8061d21845a12c7dc48af6f7b3b992b66f49b61ac4817ba34c6"
+    "word_manifest.json": "25647a658c5535dbcf368411f22da21e5f4578d7b8679c8ff96e8a93d9424306"
   },
   "limits": [
     "No complete primary-search refit or independent validation",
