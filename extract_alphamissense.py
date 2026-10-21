@@ -2,7 +2,7 @@
 """Cut the ABCA4 rows out of DeepMind's proteome-wide AlphaMissense release.
 
 AlphaMissense scores come from `AlphaMissense_aa_substitutions.tsv` (Cheng et al. 2023,
-released on Zenodo), on the supervisor's instruction of 2026-09-28. That file is 6.3 GB, too
+released on Zenodo). That file is 6.3 GB, too
 big to track, so this script writes the 43,187 rows for ABCA4 (UniProt P78363) to a small file
 that is tracked. analysis_plan.md, "AlphaMissense source changed", has the record.
 

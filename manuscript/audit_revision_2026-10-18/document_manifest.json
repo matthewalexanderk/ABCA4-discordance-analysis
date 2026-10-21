@@ -11,14 +11,14 @@
     "dome_rows": 21,
     "feature_rows": 148,
     "human_review_statuses": {
-      "pending": 613
+      "pending": 618
     },
     "model_refits": 0,
     "submission_ready": false,
     "evidence_index_targets_checked": 14,
     "pdf": {
       "pages": 24,
-      "pdf_sha256": "4c57600676500978b0e460a2a9943688e122c70d57218f37019ca1348fb02bdf",
+      "pdf_sha256": "4ed8e93d5146d048e321205707659644dd4cc37d17dfd662c4bb0433648c5ed8",
       "embedded_fonts": {
         "/AAAAAA+DejaVuSans": "/TrueType",
         "/AAAAAA+DejaVuSans-Bold": "/TrueType",
@@ -42,9 +42,9 @@
   "visual_review": {
     "date_local": "2026-10-21",
     "reviewer": "assistant",
-    "scope": "Layout review of every page of both outputs at reduced resolution (contact sheets): text flow, table borders and splits, figure placement, captions, line numbers and reference list. The Word file was rendered with headless LibreOffice, which may paginate differently from Microsoft Word. Not human scientific sign-off or accessibility certification.",
+    "scope": "Every page of both outputs was inspected at reduced resolution after the batch 2b rebuild. After a one-line label edit, page text was compared with that inspected render: only PDF page 2 and Word pages 1-2 changed, and these were re-inspected; the other pages are textually identical to the inspected versions. Word rendered with headless LibreOffice. Not human scientific sign-off or accessibility certification.",
     "pdf": {
-      "artifact_sha256": "4c57600676500978b0e460a2a9943688e122c70d57218f37019ca1348fb02bdf",
+      "artifact_sha256": "4ed8e93d5146d048e321205707659644dd4cc37d17dfd662c4bb0433648c5ed8",
       "page_count": 24,
       "pages_reviewed": [
         1,
@@ -76,7 +76,7 @@
       "notes": "The overall Table 2 caption falls at the foot of page 5, with Tables 2A and 2B on page 6."
     },
     "word": {
-      "artifact_sha256": "a79f05221b24ebf060a6bb34721967b697cfbe0b1fe9dfadceaf0b703accb15e",
+      "artifact_sha256": "210d7b5c14c75f89c9885280e0468174d9118d207a3d5af8e3697f4028a7c798",
       "page_count": 22,
       "pages_reviewed": [
         1,
@@ -115,21 +115,21 @@
     "python-docx": "1.2.0"
   },
   "file_hashes": {
-    "ABCA4_arxiv_review.pdf": "4c57600676500978b0e460a2a9943688e122c70d57218f37019ca1348fb02bdf",
-    "ABCA4_manuscript.md": "c5256a0c2df49ff637b6e168adc6a96197db75337e20382a4c9bba47e42410d4",
-    "ABCA4_manuscript_and_supplement.docx": "a79f05221b24ebf060a6bb34721967b697cfbe0b1fe9dfadceaf0b703accb15e",
-    "ABCA4_supplement.md": "d4c44426a0b3f232002473673704efac6e63757becc8883885b8bd68e10623ec",
-    "README.md": "fd54bbe69c2b61b6d2cd2d1c2dcc45935cd123a8ccbcdc7b6ef6ad0cbe455de2",
+    "ABCA4_arxiv_review.pdf": "4ed8e93d5146d048e321205707659644dd4cc37d17dfd662c4bb0433648c5ed8",
+    "ABCA4_manuscript.md": "d30552da1ef8c1066b196a3def199a5837cc0c8b22f58a2a5104e9011967360f",
+    "ABCA4_manuscript_and_supplement.docx": "210d7b5c14c75f89c9885280e0468174d9118d207a3d5af8e3697f4028a7c798",
+    "ABCA4_supplement.md": "5aa0063e3700ee9cbe288545b7a28fc69b538be9ed8a98fb3fcbb8da81104721",
+    "README.md": "ac0f3475f701649542819bb1552226f40d0c18f8a8351ff2736b80266ce6e2fa",
     "action_status.json": "d0232a13e29d5c82108817a696a7320fd68117930d26333ba0c9c3d6c1318334",
-    "arxiv_metadata.json": "ad2e2dc0cbe849149b917238395cea0ff6d165b1b1665c26056ea287d5a2c215",
+    "arxiv_metadata.json": "8861fd460e0e5870d4b056a9ef54e3f3d68d5f7a55ce88a233baad8e5fe749c7",
     "build_arxiv_pdf.py": "617f2921fdf18c93de411d7468ffe9e0dee42fe6cb7a15eb496b2b103951264c",
     "build_claim_registry.py": "1931547a3fac92c4583bd98969b602d56973141b20abec21326af84f750d3915",
     "build_word.py": "c084f8786cda6e27531a07fc9b8a0e0eac35cd44dd3247e578b004cf89bd0edb",
     "checkpoint_hashes.json": "fb2d9ee7458deda4370ae7ca1bd37e62a7170d91e88b815ab63aa833e1871ef1",
     "citation_followup.json": "a1f134c4412af3fafb41b91c5fbc96385661f4588af8fc0b7a87aa6b251b9206",
-    "claims.csv": "46ef2aba7c98f14420723da7e7e6b73c430a21f1fd9a64fb216a6fa4926db474",
+    "claims.csv": "59131606c125072ea27810eebc8e9c46ecf3e6b8b7214603b5337a2751cbfd61",
     "dome_summary_table.md": "7ce7007574f84f1c558856f04337367b929c96ccc0aafd7d739f325a17d5e45d",
-    "evidence_index.json": "aec85c4c33aa80fdac6dea29f4221074fa78cee6637ea41379a1289ae2e00993",
+    "evidence_index.json": "355531ba7bd19b12c33f13cc6c98f6e6e79deecfb94260217795b64692f175a5",
     "export_figures.py": "5ce358f5ae4b152cfc8e06cc8652e4408cbf6d2f8fac350909d82877437cc5f3",
     "feature_dictionary.csv": "7e78f551abcac3032f6420d6354e0337852b955b97d5ae7f549711dfefba8dd5",
     "figure1_data.csv": "78b94020b3c3bb12c7b1a16ebd50b0e0048a0c55306dcb6933556213bd86fadd",
@@ -151,7 +151,7 @@
     "summarise_fit_records.py": "335f8ae841be28b8da0c2f532a502d407f96326b8509f0e72fe5c0c69a916629",
     "test_review_ledger.py": "025d254299522ad96d2e74165d0b2ac98d4a4c195d30182e6f4d128a1cd2c2cf",
     "verify_revision.py": "11e7892e8ab774cfb05cb72dc193934d597014418a9e1ff61130788684d0ba09",
-    "word_manifest.json": "ef2f07694392d045aa5d925d610ddb2a3ac234c5b950b551eccc642c9655f517"
+    "word_manifest.json": "09f03acf6bc62d8030cd3405f38b92359692823fe8b35ace2ff9997f68f788d3"
   },
   "limits": [
     "No complete primary-search refit or independent validation",

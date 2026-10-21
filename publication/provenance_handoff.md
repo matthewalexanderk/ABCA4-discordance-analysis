@@ -16,6 +16,6 @@ The research notes' earlier candidate-tool mapping is a hypothesis to verify, no
 
 ## Suggested research-team handoff
 
-Provide these records in the repository or a permitted shared location. No message has been sent to the supervisor or any other person. Original source files and scripts are preferable to recollections. If a record cannot be recovered, explicitly record that limitation and narrow the relevant mechanistic or time-split claim rather than inventing a value.
+Provide these records in the repository or a permitted shared location. No message has been sent to anyone. Original source files and scripts are preferable to recollections. If a record cannot be recovered, explicitly record that limitation and narrow the relevant mechanistic or time-split claim rather than inventing a value.
 
 Reconstruct the mapping first, verify hashes and joins second, and only then amend the provenance inventory with a dated evidence pointer. Do not alter model features or rerun analyses to obtain a preferred result while resolving provenance.

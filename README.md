@@ -50,7 +50,7 @@ pathogenicity. Five-fold position-grouped nested validation and the original ana
    [`revision/robustness_results_2026-10-16.md`](revision/robustness_results_2026-10-16.md).
 5. **Manuscript.** [`manuscript/audit_revision_2026-10-18/`](manuscript/audit_revision_2026-10-18/)
    holds the current journal-neutral article, supplement, renderer and readiness checklist.
-   The supervisor edition and full-length manuscript remain historical checkpoints at their
+   The 17 October 2026 edition and full-length manuscript remain historical checkpoints at their
    original paths. The publication document checks depend on those sources and original figures;
    see the [manuscript map](manuscript/README.md) before moving or removing any of them.
 
@@ -104,7 +104,7 @@ Every input is in `inputs/`, once.
 
 | File | What it holds |
 |---|---|
-| `ABCA4_mutations_annotated_with_features.csv` | 3,915 ABCA4 missense variants with their clinical significance, source and 132 numeric features. Curated by the project supervisor. |
+| `ABCA4_mutations_annotated_with_features.csv` | 3,915 ABCA4 missense variants with their clinical significance, source and 132 numeric features. Curated table supplied for this project. |
 | `ABCA4_mutations_annotated_with_features_domains_mtr3d.csv` | The same table with domain and MTR3D-AF2 features appended; an intermediate step, built by `add_domain_mtr3d_features.py` and used as the input to `add_structure_features.py` |
 | `ABCA4_mutations_annotated_with_features_domains_mtr3d_structure.csv` | The same table with domain, MTR3D-AF2 and cryo-EM structure features appended; read by the main analysis |
 | `AlphaMissense_aa_substitutions_P78363.tsv` | AlphaMissense scores for ABCA4, cut from DeepMind's release by `extract_alphamissense.py` |

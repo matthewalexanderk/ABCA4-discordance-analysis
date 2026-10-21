@@ -46,7 +46,7 @@ The installed scientific-writing, statistical-analysis, citation-management, sci
 
 ## Editorial revision, 19 October 2026
 
-The current edition remains at this path on the editorial revision branch; commit `75f7750` preserves its prior state. Source repairs qualify the external specificity example, identify the pinned VESM viewer transformation, clarify atomic-model coverage and restore the archived all-11 unresolved ECD1 pointer. The new related-work paragraph is explicitly a draft for supervisor approval. Broader reframing, the proposed eligibility sentence, original-record recovery, optional analyses and human sign-off remain deferred.
+The current edition remains at this path on the editorial revision branch; commit `75f7750` preserves its prior state. Source repairs qualify the external specificity example, identify the pinned VESM viewer transformation, clarify atomic-model coverage and restore the archived all-11 unresolved ECD1 pointer. The new related-work paragraph is explicitly marked as a draft. Broader reframing, the proposed eligibility sentence, original-record recovery, optional analyses and human sign-off remain deferred.
 
 The same Markdown pair builds the combined PDF and editable Word document. `build_word.py` is the retained Word recipe; it checks paragraph/table transcription and records source, builder and output hashes in `word_manifest.json`. Use the bundled document runtime. Preserve the earlier Word export as a checkpoint.
 
