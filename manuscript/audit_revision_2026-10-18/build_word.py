@@ -21,6 +21,11 @@ def main():
     sec.page_width=Inches(8.27); sec.page_height=Inches(11.69)
     sec.top_margin=sec.bottom_margin=Inches(.75)
     sec.left_margin=sec.right_margin=Inches(.7)
+    # Continuous line numbers, which the journal recommends for review.
+    numbering=OxmlElement('w:lnNumType');numbering.set(qn('w:countBy'),'1')
+    numbering.set(qn('w:restart'),'continuous')
+    # The schema orders lnNumType after the page margins in sectPr.
+    sec._sectPr.find(qn('w:pgMar')).addnext(numbering)
     width=6.87
     for name in ['Normal','Title','Heading 1','Heading 2','Heading 3','Caption']:
      s=doc.styles[name];s.font.name='Cambria';s.font.color.rgb=RGBColor(0,0,0)
@@ -51,7 +56,8 @@ def main():
        r=p.add_run(token[2:-2]);r.bold=True
       elif token.startswith('`'):
        r=p.add_run(token[1:-1]);r.font.name='Consolas';r.font.size=Pt(9)
-      elif token.startswith('['):
+      elif re.fullmatch(r'\[([^\]]+)\]\(([^\)]+)\)',token):
+       # Markdown links only; numbered citations such as [1] stay plain text.
        m=re.match(r'\[([^\]]+)\]\(([^\)]+)\)',token)
        link=OxmlElement('w:hyperlink');link.set(qn('r:id'),p.part.relate_to(m[2],RT.HYPERLINK,is_external=True))
        run=OxmlElement('w:r');value=OxmlElement('w:t');value.text=m[1];run.append(value);link.append(run);p._p.append(link)
@@ -75,9 +81,15 @@ def main():
       for ci,(cell,value) in enumerate(zip(cells,row)):
        cell.width=Inches(widths[ci]);cell.vertical_alignment=WD_CELL_VERTICAL_ALIGNMENT.CENTER
        pr=cell._tc.get_or_add_tcPr()
+       # Human Mutation forbids vertical rules: draw only horizontal rules
+       # above and below the header row and below the last row.
        borders=OxmlElement('w:tcBorders')
+       edges=(['top','bottom'] if ri==0 else [])+(['bottom'] if ri==len(rows)-1 else [])
        for edge in ['top','left','bottom','right']:
-        el=OxmlElement('w:'+edge);el.set(qn('w:val'),'single');el.set(qn('w:sz'),'4');el.set(qn('w:color'),'D9D9D9');borders.append(el)
+        el=OxmlElement('w:'+edge)
+        if edge in edges:el.set(qn('w:val'),'single');el.set(qn('w:sz'),'6');el.set(qn('w:color'),'000000')
+        else:el.set(qn('w:val'),'nil')
+        borders.append(el)
        pr.append(borders)
        margins=OxmlElement('w:tcMar')
        for edge,v in [('top',65),('bottom',65),('left',75),('right',75)]:
