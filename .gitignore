@@ -26,3 +26,11 @@ literature/papers/
 # Local citation-review evidence, presentation checkpoints and housekeeping records.
 # These are preserved locally, not distributed with the repository.
 /local_review/
+
+# Written when the README reproduction commands run; regenerated, not committed.
+/report_combined/
+/verification_output/
+
+# Presentation decks are kept locally by their author, not in the repository.
+*.pptx
+~$*

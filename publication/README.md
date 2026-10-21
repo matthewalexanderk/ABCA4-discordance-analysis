@@ -20,7 +20,7 @@ PR #1 was merged into master at `17b82cb5b4a70cc0a95d604fe236f4cfb69ee29d` after
 
 Please supply the original clinical/source export with stable accessions, true export/freeze date, classification/reassessment dates, review status and source-precedence rules; the original feature-generation scripts or job exports (especially DDMut); and the authorship, funding, competing-interest, ethics and data-permission details listed in `author_details_template.json`. Dates and generator settings cannot be recovered from a column name, bibliography, file modification time or fitted coefficient.
 
-A target journal has not been chosen. Journal-specific formatting, declarations and a public archival release remain open. The current manuscript is an exploratory research draft and does not establish clinical correctness, predictor mechanism or independent validation.
+The target journal is Human Mutation. Its formatting, declarations and a public archival release remain open. The current manuscript is an exploratory research draft and does not establish clinical correctness, predictor mechanism or independent validation.
 
 ## Full primary refit
 

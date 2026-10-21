@@ -1,0 +1,8 @@
+# Document build and check tools for this edition (build_arxiv_pdf.py, build_word.py,
+# verify_revision.py --pdf, refresh_document_manifest.py), tested with Python 3.12.14.
+# Versions are those recorded in document_manifest.json. Not needed for the analysis.
+reportlab==4.4.9
+pdfplumber==0.11.9
+pypdf==6.10.0
+Pillow==12.3.0
+python-docx==1.2.0

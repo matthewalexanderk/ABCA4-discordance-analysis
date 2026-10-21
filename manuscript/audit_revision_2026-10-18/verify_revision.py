@@ -16,6 +16,19 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def local_paper_renames():
+    """Map old local paper file names to current ones.
+
+    literature/papers/filename_map.json is a local, untracked record of
+    the renaming; without it the original names are used unchanged.
+    """
+    record = ROOT/'literature/papers/filename_map.json'
+    if not record.is_file():
+        return {}
+    files = json.loads(record.read_text())['files']
+    return {f['old_filename']: f['new_filename'] for f in files}
+
+
 def tables(text):
     return re.findall(r'(?m)^\| .*?(?:\n\| .*?)*$', text)
 
@@ -82,10 +95,15 @@ def verify(pdf=False, manifest=False):
     for path, item in evidence['paths'].items():
         assert sha(ROOT/path) == item['sha256'], ('Evidence index target changed', path)
     sources = json.loads((HERE/'sources.json').read_text())['sources']
+    renamed = local_paper_renames()
     for source in sources:
         path = source.get('private_local_path', '')
         if path.startswith('literature/papers/') and source.get('sha256'):
-            assert sha(ROOT/path) == source['sha256'], ('Local source changed', path)
+            # sources.json keeps the file names used when each source was
+            # checked; the local papers were later renamed without changing
+            # their bytes, so resolve the old name before hashing.
+            current = ROOT/'literature/papers'/renamed.get(Path(path).name, Path(path).name)
+            assert sha(current) == source['sha256'], ('Local source changed', path)
     record = {'protected_hashes_checked': len(protected), 'result_tables_unchanged': 8,
               'dome_rows': 21, 'feature_rows': 148, 'human_review_statuses': counts,
               'model_refits': 0, 'submission_ready': False}

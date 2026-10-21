@@ -63,7 +63,7 @@ pathogenicity. Five-fold position-grouped nested validation and the original ana
 | `ABCA4_discordance_analysis_penalised.ipynb` | Penalised regression on all candidates, without the subset search | `results_penalised/` | `report_penalised/` |
 | `ABCA4_discordance_analysis_vesm.ipynb` | VESM in place of ESM1b, 133 candidates | `results_vesm/` | `report_vesm/` |
 | `ABCA4_discordance_analysis_vesm_extended.ipynb` | VESM in place of ESM1b, 148 candidates | `results_vesm_extended/` | `report_vesm_extended/` |
-| — (see `analysis_plan.md`, 2026-10-12) | VESM at −6.72, matched to ESM1b's pathogenic-call rate, 133 candidates | `results_vesm_ratematched/` | `report_vesm_ratematched/` |
+| — (not in the repository; see below) | VESM at −6.72, matched to ESM1b's pathogenic-call rate, 133 candidates | `results_vesm_ratematched/` | `report_vesm_ratematched/` |
 | `ABCA4_ecd1_followup.ipynb` | Original standalone ECD1 follow-up, now included in the combined notebook | — | `report_ecd1_followup/` |
 
 The main cohort is 237 discordant variants at 190 residue positions: 40 AlphaMissense-only and
@@ -71,19 +71,26 @@ The main cohort is 237 discordant variants at 190 residue positions: 40 AlphaMis
 nested cross-validation grouped by residue position. VESM has no published cutoff on its raw
 score, so it is called pathogenic at −8.389, where its authors' released calibration reaches 0.5.
 
+The rate-matched VESM run came from a version of the VESM notebook with the cutoff set to
+−6.72 that was never committed. `results_vesm_ratematched/RUN_MANIFEST.json` records that
+notebook's SHA-256 and code hash, which match no committed notebook, so the saved fits and
+tables can be checked but the run cannot be re-executed from this repository.
+
 ## Reproducing
 
 From the repository root, with Python 3.12.11:
 
 ```bash
 python -m pip install -r requirements.txt
+python -m ipykernel install --user --name abca4-repro
 python verification/verify_combined.py
 python revision/run_robustness.py
 ```
 
-The first command re-executes the combined notebook from the saved fits. The second runs the
-robustness revision; it refuses to overwrite existing output folders. Both run in GitHub Actions
-(`.github/workflows/`). Preserve the frozen analysis notebooks and saved results. For a complete primary refit, use an
+The first two commands install the pinned environment and register the `abca4-repro` kernel
+that the verifier runs the notebook with. `verify_combined.py` re-executes the combined
+notebook from the saved fits, and `run_robustness.py` runs the robustness revision; it
+refuses to overwrite existing output folders. Both run in GitHub Actions (`.github/workflows/`). Preserve the frozen analysis notebooks and saved results. For a complete primary refit, use an
 isolated working copy and the [refit plan](publication/primary_refit_plan.md); do not execute or
 overwrite the installed checkpoints in place. The notebook switch `RECOMPUTE_MODELS = True`
 requests model fitting; by default saved fits are checked against their hashes and reused.
@@ -98,6 +105,7 @@ Every input is in `inputs/`, once.
 | File | What it holds |
 |---|---|
 | `ABCA4_mutations_annotated_with_features.csv` | 3,915 ABCA4 missense variants with their clinical significance, source and 132 numeric features. Curated by the project supervisor. |
+| `ABCA4_mutations_annotated_with_features_domains_mtr3d.csv` | The same table with domain and MTR3D-AF2 features appended; an intermediate step, built by `add_domain_mtr3d_features.py` and used as the input to `add_structure_features.py` |
 | `ABCA4_mutations_annotated_with_features_domains_mtr3d_structure.csv` | The same table with domain, MTR3D-AF2 and cryo-EM structure features appended; read by the main analysis |
 | `AlphaMissense_aa_substitutions_P78363.tsv` | AlphaMissense scores for ABCA4, cut from DeepMind's release by `extract_alphamissense.py` |
 | `ESM1b-P78363.csv` | ESM1b scores for ABCA4 |
