@@ -3288,6 +3288,10 @@ The user authorised a bounded editorial revision on a branch from commit 75f7750
 
 Support changes document report regeneration accurately, check explicit DOME wording, preserve the human-review ledger, and provide a checked manifest-refresh procedure and retained Word build recipe. PDF and Word derivatives use the same Markdown sources and require rendered-page review. No models are refitted, notebooks executed, or new outcome/reference-label calculations performed. Original clinical/descriptor provenance, author facts, venue, optional analyses and human claim sign-off remain outside this revision. Historical entries and declared parameters are unchanged. Final diffs, checks and proposed commit wording are presented for approval; no commit or push is authorised by this entry.
 
+## 2026-10-21 — Label-free regional call rates (descriptive, post hoc)
+
+Reviewers of the manuscript asked whether the higher AlphaMissense-only share in ECD1 among selected discordant variants reflects each predictor's overall calling rate in that region. Before any calculation, the following descriptive check is specified. `revision/regional_call_rates.py` enumerates all ABCA4 missense substitutions scored by both predictors in the tracked score files, and calls them at the study's fixed cutoffs (AlphaMissense ≥0.564; ESM1b ≤−7.5). For all residues, ECD1 (43–646), its halves (43–344, 345–646) and the rest of the protein, it reports each predictor's pathogenic-call rate, agreement, both discordance directions and the AlphaMissense-only share of discordant substitutions. It reads no clinical table, reference label or source field and fits no model. The regions were defined after exploring these data, so the results are post hoc and descriptive. They concern possible substitutions, not observed variants, and do not estimate clinical accuracy. The results will be reported in the manuscript whatever they show. A labelled-variant version is not part of this entry.
+
 ## Declared parameters
 
 Machine-readable. `test_equivalence.py` parses this block on every run and compares it

@@ -1,0 +1,19 @@
+{
+  "scope": "Label-free enumeration of scored ABCA4 missense substitutions; no clinical table, labels or sources read",
+  "inputs": {
+    "inputs/AlphaMissense_aa_substitutions_P78363.tsv": "5b8b3c2d02037713d387d82a0e7af002ee6414f199bd7eebc059161f4eeab8de",
+    "inputs/ESM1b-P78363.csv": "09b041eea9e835fe7b80cb1278f36bbdab542a030645d26688c1ac1de46e2bc7"
+  },
+  "script_sha256": "8c73340cd29325c5b8e1332e3324d0fa08f4ada7d9a58d66bf76ee9379eb68ef",
+  "rows_read": {
+    "alphamissense": 43187,
+    "esm1b": 45460
+  },
+  "substitutions_joined": 43187,
+  "cutoffs": {
+    "alphamissense_min": 0.564,
+    "esm1b_max": -7.5
+  },
+  "python": "3.12.11",
+  "pandas": "3.0.5"
+}
