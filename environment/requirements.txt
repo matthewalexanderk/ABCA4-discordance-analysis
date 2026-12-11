@@ -1,0 +1,14 @@
+# Direct dependencies of the analysis, at the versions the results were produced with.
+# Install with the full macOS freeze as constraints so that every transitive package matches:
+#   python3.12 -m venv .venv && .venv/bin/pip install -r environment/requirements.txt -c environment/freeze-macos.txt
+numpy==2.5.3
+pandas==3.0.5
+scikit-learn==1.9.1
+scipy==1.18.1
+statsmodels==0.15.0
+joblib==1.6.0
+threadpoolctl==3.7.0
+matplotlib==3.11.2
+seaborn==0.13.2
+shap==0.52.0
+biopython==1.87

@@ -1,0 +1,6 @@
+,fold,n_test,n_test_positive,not_evaluable,reason,chosen_C,n_after_constant,n_after_corr,n_after_vif,n_nonzero,empty_model,inner_folds,auc,ap
+0,0,48,8,False,,0.01,132,67,58,1,False,5,0.8,0.4166666666666667
+1,1,48,8,False,,0.03,131,68,57,3,False,5,0.978125,0.9105519480519482
+2,2,47,8,False,,0.01,132,67,57,2,False,5,0.8349358974358975,0.42960992907801415
+3,3,47,8,False,,0.03,132,66,57,4,False,5,0.8685897435897436,0.5180819180819181
+4,4,47,8,False,,0.03,132,68,60,4,False,5,0.7403846153846153,0.6991986736667588

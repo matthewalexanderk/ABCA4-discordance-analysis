@@ -1,0 +1,4 @@
+am_score,Benign,Pathogenic
+below 0.34,54,191
+0.34 to 0.564,5,116
+0.564 or above,1,538

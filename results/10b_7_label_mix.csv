@@ -1,0 +1,4 @@
+direction,Benign,Pathogenic,Benign share,Pathogenic share
+AM-only,0,40,0.0,1.0
+ESM1b-only,9,188,0.04568527918781726,0.9543147208121827
+cohort,9,228,0.0379746835443038,0.9620253164556962

@@ -1,0 +1,4 @@
+index,variant,position,group,label,ECD1,in_concordant_cohort,in_discordant_cohort,p_concordant_model,p_discordant_model
+570,C230S,230,AlphaMissense only,Pathogenic,1,False,True,0.783,0.817
+859,Q957R,957,ESM1b only,Pathogenic,0,False,True,0.562,0.183
+774,F755L,755,both tools call pathogenic,Pathogenic,0,True,False,0.874,0.342

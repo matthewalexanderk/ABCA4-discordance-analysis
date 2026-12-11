@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it using the metadata in this file."
+title: "ABCA4 missense variants: what is associated with which tool calls a variant pathogenic (AlphaMissense and ESM1b)"
+type: software
+authors:
+  - family-names: Kabiotis
+    given-names: "Matthew A."
+repository-code: "https://github.com/matthewalexanderk/ABCA4-discordance-analysis"
+abstract: >-
+  Analysis code and result tables for an exploratory study of ABCA4 missense variants on which AlphaMissense and ESM1b
+  agree or disagree. A concordant model (both tools call pathogenic versus neither) and a discordant model
+  (AlphaMissense only versus ESM1b only) are fitted with nested, position-grouped cross-validation. The analysis
+  cannot say which tool is correct.
+keywords:
+  - ABCA4
+  - AlphaMissense
+  - ESM1b
+  - variant effect prediction
+  - Stargardt disease

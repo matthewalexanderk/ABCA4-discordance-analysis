@@ -1,0 +1,5 @@
+# Extra packages to edit and execute the end-to-end notebook (not needed to run the scripts).
+ipykernel==7.3.0
+nbformat==5.11.1
+jupytext==1.19.5
+nbconvert==7.17.2

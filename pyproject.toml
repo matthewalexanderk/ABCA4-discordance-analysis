@@ -1,0 +1,21 @@
+# Tooling configuration only; the analysis environment is recorded in environment/requirements.txt.
+[tool.ruff]
+# PEP 8: lines of at most 79 characters.
+line-length = 79
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "D"]
+ignore = ["D203", "D213"]  # keep one docstring style (PEP 257)
+
+[tool.ruff.lint.pycodestyle]
+# PEP 8: comments and docstrings are limited to 72 characters.
+max-doc-length = 72
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+"notebooks/*" = ["D100"]  # a notebook is not a module
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

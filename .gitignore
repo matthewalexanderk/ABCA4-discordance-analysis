@@ -1,0 +1,24 @@
+# macOS / Google Drive
+.DS_Store
+.Spotlight-V100
+.Trashes
+Icon?
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# New data pipeline: large raw downloads stay out of git (the manifest records their URL and hash);
+# the small manual ESM1b export has no scripted source, so it is kept.
+data/raw/*
+!data/raw/esm1b_hf_export/
+
+# Local-only files: presentations
+*.pptx
+!data/raw/uniprot_P78363/
+
+# joblib cache of transformer fits written by the notebook (large, regenerable)
+results/cache/

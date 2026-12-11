@@ -1,0 +1,19 @@
+grid,am_cutoff,am_basis,esm_cutoff,esm_basis,developer_pair,n_both,n_neither,n_am_only,n_esm_only
+calibrated,0.564,"developer, 90% precision",-7.5,"developer, TPR 81% TNR 82%",True,499,169,40,197
+calibrated,0.564,"developer, 90% precision",-10.7,ClinGen Supporting pathogenic,False,334,306,205,60
+calibrated,0.564,"developer, 90% precision",-12.2,ClinGen Moderate pathogenic,False,214,345,325,21
+calibrated,0.792,ClinGen Supporting pathogenic,-7.5,"developer, TPR 81% TNR 82%",False,354,192,17,342
+calibrated,0.792,ClinGen Supporting pathogenic,-10.7,ClinGen Supporting pathogenic,False,265,405,106,129
+calibrated,0.792,ClinGen Supporting pathogenic,-12.2,ClinGen Moderate pathogenic,False,177,476,194,58
+calibrated,0.906,ClinGen Moderate pathogenic,-7.5,"developer, TPR 81% TNR 82%",False,226,205,4,470
+calibrated,0.906,ClinGen Moderate pathogenic,-10.7,ClinGen Supporting pathogenic,False,185,466,45,209
+calibrated,0.906,ClinGen Moderate pathogenic,-12.2,ClinGen Moderate pathogenic,False,128,568,102,107
+round_number,0.34,"developer, lower ambiguity bound",-6.0,round number,False,625,114,35,131
+round_number,0.34,"developer, lower ambiguity bound",-7.5,"developer, TPR 81% TNR 82%",False,605,154,55,91
+round_number,0.34,"developer, lower ambiguity bound",-9.0,round number,False,541,186,119,59
+round_number,0.564,"developer, 90% precision",-6.0,round number,False,509,119,30,247
+round_number,0.564,"developer, 90% precision",-7.5,"developer, TPR 81% TNR 82%",True,499,169,40,197
+round_number,0.564,"developer, 90% precision",-9.0,round number,False,460,226,79,140
+round_number,0.8,round number near ClinGen Supporting 0.792,-6.0,round number,False,350,138,11,406
+round_number,0.8,round number near ClinGen Supporting 0.792,-7.5,"developer, TPR 81% TNR 82%",False,344,192,17,352
+round_number,0.8,round number near ClinGen Supporting 0.792,-9.0,round number,False,322,266,39,278

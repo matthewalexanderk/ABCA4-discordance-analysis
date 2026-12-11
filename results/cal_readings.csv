@@ -1,0 +1,7 @@
+run,reading,value,limit,met
+"primary (0.564, -7.5)",R1 domain alone within fold spread,0.006554487179487256,0.08852633583483069,True
+"primary (0.564, -7.5)",R2 position only within fold spread,0.0009695512820513397,0.08852633583483069,True
+"primary (0.564, -7.5)",R3 ECD1 share AM-only > ESM1b-only,0.875,0.17258883248730963,True
+"refit (0.792, -10.7)",R1 domain alone within fold spread,0.13668688102021442,0.09975176184024918,False
+"refit (0.792, -10.7)",R2 position only within fold spread,0.22036083669417006,0.09975176184024918,False
+"refit (0.792, -10.7)",R3 ECD1 share AM-only > ESM1b-only,0.42452830188679247,0.10852713178294573,True

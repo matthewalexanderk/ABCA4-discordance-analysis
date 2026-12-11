@@ -1,0 +1,141 @@
+feature,proposed_group,what_it_is,note
+Covalent,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+VDWClash,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+VDW,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+Proximal,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+Hbond,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+WeakHbond,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+Ionic,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+Aromatic,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+Hydrophobic,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+Carbonyl,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+Polar,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+WeakPolar,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+PI-PI,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+Carbon-PI,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+Cation-PI,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+Donor-PI,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+MetalSulphur-PI,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+Amide-Amide,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+Amide-Ring,Structure-based,interatomic contact count,from the name only; descriptor source not documented locally
+d_Covalent,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_VDWClash,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_VDW,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_Proximal,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_Hbond,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_WeakHbond,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_Ionic,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_Aromatic,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_Hydrophobic,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_Carbonyl,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_Polar,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_WeakPolar,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_PI-PI,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_Carbon-PI,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_Cation-PI,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_Donor-PI,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_MetalSulphur-PI,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_Amide-Amide,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+d_Amide-Ring,Structure-based,interatomic contact count change (d_ prefix),from the name only; descriptor source not documented locally
+Hydro,Structure-based,residue property count (not residue position),from the name only; descriptor source not documented locally
+Pos,Structure-based,residue property count (not residue position),from the name only; descriptor source not documented locally
+Neg,Structure-based,residue property count (not residue position),from the name only; descriptor source not documented locally
+Acc,Structure-based,residue property count (not residue position),from the name only; descriptor source not documented locally
+Don,Structure-based,residue property count (not residue position),from the name only; descriptor source not documented locally
+Aro,Structure-based,residue property count (not residue position),from the name only; descriptor source not documented locally
+Sul,Structure-based,residue property count (not residue position),from the name only; descriptor source not documented locally
+Neutral,Structure-based,residue property count (not residue position),from the name only; descriptor source not documented locally
+HH:12.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:12.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP_12_00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:11.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:11.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:11.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:11.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:11.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:11.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:10.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:10.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:10.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:10.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:10.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:10.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:9.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:9.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:9.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:9.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:9.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:9.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:8.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:8.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:8.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:8.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:8.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:8.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:7.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:7.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:7.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:7.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:7.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:7.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:6.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:6.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:6.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:6.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:6.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:6.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:5.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:5.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:5.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:5.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:5.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:5.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:4.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:4.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:4.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:4.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:4.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:4.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:3.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:3.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:3.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:3.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:3.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:3.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:2.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:2.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:2.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:2.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:2.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP:2.00,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HH:1.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+PP:1.50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+HP_1_50,Structure-based,pair-distance count (name suggests pharmacophore pair counts at a distance bin),from the name only; descriptor source not documented locally
+Envision_AA1_pI,Substitution and sequence properties,amino acid property or sequence-based predictor,from the name only; descriptor source not documented locally
+Envision_AA2_pI,Substitution and sequence properties,amino acid property or sequence-based predictor,from the name only; descriptor source not documented locally
+Envision_deltaPI,Substitution and sequence properties,amino acid property or sequence-based predictor,from the name only; descriptor source not documented locally
+Envision_AA1_weight,Substitution and sequence properties,amino acid property or sequence-based predictor,from the name only; descriptor source not documented locally
+Envision_AA2_weight,Substitution and sequence properties,amino acid property or sequence-based predictor,from the name only; descriptor source not documented locally
+Envision_deltaWeight,Substitution and sequence properties,amino acid property or sequence-based predictor,from the name only; descriptor source not documented locally
+Envision_AA1_volume,Substitution and sequence properties,amino acid property or sequence-based predictor,from the name only; descriptor source not documented locally
+Envision_AA2_volume,Substitution and sequence properties,amino acid property or sequence-based predictor,from the name only; descriptor source not documented locally
+Envision_deltavolume,Substitution and sequence properties,amino acid property or sequence-based predictor,from the name only; descriptor source not documented locally
+Envision_AA1_PSIC,Conservation,evolutionary conservation or substitution score,judgement call: PSIC is assumed conservation-based (name only; check Gray 2018)
+Envision_AA2_PSIC,Conservation,evolutionary conservation or substitution score,judgement call: as above
+Envision_delta_PSIC,Conservation,evolutionary conservation or substitution score,judgement call: as above
+Demask_matrix,Conservation,evolutionary conservation or substitution score,judgement call: substitution matrix learned from mutational scans; could sit in Substitution properties
+Demask_log2f_var,Conservation,evolutionary conservation or substitution score,judgement call: DeMaSk position-level score; conservation-type
+Demask_entropy,Conservation,evolutionary conservation or substitution score,judgement call: DeMaSk position entropy; conservation-type
+Consurf_score,Conservation,evolutionary conservation or substitution score,from the name only; descriptor source not documented locally
+MTR_score,Population constraint,missense tolerance from population variation,"judgement call: built from population variation (Silk 2019, not re-read here); alone in its family unless MTR3D-AF2 stays"
+IUPRED_score,Substitution and sequence properties,amino acid property or sequence-based predictor,judgement call: disorder predictor; assumed sequence-based
+ANCHOR_score,Substitution and sequence properties,amino acid property or sequence-based predictor,judgement call: disorder-binding predictor; assumed sequence-based
+DDmut_score,Structure-based,predicted stability change,"judgement call: stability change predicted from structure (Zhou 2023); alone, so placed with Structure-based"
+ECD1,Domain,domain indicator,from the name only; descriptor source not documented locally
+ECD2,Domain,domain indicator,from the name only; descriptor source not documented locally
+TMD,Domain,domain indicator,from the name only; descriptor source not documented locally
+NBD1,Domain,domain indicator,from the name only; descriptor source not documented locally
+NBD2,Domain,domain indicator,from the name only; descriptor source not documented locally
+RD1,Domain,domain indicator,from the name only; descriptor source not documented locally
+RD2,Domain,domain indicator,from the name only; descriptor source not documented locally
+MTR3D_AF2_14A,Population constraint,"MTR3D-AF2 score at 14 A (AlphaFold2 models, gnomAD-based variation)",not a PDB-derived feature

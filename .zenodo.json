@@ -1,0 +1,12 @@
+{
+  "upload_type": "software",
+  "title": "ABCA4 missense variants: what is associated with which tool calls a variant pathogenic (AlphaMissense and ESM1b)",
+  "creators": [
+    {"name": "Kabiotis, Matthew A."}
+  ],
+  "description": "Analysis code, derived data tables and result tables for an exploratory study of ABCA4 missense variants on which AlphaMissense and ESM1b agree or disagree. A concordant model (both tools call pathogenic versus neither) and a discordant model (AlphaMissense only versus ESM1b only) are fitted with nested cross-validation grouped by residue position. The analysis cannot say which tool is correct; findings are associations in fitted models, and the ECD1 pattern is exploratory, not confirmatory.",
+  "keywords": ["ABCA4", "AlphaMissense", "ESM1b", "variant effect prediction", "Stargardt disease"],
+  "related_identifiers": [
+    {"relation": "isDerivedFrom", "identifier": "10.5281/zenodo.10813168", "resource_type": "dataset", "scheme": "doi"}
+  ]
+}

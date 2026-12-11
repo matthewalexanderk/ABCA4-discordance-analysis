@@ -1,0 +1,723 @@
+type,start,end,description
+Chain,1,2273,Retinal-specific phospholipid-transporting ATPase ABCA4
+Topological domain,1,21,Cytoplasmic
+Transmembrane,22,42,Helical
+Topological domain,43,646,Extracellular
+Transmembrane,647,667,Helical
+Topological domain,668,699,Cytoplasmic
+Transmembrane,700,720,Helical
+Topological domain,721,730,Extracellular
+Transmembrane,731,751,Helical
+Topological domain,752,759,Cytoplasmic
+Transmembrane,760,780,Helical
+Topological domain,781,835,Extracellular
+Transmembrane,836,856,Helical
+Topological domain,857,1376,Cytoplasmic
+Transmembrane,1377,1397,Helical
+Topological domain,1398,1727,Extracellular
+Transmembrane,1728,1748,Helical
+Topological domain,1749,1759,Cytoplasmic
+Transmembrane,1760,1780,Helical
+Topological domain,1781,1792,Extracellular
+Transmembrane,1793,1813,Helical
+Topological domain,1814,1831,Cytoplasmic
+Transmembrane,1832,1852,Helical
+Topological domain,1853,1873,Extracellular
+Transmembrane,1874,1894,Helical
+Topological domain,1895,2273,Cytoplasmic
+Domain,929,1160,ABC transporter 1
+Domain,1938,2170,ABC transporter 2
+Region,891,911,Disordered
+Region,1284,1345,Disordered
+Region,2244,2249,Essential for ATP binding and ATPase activity
+Compositional bias,1331,1340,Pro residues
+Binding site,336,336,
+Binding site,338,338,
+Binding site,587,587,
+Binding site,653,653,
+Binding site,938,938,
+Binding site,966,966,
+Binding site,969,969,
+Binding site,970,970,
+Binding site,971,971,
+Binding site,1010,1010,
+Binding site,1054,1054,
+Binding site,1064,1064,
+Binding site,1065,1065,
+Binding site,1118,1118,
+Binding site,1974,1974,
+Binding site,1975,1975,
+Binding site,1978,1978,
+Binding site,1979,1979,
+Binding site,1979,1979,
+Binding site,1980,1980,
+Binding site,2073,2073,
+Site,1309,1309,Cleavage; by trypsin
+Modified residue,901,901,Phosphothreonine
+Modified residue,1185,1185,Phosphoserine
+Modified residue,1313,1313,Phosphothreonine
+Modified residue,1317,1317,Phosphoserine
+Glycosylation,98,98,N-linked (GlcNAc...) asparagine
+Glycosylation,415,415,N-linked (GlcNAc...) asparagine
+Glycosylation,444,444,N-linked (GlcNAc...) asparagine
+Glycosylation,504,504,N-linked (GlcNAc...) asparagine
+Glycosylation,1469,1469,N-linked (GlcNAc...) asparagine
+Glycosylation,1529,1529,N-linked (GlcNAc...) asparagine
+Glycosylation,1588,1588,N-linked (GlcNAc...) asparagine
+Glycosylation,1662,1662,N-linked (GlcNAc...) asparagine
+Disulfide bond,54,81,
+Disulfide bond,75,324,
+Disulfide bond,370,519,
+Disulfide bond,641,1490,Interchain
+Disulfide bond,1444,1455,
+Disulfide bond,1488,1502,
+Natural variant,11,11,in FFM; dbSNP:rs62645946
+Natural variant,13,15,in STGD1
+Natural variant,14,14,in STGD1; uncertain significance
+Natural variant,18,18,in STGD1; uncertain significance; dbSNP:rs868543294
+Natural variant,18,18,in STGD1; dbSNP:rs121909205
+Natural variant,21,2273,in STGD1; uncertain significance
+Natural variant,24,24,in STGD1; uncertain significance; dbSNP:rs62645958
+Natural variant,53,2273,in CORD3; uncertain significance; dbSNP:rs764744217
+Natural variant,54,54,in STGD1; dbSNP:rs150774447
+Natural variant,55,55,in CORD3; uncertain significance
+Natural variant,58,58,in STGD1; dbSNP:rs61748524
+Natural variant,60,60,in STGD1
+Natural variant,60,60,in STGD1; dbSNP:rs61751411
+Natural variant,60,60,in STGD1; dbSNP:rs55732384
+Natural variant,63,63,in CORD3; uncertain significance
+Natural variant,65,65,in STGD1 and CORD3; dbSNP:rs62654395
+Natural variant,68,68,in STGD1; dbSNP:rs62654397
+Natural variant,68,68,in STGD1; dbSNP:rs62654397
+Natural variant,72,72,in STGD1; pathogenic; does not affect intracellular vesicle localization; does not affect solubility; significantly reduces N-all-trans-retinylidenephosphatidylethanolamine binding; drastically reduces basal and N-Ret-PE-stimulated ATPase activity; dbSNP:rs61751412
+Natural variant,72,72,in STGD1; uncertain significance; dbSNP:rs2101162548
+Natural variant,75,75,in STGD1; dbSNP:rs61748526
+Natural variant,77,77,in STGD1; dbSNP:rs61748527
+Natural variant,89,2273,in STGD1; uncertain significance
+Natural variant,96,96,in STGD1; dbSNP:rs61748529
+Natural variant,96,96,in STGD1; uncertain significance; dbSNP:rs61748529
+Natural variant,96,96,in STGD1; uncertain significance; dbSNP:rs886039297
+Natural variant,97,97,in STGD1; uncertain significance; dbSNP:rs755691060
+Natural variant,100,100,in STGD1; likely pathogenic; decreased ATPase activity; decreased phospholipid translocase activity; dbSNP:rs61748530
+Natural variant,107,2273,in CORD3; uncertain significance; dbSNP:rs765429911
+Natural variant,108,108,in STGD1; uncertain significance; dbSNP:rs1662508600
+Natural variant,143,143,in STGD1; uncertain significance; dbSNP:rs62646860
+Natural variant,152,152,in STGD1; dbSNP:rs62646862
+Natural variant,153,153,in STGD1; uncertain significance
+Natural variant,156,156,in STGD1 and RP19; dbSNP:rs62646863
+Natural variant,172,172,in STGD1; uncertain significance; dbSNP:rs61748532
+Natural variant,184,184,in STGD1; uncertain significance
+Natural variant,184,184,in STGD1; uncertain significance
+Natural variant,185,2273,in STGD1; uncertain significance
+Natural variant,190,190,in STGD1; dbSNP:rs281865397
+Natural variant,192,192,in STGD1; dbSNP:rs61748535
+Natural variant,206,206,in STGD1; uncertain significance; reduced basal and retinal-stimulated ATP-hydrolysis; dbSNP:rs61748536
+Natural variant,212,212,in STGD1 and CORD3; likely pathogenic; common mutation in southern Europe; dbSNP:rs61750200
+Natural variant,212,212,in dbSNP:rs6657239
+Natural variant,218,2273,in CORD3; uncertain significance
+Natural variant,219,2273,found in a patient with chorioretinal atrophy; uncertain significance
+Natural variant,220,220,in STGD1; dbSNP:rs61748538
+Natural variant,223,223,in STGD1; uncertain significance; dbSNP:rs147619585
+Natural variant,224,224,in a breast cancer sample; somatic mutation; dbSNP:rs373540612
+Natural variant,230,230,in STGD1; dbSNP:rs1057518767
+Natural variant,240,240,in STGD1; uncertain significance; dbSNP:rs1553195472
+Natural variant,241,241,in STGD1; uncertain significance
+Natural variant,244,244,in STGD1; dbSNP:rs62646864
+Natural variant,245,2273,in STGD1; uncertain significance
+Natural variant,246,246,in STGD1; uncertain significance; dbSNP:rs1662207986
+Natural variant,247,247,in STGD1; dbSNP:rs62645950
+Natural variant,249,249,in STGD1; dbSNP:rs62646865
+Natural variant,290,290,in STGD1; uncertain significance; dbSNP:rs781716640
+Natural variant,291,291,in STGD1; uncertain significance
+Natural variant,291,291,in STGD1; uncertain significance; dbSNP:rs190540405
+Natural variant,300,300,in STGD1; dbSNP:rs61748544
+Natural variant,309,309,in STGD1; dbSNP:rs61748545
+Natural variant,320,320,in CORD3; uncertain significance
+Natural variant,326,2273,in STGD1; uncertain significance; dbSNP:rs747540967
+Natural variant,328,328,in STGD1; dbSNP:rs61751419
+Natural variant,333,333,in STGD1; dbSNP:rs61748546
+Natural variant,336,336,in STGD1; dbSNP:rs61748547
+Natural variant,339,2273,in CORD3; uncertain significance
+Natural variant,339,339,in FFM; loss of N-Ret-PE-stimulated ATPase activity and no effect on basal activity; decreased N-retinylidene-phosphatidylethanolamine flippase activity; 2-fold decreased affinity for N-all-trans-retinylidenephosphatidylethanolamine compared to wild-type values; dbSNP:rs61751420
+Natural variant,340,340,in STGD1; dbSNP:rs61748548
+Natural variant,345,345,in STGD1; uncertain significance; dbSNP:rs1417184535
+Natural variant,380,380,in STGD1; dbSNP:rs61748549
+Natural variant,407,407,in STGD1 and CORD3; dbSNP:rs61751264
+Natural variant,410,410,in STGD1; uncertain significance
+Natural variant,415,415,in STGD1; uncertain significance; dbSNP:rs1661605073
+Natural variant,418,418,in STGD1; uncertain significance; dbSNP:rs794726979
+Natural variant,423,423,in dbSNP:rs3112831
+Natural variant,424,424,in STGD1 and RP19; uncertain significance; dbSNP:rs1661603358
+Natural variant,431,2273,in STGD1; uncertain significance
+Natural variant,440,440,in CORD3; uncertain significance; dbSNP:rs770439859
+Natural variant,445,445,in STGD1; dbSNP:rs61748552
+Natural variant,448,448,in STGD1; likely pathogenic; no effect on solubility; no effect on localization to cytoplasmic vesicle; decreased basal and N-Ret-PE-stimulated ATPase activity; decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs777078540
+Natural variant,455,455,in RP19; uncertain significance; dbSNP:rs764170051
+Natural variant,471,471,in ARMD2 and STGD1; uncertain significance; ATP-binding capacity and retinal stimulation as in wild-type; dbSNP:rs1800548
+Natural variant,498,498,in STGD1; uncertain significance; dbSNP:rs1661575300
+Natural variant,508,508,in STGD1; uncertain significance; dbSNP:rs138157885
+Natural variant,511,511,in STGD1; uncertain significance; dbSNP:rs752786160
+Natural variant,519,519,in STGD1; uncertain significance; dbSNP:rs1224959251
+Natural variant,523,523,in STGD1; dbSNP:rs62646868
+Natural variant,525,525,in STGD1; dbSNP:rs1661181033
+Natural variant,533,2273,in STGD1; uncertain significance
+Natural variant,537,537,in STGD1; dbSNP:rs61748556
+Natural variant,541,541,"in STGD1, FFM and CORD3; pathogenic; does not affect solubility; does not affect intracellular vesicle localization; significantly reduces N-all-trans-retinylidenephosphatidylethanolamine binding; drastically reduces basal and N-Ret-PE-stimulated ATPase activity; dbSNP:rs61751392"
+Natural variant,548,548,in STGD1; uncertain significance
+Natural variant,549,549,in STGD1; dbSNP:rs61748557
+Natural variant,550,550,in STGD1; dbSNP:rs61748558
+Natural variant,552,552,in RP19; benign; no effect on N-all-trans-retinylidenephosphatidylethanolamine binding; does not affect solubility; does not affect intracellular vesicle localization; does not affect basal and N-Ret-PE-stimulated ATPase activity; dbSNP:rs145525174
+Natural variant,572,2273,in STGD1; uncertain significance
+Natural variant,572,572,in STGD1; dbSNP:rs61748559
+Natural variant,572,572,in STGD1; dbSNP:rs61748559
+Natural variant,576,576,found in a patient with pattern dystrophy; uncertain significance; dbSNP:rs374224955
+Natural variant,593,593,in STGD1; uncertain significance
+Natural variant,602,602,in STGD1; dbSNP:rs61749410
+Natural variant,602,602,in STGD1; dbSNP:rs61749409
+Natural variant,603,603,in STGD1; uncertain significance
+Natural variant,605,2273,in CORD3; uncertain significance
+Natural variant,607,607,in STGD1; dbSNP:rs61749412
+Natural variant,607,607,in STGD1; dbSNP:rs61749412
+Natural variant,608,608,in STGD1; likely pathogenic; dbSNP:rs61752398
+Natural variant,608,608,in STGD1; likely pathogenic; highly decreased ATPase activity; highly decreased phospholipid translocase activity; dbSNP:rs61752398
+Natural variant,611,611,in STGD1; dbSNP:rs760735952
+Natural variant,616,616,in STGD1; uncertain significance; dbSNP:rs1557787473
+Natural variant,635,635,in STGD1; dbSNP:rs61749414
+Natural variant,636,636,in STGD1; dbSNP:rs61752400
+Natural variant,636,636,in CORD3; uncertain significance
+Natural variant,639,2273,in STGD1; uncertain significance
+Natural variant,640,640,in STGD1; uncertain significance; dbSNP:rs760790294
+Natural variant,641,641,in STGD1; uncertain significance; dbSNP:rs61749416
+Natural variant,643,643,in CORD3; uncertain significance; dbSNP:rs61754024
+Natural variant,643,643,in STGD1; dbSNP:rs61749417
+Natural variant,645,645,in STGD1; dbSNP:rs61749418
+Natural variant,653,653,"in STGD1; likely pathogenic; severely decreased, if any, N-Ret-PE-stimulated ATPase activity although basal activity is unchanged; decreased N-retinylidene-phosphatidylethanolamine flippase activity; severely decreased N-all-trans-retinylidenephosphatidylethanolamine binding; does not affect solubility; does not affect location in cytoplasmic vesicle; dbSNP:rs61749420"
+Natural variant,653,653,in STGD1; likely pathogenic; severely decreased N-all-trans-retinylidenephosphatidylethanolamine binding; does not affect solubility; does not affect location in cytoplasmic vesicle; does not affect both basal and N-Ret-PE-stimulated ATPase activity; dbSNP:rs141823837
+Natural variant,661,661,in CORD3; pathogenic; severely decreases solubility; loss of cytoplasmic vesicle localization; severe decrease of basal and N-Ret-PE-stimulated ATPase activity; severely decreased N-all-trans-retinylidenephosphatidylethanolamine binding
+Natural variant,681,2273,found in a patient with macular dystrophy; uncertain significance
+Natural variant,686,686,in STGD1; pathogenic; severely decreases solubility; loss of cytoplasmic vesicle localization; severe decrease of basal and N-Ret-PE-stimulated ATPase activity; severely decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61752402
+Natural variant,690,690,in STGD1; pathogenic; severely decreases solubility; loss of cytoplasmic vesicle localization; decreases basal and N-Ret-PE-stimulated ATPase activity below 50% of wild-type values; severely decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs942734318
+Natural variant,700,2273,in STGD1; uncertain significance
+Natural variant,716,716,in STGD1; uncertain significance; does not affect solubility; does not affect location in cytoplasmic vesicle; does not affect both basal and N-Ret-PE-stimulated ATPase activity; modest decrease of N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61749426
+Natural variant,752,752,in dbSNP:rs1801369
+Natural variant,754,754,in STGD1; uncertain significance
+Natural variant,762,762,in STGD1; dbSNP:rs1660993194
+Natural variant,764,764,in STGD1; likely pathogenic; does not affect solubility; does not affect location in cytoplasmic vesicle; does not affect both basal and N-Ret-PE-stimulated ATPase activity; modest decrease of N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61749428
+Natural variant,765,765,in STGD1; likely pathogenic; severely decreases solubility; loss of cytoplasmic vesicle localization; decreases basal and N-Ret-PE-stimulated ATPase activity below 50% of wild-type values; severely decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61749429
+Natural variant,765,765,in STGD1; likely pathogenic; severely decreases solubility; loss of cytoplasmic vesicle localization; severe decrease of basal and N-Ret-PE-stimulated ATPase activity; severely decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61752404
+Natural variant,767,767,in STGD1; pathogenic; severely decreases solubility; loss of cytoplasmic vesicle localization; decreases basal and N-Ret-PE-stimulated ATPase activity below 50% of wild-type values; severely decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61751395
+Natural variant,779,2273,in STGD1; uncertain significance
+Natural variant,782,2273,in STGD1; uncertain significance
+Natural variant,797,797,in STGD1; likely pathogenic; severely decreases solubility; loss of cytoplasmic vesicle localization; decreases basal and N-Ret-PE-induced ATPase activity to 20-30% of wild-type values; severely decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61749432
+Natural variant,808,2273,in STGD1; uncertain significance
+Natural variant,816,816,in STGD1; uncertain significance
+Natural variant,818,818,in STGD1; pathogenic; moderately decreases solubility; loss of cytoplasmic vesicle localization; decreases basal and N-Ret-PE-stimulated ATPase activity; decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61750202
+Natural variant,821,821,in STGD1; pathogenic; moderately decreases solubility; loss of cytoplasmic vesicle localization; decreases basal and N-Ret-PE-stimulated ATPase activity to 50-60% of wild-type values; severely decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61749433
+Natural variant,824,824,in STGD1; likely pathogenic; moderately decreases solubility; loss of cytoplasmic vesicle localization; decreases basal and N-Ret-PE-stimulated ATPase activity to 60-70% of wild-type values; severely decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs1660942697
+Natural variant,840,840,in STGD1; likely pathogenic; severely decreases solubility; loss of cytoplasmic vesicle localization; decreases basal and N-Ret-PE-stimulated ATPase activity to 20-40% of wild-type values; severely decreased N-all-trans-retinylidenephosphatidylethanolamine binding
+Natural variant,846,846,in STGD1; likely pathogenic; severely decreases solubility; loss of cytoplasmic vesicle localization; decreases basal and N-Ret-PE-stimulated ATPase activity; severely decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61754027
+Natural variant,849,849,in STGD1; uncertain significance; does not affect solubility; does not affect location in cytoplasmic vesicle; does not affect both basal and N-Ret-PE-stimulated ATPase activity; decreases N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61749435
+Natural variant,851,851,in STGD1; likely pathogenic; severely decreases solubility; loss of cytoplasmic vesicle localization; decreases basal ATPase activity below 50%; severe decrease of N-Ret-PE-induced ATPase activity; severely decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61749436
+Natural variant,854,854,in STGD1; uncertain significance; does not affect solubility; does not affect location in cytoplasmic vesicle; modest decrease of basal and N-Ret-PE-stimulated ATPase activity; modest decrease of N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61749437
+Natural variant,863,863,"in STGD1, FFM and CORD3; also found in a patient with bull's eye maculopathy; mild alteration probably leading to disease phenotype only in combination with a more severe allele; frequent mutation in northern Europe in linkage disequilibrium with the polymorphic variant Q-943; severely decreased basal and N-Ret-PE-stimulated ATPase activity; significantly reduces N-retinylidene-phosphatidylethanolamine transport; does not affect N-retinylidene-phosphatidylethanolamine binding; significantly attenuates 11-cis-retinal binding; significantly reduces phosphatidylethanolamine flippase activity; dbSNP:rs76157638"
+Natural variant,873,873,in STGD1; dbSNP:rs62642570
+Natural variant,876,2273,in STGD1; uncertain significance
+Natural variant,897,897,in STGD1; dbSNP:rs61749440
+Natural variant,901,901,in dbSNP:rs61754030
+Natural variant,914,914,
+Natural variant,931,931,in STGD1; dbSNP:rs58331765
+Natural variant,935,935,in STGD1; dbSNP:rs61749444
+Natural variant,943,943,risk factor for STGD1; risk factor for ARMD2; decreases 11-cis-Retinal binding affinity by 100-fold; dbSNP:rs1801581
+Natural variant,943,943,in STGD1 and FFM; dbSNP:rs61749446
+Natural variant,954,954,in STGD1; uncertain significance; dbSNP:rs61749447
+Natural variant,957,957,in STGD1; dbSNP:rs61749448
+Natural variant,959,959,in STGD1; likely pathogenic; highly decreased ATPase activity; highly decreased phospholipid translocase activity; dbSNP:rs61752409
+Natural variant,965,965,in STGD1; pathogenic; severely decreased basal and N-Ret-PE-stimulated ATPase activity; reduces N-retinylidene-phosphatidylethanolamine transport; does not affect N-all-trans-retinylidenephosphatidylethanolamine binding; decreased phospholipid transport; decreased phosphatidylethanolamine flippase activity; dbSNP:rs201471607
+Natural variant,965,965,"in STGD1; likely pathogenic; results in minimal, if any, basal ATPase activity and loss of N-Ret-PE-stimulated ATPase activity; dbSNP:rs61749449"
+Natural variant,970,970,in STGD1; uncertain significance; dbSNP:rs1570377849
+Natural variant,971,971,in STGD1; pathogenic; loss of basal and all-trans-retinal stimulated ATPase activity; dbSNP:rs61749450
+Natural variant,972,972,in STGD1; uncertain significance; dbSNP:rs61749451
+Natural variant,973,973,in STGD1; uncertain significance
+Natural variant,974,974,in STGD1; dbSNP:rs281865400
+Natural variant,977,977,in STGD1; uncertain significance; dbSNP:rs1660625648
+Natural variant,978,978,in STGD1; dbSNP:rs61749452
+Natural variant,978,978,in STGD1; uncertain significance; dbSNP:rs61749453
+Natural variant,989,989,in STGD1; dbSNP:rs61749454
+Natural variant,991,991,in FFM and STGD1; dbSNP:rs61749455
+Natural variant,1014,1014,in STGD1; dbSNP:rs61749456
+Natural variant,1019,1019,in STGD1; dbSNP:rs61749457
+Natural variant,1019,1019,in STGD1; dbSNP:rs201855602
+Natural variant,1022,1022,in STGD1; uncertain significance
+Natural variant,1022,1022,in STGD1; uncertain significance; dbSNP:rs61749459
+Natural variant,1028,1028,in STGD1; uncertain significance; dbSNP:rs121909204
+Natural variant,1029,2273,in STGD1; uncertain significance
+Natural variant,1031,1031,in STGD1; dbSNP:rs61750060
+Natural variant,1036,1036,in STGD1; dbSNP:rs61750061
+Natural variant,1038,1038,"in STGD1, FFM and CORD3; pathogenic; common variant; decreased solubility; does not affect intracellular vesicle localization; significantly reduces N-all-trans-retinylidenephosphatidylethanolamine binding; severely reduces basal and N-Ret-PE-stimulated ATPase activity; dbSNP:rs61751374"
+Natural variant,1050,1050,in STGD1; uncertain significance; dbSNP:rs61750062
+Natural variant,1055,1055,in STGD1; dbSNP:rs61752412
+Natural variant,1063,1063,in STGD1; dbSNP:rs61752413
+Natural variant,1071,1071,in STGD1; likely pathogenic; dbSNP:rs61750065
+Natural variant,1072,1072,in STGD1; dbSNP:rs1660532719
+Natural variant,1074,1074,in STGD1; uncertain significance
+Natural variant,1078,1078,in STGD1; uncertain significance; dbSNP:rs1660532440
+Natural variant,1087,1087,in STGD1; decreased basal ATPase activity and loss of N-Ret-PE-stimulated ATPase activity; dbSNP:rs61752416
+Natural variant,1087,1087,in STGD1; dbSNP:rs61751398
+Natural variant,1091,1091,in FFM and STGD1; likely pathogenic; decreased solubility; does not affect intracellular vesicle localization; does not affect N-all-trans-retinylidenephosphatidylethanolamine binding; decreased basal and N-Ret-PE-stimulated ATPase activity; dbSNP:rs61752417
+Natural variant,1094,1094,in STGD1
+Natural variant,1094,1094,in STGD1; uncertain significance
+Natural variant,1096,1096,in STGD1; dbSNP:rs763267492
+Natural variant,1097,1097,in STGD1
+Natural variant,1097,1097,in STGD1; uncertain significance; dbSNP:rs61750118
+Natural variant,1098,1098,in STGD1; uncertain significance; dbSNP:rs756840095
+Natural variant,1099,2273,in STGD1; uncertain significance
+Natural variant,1099,1099,in STGD1; uncertain significance; dbSNP:rs61750119
+Natural variant,1102,1102,in dbSNP:rs138641544
+Natural variant,1108,1108,in STGD1 and FFM; dbSNP:rs61750120
+Natural variant,1108,1108,in STGD1; dbSNP:rs61750121
+Natural variant,1108,1108,in STGD1; dbSNP:rs61750121
+Natural variant,1112,1112,in STGD1; dbSNP:rs61750122
+Natural variant,1122,1122,in STGD1 and CORD3; dbSNP:rs61751399
+Natural variant,1127,1127,in STGD1; uncertain significance; dbSNP:rs1570370929
+Natural variant,1129,1129,in STGD1; may predispose to develop retinal toxicity after treatment with chloroquine and hydroxychloroquine; dbSNP:rs779426136
+Natural variant,1129,1129,"in STGD1, CORD3 and RP19; pathogenic; also found in patients with fundus flavimaculatus; dbSNP:rs1801269"
+Natural variant,1130,1130,in STGD1; uncertain significance; dbSNP:rs1064793010
+Natural variant,1140,1140,in STGD1; uncertain significance; dbSNP:rs2101048569
+Natural variant,1145,1145,in CORD3; uncertain significance
+Natural variant,1148,1148,
+Natural variant,1159,1159,in STGD1; uncertain significance; dbSNP:rs1340749727
+Natural variant,1161,1161,in STGD1; uncertain significance; dbSNP:rs768278935
+Natural variant,1177,2273,in STGD1; uncertain significance
+Natural variant,1183,1183,in CORD3; uncertain significance; dbSNP:rs75267647
+Natural variant,1201,1201,in STGD1; may predispose to develop retinal toxicity after treatment with chloroquine and hydroxychloroquine; dbSNP:rs61750126
+Natural variant,1203,1203,in STGD1
+Natural variant,1203,1203,in CORD3; uncertain significance; dbSNP:rs146786552
+Natural variant,1203,1203,in STGD1; uncertain significance; dbSNP:rs1064793011
+Natural variant,1204,1204,in STGD1; uncertain significance; dbSNP:rs61750127
+Natural variant,1209,1209,in dbSNP:rs76258939
+Natural variant,1250,1250,in STGD1; dbSNP:rs61750128
+Natural variant,1253,1253,in FFM; uncertain significance; dbSNP:rs61752424
+Natural variant,1300,2273,in STGD1; uncertain significance; dbSNP:rs61752427
+Natural variant,1300,1300,in STGD1; uncertain significance; dbSNP:rs61750129
+Natural variant,1314,1314,in dbSNP:rs61754041
+Natural variant,1332,2273,in STGD1; uncertain significance
+Natural variant,1357,1357,in STGD1; likely pathogenic; decreased solubility; loss of intracellular vesicle localization; does not affect N-all-trans-retinylidenephosphatidylethanolamine binding; decreased basal and N-Ret-PE-stimulated ATPase activity; dbSNP:rs754899711
+Natural variant,1368,1368,in CORD3; uncertain significance; dbSNP:rs1183074086
+Natural variant,1371,1371,in STGD1; uncertain significance
+Natural variant,1380,1380,in STGD1; pathogenic; also found in a patient with chorioretinal atrophy; decreased solubility; loss of cytoplasmic vesicle localization; decreased basal and N-Ret-PE-stimulated ATPase activity; decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61750130
+Natural variant,1388,1388,in STGD1; dbSNP:rs61750131
+Natural variant,1399,1399,in STGD1; likely pathogenic; does not affect solubility; does not affect location in cytoplasmic vesicle; does not affect both basal and N-Ret-PE-stimulated ATPase activity; does not affect N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs62642573
+Natural variant,1406,1406,in STGD1; dbSNP:rs61750133
+Natural variant,1408,2273,in STGD1; uncertain significance
+Natural variant,1408,1408,in STGD1; likely pathogenic; does not affect secondary structure; decreased all-trans-retinal binding; dbSNP:rs61750134
+Natural variant,1408,1408,in STGD1; likely pathogenic; reduced retinal-stimulated ATP hydrolysis; dbSNP:rs61750135
+Natural variant,1416,1416,in STGD1; uncertain significance
+Natural variant,1428,1428,in dbSNP:rs1800549
+Natural variant,1429,1429,in STGD1; dbSNP:rs61752432
+Natural variant,1430,1430,in STGD1; dbSNP:rs1660169151
+Natural variant,1433,1433,"in STGD1, CORD3 and RP19; dbSNP:rs56357060"
+Natural variant,1439,1439,in STGD1; dbSNP:rs61750140
+Natural variant,1440,1440,in STGD1; dbSNP:rs61750141
+Natural variant,1440,1440,in STGD1; dbSNP:rs61752433
+Natural variant,1442,1442,in STGD1; uncertain significance; dbSNP:rs762150575
+Natural variant,1443,1443,in STGD1; likely pathogenic; loss of the majority of alpha-helical secondary structure; loss of all-trans-retinal binding; dbSNP:rs61750142
+Natural variant,1453,2273,in STGD1; uncertain significance
+Natural variant,1461,2273,in STGD1; uncertain significance
+Natural variant,1479,2273,in STGD1 and CORD3; uncertain significance; dbSNP:rs61752434
+Natural variant,1484,1484,in STGD1; uncertain significance; dbSNP:rs1660139125
+Natural variant,1486,1486,in STGD1; dbSNP:rs61750145
+Natural variant,1488,1488,in STGD1; dbSNP:rs61750147
+Natural variant,1488,1488,in STGD1 and FFM; pathogenic; also found in a patient with chorioretinal atrophy; reduced retinal-stimulated ATP hydrolysis; does not affect secondary structure; decreased all-trans-retinal binding; dbSNP:rs61750146
+Natural variant,1488,1488,in STGD1; dbSNP:rs61750147
+Natural variant,1490,1490,in STGD1 and CORD3; reduced retinal-stimulated ATP hydrolysis; dbSNP:rs61751402
+Natural variant,1503,1503,in STGD1; uncertain significance
+Natural variant,1508,1508,in FFM; dbSNP:rs1444784969
+Natural variant,1511,1511,in STGD1; uncertain significance; dbSNP:rs886046564
+Natural variant,1512,1512,in STGD1; uncertain significance; dbSNP:rs61750150
+Natural variant,1513,1513,in STGD1; dbSNP:rs281865402
+Natural variant,1517,1517,in ARMD2; dbSNP:rs1800550
+Natural variant,1525,1525,in STGD1; dbSNP:rs61750151
+Natural variant,1526,1526,in STGD1; likely pathogenic; also found in a patient with chorioretinal atrophy; reduced retinal-stimulated ATP hydrolysis; dbSNP:rs61750152
+Natural variant,1532,1532,in STGD1; dbSNP:rs62642574
+Natural variant,1537,1537,in STGD1; likely pathogenic; moderately decreased ATPase activity; moderately decreased phospholipid translocase activity; dbSNP:rs62642575
+Natural variant,1551,1551,in STGD1; uncertain significance
+Natural variant,1556,1556,in STGD1; uncertain significance; dbSNP:rs1385119665
+Natural variant,1557,1557,found in a patient with chorioretinal atrophy; uncertain significance; dbSNP:rs1401716074
+Natural variant,1562,1562,"in STGD1, FFM and ARMD2; uncertain significance; dbSNP:rs1762111"
+Natural variant,1572,1572,in dbSNP:rs185093512
+Natural variant,1578,1578,in ARMD2; dbSNP:rs1800551
+Natural variant,1591,1591,in STGD1; uncertain significance; dbSNP:rs113106943
+Natural variant,1598,1598,in CORD3 and STGD1; pathogenic; dbSNP:rs61750155
+Natural variant,1618,2273,
+Natural variant,1623,1623,in dbSNP:rs1571257969
+Natural variant,1631,1631,in STGD1; dbSNP:rs61750158
+Natural variant,1637,1637,in dbSNP:rs61754056
+Natural variant,1640,1640,"in STGD1, FFM and CORD3; dbSNP:rs61751403"
+Natural variant,1640,1640,in STGD1; dbSNP:rs61751404
+Natural variant,1650,2273,in CORD3; uncertain significance
+Natural variant,1652,2273,in STGD1 and FFM; uncertain significance
+Natural variant,1652,1652,in STGD1; dbSNP:rs61750560
+Natural variant,1681,1685,in STGD1
+Natural variant,1689,1689,in STGD1; dbSNP:rs61753020
+Natural variant,1693,1693,in STGD1; dbSNP:rs61750563
+Natural variant,1696,1696,in STGD1; likely pathogenic; does not affect solubility; does not affect location in cytoplasmic vesicle; does not affect both basal and N-Ret-PE-stimulated ATPase activity; does not affect N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61750564
+Natural variant,1703,1703,in STGD1; uncertain significance; does not affect solubility; does not affect location in cytoplasmic vesicle; decreased basal ATPase activity to less than 50% and N-Ret-PE-induced activity to less than 20% of wild-type values; decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61750565
+Natural variant,1705,1705,"in STGD1; likely pathogenic; moderately decreases solubility; loss of cytoplasmic vesicle localization; results in a modest decrease of basal ATPase activity, while N-Ret-PE-stimulated activity is decreased to 50% of wild-type values; decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61753021"
+Natural variant,1705,1705,in STGD1; uncertain significance; dbSNP:rs61753021
+Natural variant,1724,2273,in STGD1; uncertain significance
+Natural variant,1724,1724,in STGD1; dbSNP:rs1557767754
+Natural variant,1729,1729,in STGD1; dbSNP:rs61750567
+Natural variant,1733,1733,in STGD1; dbSNP:rs765563320
+Natural variant,1736,1736,in STGD1; dbSNP:rs61750568
+Natural variant,1748,1748,in STGD1; dbSNP:rs61753025
+Natural variant,1754,1754,in STGD1; uncertain significance
+Natural variant,1761,1763,in STGD1
+Natural variant,1762,1762,in STGD1; uncertain significance; dbSNP:rs121909206
+Natural variant,1763,1763,in STGD1; dbSNP:rs61753028
+Natural variant,1773,1773,found in a patient with chorioretinal atrophy; likely pathogenic; severely decreases solubility; loss of cytoplasmic vesicle localization; decreased basal ATPase activity to 30-50% and N-Ret-PE-induced activity to 20% of wild-type values; decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs760549861
+Natural variant,1773,1773,in STGD1; likely pathogenic; severely decreases solubility; loss of cytoplasmic vesicle localization; decreases basal and N-Ret-PE-induced ATPase activity to less than 30% of wild-type values; decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs760549861
+Natural variant,1775,1775,in STGD1; uncertain significance; dbSNP:rs771742619
+Natural variant,1776,1776,in STGD1; dbSNP:rs1553187939
+Natural variant,1779,2273,in STGD1; uncertain significance
+Natural variant,1779,1779,in STGD1; uncertain significance
+Natural variant,1780,1780,in STGD1; dbSNP:rs121909207
+Natural variant,1794,1794,in STGD1; also found in a patient with bull's eye maculopathy; likely pathogenic; moderately decreases solubility; loss of cytoplasmic vesicle localization; decreased basal and N-Ret-PE-stimulated ATPase activity; decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61751406
+Natural variant,1794,1794,in STGD1; likely pathogenic; loss of cytoplasmic vesicle localization; decreases basal and N-Ret-PE-stimulated ATPase activity; decreases solubility; reduces N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs1571252997
+Natural variant,1799,1799,in STGD1; dbSNP:rs61750574
+Natural variant,1805,1805,in STGD1; likely pathogenic; decreases basal and N-Ret-PE-stimulated ATPase activity; reduces N-all-trans-retinylidenephosphatidylethanolamine binding; does not affect solubility; does not affect location in cytoplasmic vesicle; dbSNP:rs61753029
+Natural variant,1817,1817,in dbSNP:rs1029950404
+Natural variant,1820,1820,in STGD1; dbSNP:rs62646875
+Natural variant,1838,1838,in STGD1; likely pathogenic; decreases solubility; loss of cytoplasmic vesicle localization; decreased basal and N-Ret-PE-stimulated ATPase activity below 50% of wild-type values; decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs62642562
+Natural variant,1838,1838,in STGD1; likely pathogenic; does not affect solubility; does not affect location in cytoplasmic vesicle; decreased basal and N-Ret-PE-stimulated ATPase activity to 50-60% of wild-type values; decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs62642562
+Natural variant,1838,1838,in STGD1; likely pathogenic; decreases solubility; loss of cytoplasmic vesicle localization; decreased basal and N-Ret-PE-stimulated ATPase activity below 50% of wild-type values; decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs62642562
+Natural variant,1843,1843,in STGD1; likely pathogenic; does not affect solubility; does not affect location in cytoplasmic vesicle; decreased basal and N-Ret-PE-stimulated ATPase activity between 50% and 70% of wild-type values; does not affect N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs62642576
+Natural variant,1844,1844,in STGD1; dbSNP:rs1659540498
+Natural variant,1846,1846,in STGD1; dbSNP:rs61750575
+Natural variant,1868,1868,found in patients with ABCA4-related ocular disorders; uncertain significance; slightly reduced retinal-stimulated ATP hydrolysis according to PubMed:11017087; no effect on both basal and N-Ret-PE-stimulated ATPase activity according to PubMed:33375396; does not affect N-all-trans-retinylidenephosphatidylethanolamine binding; does not affect solubility; does not affect location in cytoplasmic vesicle; dbSNP:rs1801466
+Natural variant,1882,1882,in CORD3; uncertain significance; dbSNP:rs752160946
+Natural variant,1884,1884,in STGD1; dbSNP:rs62642578
+Natural variant,1885,1885,in STGD1; dbSNP:rs62642563
+Natural variant,1886,1886,in STGD1; likely pathogenic; dbSNP:rs62642579
+Natural variant,1890,1890,in STGD1; dbSNP:rs61750635
+Natural variant,1896,1896,in STGD1; dbSNP:rs61750636
+Natural variant,1898,1898,does not affect solubility; does not affect location in cytoplasmic vesicle; does not affect both basal and N-Ret-PE-stimulated ATPase activity; modest decrease of N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs201357151
+Natural variant,1898,1898,in STGD1 and ARMD2; likely benign; does not affect solubility; does not affect location in cytoplasmic vesicle; does not affect both basal and N-Ret-PE-stimulated ATPase activity; does not affect N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs1800552
+Natural variant,1921,1921,in STGD1; uncertain significance
+Natural variant,1921,1921,in STGD1; dbSNP:rs61753032
+Natural variant,1940,1940,in STGD1 and FFM; dbSNP:rs61753033
+Natural variant,1942,1942,in STGD1; uncertain significance; dbSNP:rs760353830
+Natural variant,1948,1948,in dbSNP:rs56142141
+Natural variant,1948,1948,
+Natural variant,1961,1961,"in STGD1, FFM and CORD3; pathogenic; risk factor for ARMD2; also found in patients with cone dystrophy and with macular dystrophy; does not affect solubility; does not affect location to cytoplasmic vesicle; severely decreased basal and N-Ret-PE-stimulated ATPase activity; decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs1800553"
+Natural variant,1961,1961,in STGD1; likely pathogenic; dbSNP:rs142253670
+Natural variant,1970,1970,"in ARMD2, FFM and STGD1; also found in a patient with cone dystrophy; dbSNP:rs28938473"
+Natural variant,1971,1971,in FFM; 4-fold decreased binding affinity for ATP; decreased basal ATPase activity; abolishes retinal-stimulated ATP hydrolysis; dbSNP:rs61753034
+Natural variant,1975,1975,in STGD1; dbSNP:rs61753036
+Natural variant,1977,1977,in STGD1; pathogenic; highly reduced ATP-binding capacity; loss of retinal-stimulated ATP hydrolysis; dbSNP:rs61750639
+Natural variant,2017,2017,in STGD1; uncertain significance
+Natural variant,2023,2023,in STGD1; uncertain significance; dbSNP:rs150633517
+Natural variant,2027,2027,in STGD1 and FFM; pathogenic; also found in a patient with chorioretinal atrophy; decreased basal and N-Ret-PE-stimulated ATPase activity; 34-fold decreased binding affinity for ATP; 4-fold decreased Vmax for basal ATP hydrolysis; decreased solubility; does not localize to cytoplasmic vesicle; decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61751408
+Natural variant,2030,2273,in STGD1 and CORD3; uncertain significance; dbSNP:rs61751383
+Natural variant,2030,2030,in STGD1 and FFM; dbSNP:rs61750641
+Natural variant,2032,2032,in STGD1; uncertain significance; dbSNP:rs1242866408
+Natural variant,2033,2033,in STGD1; uncertain significance; dbSNP:rs1553186896
+Natural variant,2035,2035,in STGD1; dbSNP:rs61750642
+Natural variant,2038,2038,in STGD1; pathogenic; 2-fold decreased binding affinity for ATP; decreased basal ATPase activity; dbSNP:rs61750643
+Natural variant,2040,2273,in STGD1; uncertain significance; also found in a patient with chorioretinal atrophy; uncertain significance; dbSNP:rs61753038
+Natural variant,2040,2040,in STGD1; uncertain significance; dbSNP:rs148460146
+Natural variant,2042,2042,in STGD1; uncertain significance
+Natural variant,2043,2043,in CORD3; uncertain significance; dbSNP:rs763230559
+Natural variant,2047,2047,in STGD1; dbSNP:rs1659351816
+Natural variant,2050,2050,in STGD1 and CORD3; may act as a modifier of macular dystrophy in patients who also have a Trp-172 mutation in PRPH2; dbSNP:rs41292677
+Natural variant,2059,2059,
+Natural variant,2060,2060,in CORD3 and STGD1; dbSNP:rs61753039
+Natural variant,2064,2064,in STGD1; uncertain significance; dbSNP:rs61753040
+Natural variant,2071,2071,in STGD1; dbSNP:rs1659197100
+Natural variant,2074,2074,in STGD1; uncertain significance; dbSNP:rs367839100
+Natural variant,2077,2077,in STGD1; dbSNP:rs61750645
+Natural variant,2077,2077,in STGD1; dbSNP:rs886044759
+Natural variant,2077,2077,in STGD1; pathogenic; highly reduced ATP-binding capacity; decreased solubility; loss of intracellular vesicle localization; decreased basal and N-Ret-PE-stimulated ATPase activity; decreased N-all-trans-retinylidenephosphatidylethanolamine binding; dbSNP:rs61750645
+Natural variant,2078,2078,in STGD1; uncertain significance
+Natural variant,2096,2096,in STGD1; likely pathogenic; loss of retinal-stimulated ATPase activity; dbSNP:rs61750646
+Natural variant,2097,2097,in STGD1; uncertain significance; dbSNP:rs1166357291
+Natural variant,2106,2106,in STGD1 and FFM; likely pathogenic; dbSNP:rs61750648
+Natural variant,2107,2107,in STGD1; likely pathogenic; dbSNP:rs2297669
+Natural variant,2107,2107,in STGD1 and CORD3; likely pathogenic; may predispose to develop retinal toxicity after treatment with chloroquine and hydroxychloroquine; dbSNP:rs62642564
+Natural variant,2128,2128,in STGD1; dbSNP:rs61750651
+Natural variant,2131,2131,in STGD1; uncertain significance; dbSNP:rs61750652
+Natural variant,2137,2137,in STGD1; dbSNP:rs1659154730
+Natural variant,2139,2139,in STGD1; dbSNP:rs61750653
+Natural variant,2140,2140,in STGD1; uncertain significance; dbSNP:rs774475956
+Natural variant,2146,2146,in CORD3; 2-fold decreased binding affinity for ATP; decreased basal ATPase activity; dbSNP:rs61753044
+Natural variant,2149,2149,in STGD1; dbSNP:rs61750655
+Natural variant,2150,2150,in STGD1; dbSNP:rs61750656
+Natural variant,2150,2150,in STGD1 and CORD3; dbSNP:rs61751384
+Natural variant,2160,2160,in STGD1; dbSNP:rs281865405
+Natural variant,2177,2177,in CORD3 and STGD1; likely benign; also found in patients with age-related macular degeneration although association with disease in these patients is controversial; increased retinal-stimulated ATP hydrolysis; 4-fold decreased binding affinity for ATP; dbSNP:rs1800555
+Natural variant,2188,2188,in STGD1; pathogenic; dbSNP:rs61750658
+Natural variant,2216,2216,in dbSNP:rs886044763
+Natural variant,2221,2221,in STGD1; uncertain significance; dbSNP:rs1367504380
+Natural variant,2229,2229,in STGD1; dbSNP:rs61750659
+Natural variant,2237,2237,in STGD1; uncertain significance; dbSNP:rs1659051890
+Natural variant,2241,2241,in STGD1; dbSNP:rs61748521
+Natural variant,2255,2255,in dbSNP:rs6666652
+Natural variant,2263,2263,in STGD1; dbSNP:rs281865407
+Mutagenesis,345,345,Loss of N-Ret-PE-stimulated ATPase activity. No effect on basal ATPase activity.
+Mutagenesis,345,345,Loss of N-Ret-PE-stimulated ATPase activity. No effect on basal ATPase activity. Decreased N-retinylidene-phosphatidylethanolamine flippase activity. Decreased affinity for N-all-trans-retinylidenephosphatidylethanolamine.
+Mutagenesis,587,587,Loss of N-Ret-PE-stimulated ATPase activity. No effect on basal ATPase activity. Decreased N-retinylidene-phosphatidylethanolamine flippase activity. Decreased affinity for N-all-trans-retinylidenephosphatidylethanolamine.
+Mutagenesis,863,863,Reduced retinal-stimulated ATP hydrolysis.
+Mutagenesis,940,940,Decreases 11-cis-Retinal binding affinity by 50%.
+Mutagenesis,965,965,No significant effect on basal ATPase activity. Decreased N-Ret-PE-stimulated ATPase activity.
+Mutagenesis,965,965,Decreased N-Ret-PE binding to 50%-63% of wild-type values.
+Mutagenesis,965,965,"Results in minimal, if any, basal ATPase activity. Loss of N-Ret-PE-stimulated ATPase activity."
+Mutagenesis,965,965,Decreased basal ATPase activity. Loss of N-Ret-PE-stimulated ATPase activity.
+Mutagenesis,966,966,Abolishes basal and retinal-stimulated ATP hydrolysis.
+Mutagenesis,969,969,Abolishes basal and retinal-stimulated ATP hydrolysis.
+Mutagenesis,969,969,Inhibits ATPase activity; when associated with M-1978. Decreases translocase activity; when associated with M-1978. Does not affect protein subcellular localization in endoplasmic reticulum; when associated with M-1978. Loss of ATP-dependent all-trans-retinal transport; when associated with M-1978. Loss in N-retinylidene-PE transfer activity. Inhibits ATPase activity with increasing retinal concentration. Does not affect N-retinylidene-PE binding. Impairs ATP-dependent release of N-retinylidene-PE. Significantly reduces PE flippase activity.
+Mutagenesis,1087,1087,Severely decreased basal ATPase activity and loss of N-Ret-PE-stimulated ATPase activity. Does not affect protein folding; when associated with Q-2096. Loss of basal and N-Ret-PE-stimulated ATPase activity; when associated with Q-2096.
+Mutagenesis,1502,1502,Moderately decreased protein abundance. Moderately decreased ATPase activity. Moderately decreased phospholipid translocase activity.
+Mutagenesis,1703,1703,Decreased solubility. Loss of cytoplasmic vesicle localization. Severely decreased basal and N-Ret-PE-induced ATPase activity. Decreased N-all-trans-retinylidenephosphatidylethanolamine binding.
+Mutagenesis,1838,1838,Severely decreases solubility. Loss of cytoplasmic vesicle localization. Decreases basal ATPase activity below 50%. Severe decrease of N-Ret-PE-induced stimulation in ATPase activity. Decreased N-all-trans-retinylidenephosphatidylethanolamine binding.
+Mutagenesis,1974,1974,Decreased basal ATPase activity and loss of N-Ret-PE-stimulated ATPase activity.
+Mutagenesis,1974,1974,Decreased N-Ret-PE binding to 25% of wild-type values.
+Mutagenesis,1974,1974,No significant effect on basal ATPase activity. Decreased N-Ret-PE-stimulated ATPase activity.
+Mutagenesis,1975,1975,Inhibition of retinal-stimulated ATP hydrolysis.
+Mutagenesis,1978,1978,Inhibits ATPase activity; when associated with M-969. Decreases translocase activity; when associated with M-969. Does not affect protein subcellular localization in endoplasmic reticulum; when associated with M-969. Loss of ATP-dependent all-trans-retinal transport; when associated with M-1978. Loss in N-retinylidene-PE transfer activity. Inhibits ATPase activity with increasing retinal concentration. Does not affect ATP-independent N-retinylidene-PE binding. Does not affect ATP-dependent of N-retinylidene-PE release. Significantly reduces PE flippase activity. Inhibition of retinal-stimulated ATP hydrolysis.
+Mutagenesis,2096,2096,Decreased basal ATPase activity and loss of N-Ret-PE-stimulated ATPase activity. Does not affect protein folding; when associated with Q-1087. Loss of ATPase activity; when associated with Q-1087.
+Mutagenesis,2107,2107,Highly decreased protein abundance. Highly decreased ATPase activity. Highly decreased phospholipid translocase activity.
+Mutagenesis,2175,2175,2-fold decreased binding affinity for ATP. Loss of ATPase activity.
+Mutagenesis,2180,2180,Does not affect protein abundance. Does not affect ATPase activity. Moderately decreased phospholipid translocase activity.
+Sequence conflict,722,722,in Ref. 2; AAC23915
+Sequence conflict,849,849,in Ref. 1; AAC51144
+Sequence conflict,882,882,in Ref. 1; AAC51144 and 3; CAA75729
+Sequence conflict,941,941,in Ref. 2; AAC23915
+Sequence conflict,1116,1116,in Ref. 1; AAC51144
+Sequence conflict,1125,1126,in Ref. 1; AAC51144
+Sequence conflict,1395,1395,in Ref. 1; AAC51144 and 3; CAA75729
+Sequence conflict,1465,1465,in Ref. 4; AAC05632
+Sequence conflict,1518,1518,in Ref. 4; AAC05632
+Sequence conflict,1733,1733,in Ref. 2; AAC23915
+Sequence conflict,1989,1989,in Ref. 2; AAC23915
+Sequence conflict,2119,2119,in Ref. 1; AAC51144
+Helix,4,21,
+Helix,24,44,
+Beta strand,48,51,
+Beta strand,58,60,
+Helix,62,64,
+Helix,66,75,
+Helix,76,78,
+Beta strand,81,84,
+Helix,87,89,
+Beta strand,90,92,
+Helix,101,108,
+Helix,109,114,
+Beta strand,116,118,
+Helix,119,137,
+Beta strand,140,142,
+Beta strand,147,149,
+Beta strand,151,154,
+Turn,157,159,
+Beta strand,170,172,
+Beta strand,175,177,
+Helix,210,217,
+Turn,234,238,
+Beta strand,240,245,
+Beta strand,246,248,
+Beta strand,249,251,
+Helix,260,263,
+Beta strand,264,266,
+Helix,272,276,
+Turn,277,279,
+Helix,280,289,
+Helix,291,300,
+Turn,301,304,
+Helix,313,319,
+Helix,320,324,
+Turn,328,330,
+Helix,333,335,
+Helix,339,342,
+Helix,345,349,
+Helix,354,359,
+Beta strand,364,366,
+Helix,368,379,
+Turn,381,383,
+Helix,384,394,
+Beta strand,397,401,
+Helix,405,414,
+Helix,416,429,
+Helix,431,442,
+Helix,447,456,
+Helix,458,460,
+Helix,462,467,
+Beta strand,471,473,
+Helix,474,477,
+Turn,478,481,
+Turn,483,486,
+Helix,499,517,
+Beta strand,525,527,
+Turn,531,536,
+Helix,537,543,
+Beta strand,547,552,
+Beta strand,565,572,
+Helix,575,577,
+Turn,597,599,
+Helix,602,605,
+Helix,608,624,
+Beta strand,632,636,
+Beta strand,642,646,
+Helix,647,679,
+Helix,683,689,
+Helix,695,721,
+Beta strand,724,727,
+Helix,730,754,
+Helix,758,781,
+Turn,782,785,
+Helix,790,794,
+Helix,798,814,
+Turn,821,825,
+Beta strand,828,831,
+Helix,837,860,
+Beta strand,863,865,
+Helix,868,870,
+Turn,872,876,
+Beta strand,877,879,
+Helix,919,922,
+Beta strand,923,925,
+Beta strand,927,934,
+Helix,939,941,
+Beta strand,945,949,
+Beta strand,956,960,
+Turn,965,968,
+Helix,969,977,
+Beta strand,986,989,
+Turn,993,995,
+Beta strand,1001,1004,
+Beta strand,1005,1008,
+Beta strand,1016,1018,
+Helix,1020,1030,
+Helix,1035,1043,
+Turn,1049,1054,
+Beta strand,1055,1058,
+Turn,1059,1061,
+Helix,1064,1073,
+Helix,1074,1076,
+Helix,1077,1079,
+Beta strand,1081,1084,
+Beta strand,1086,1091,
+Helix,1094,1106,
+Beta strand,1113,1115,
+Helix,1121,1123,
+Turn,1134,1137,
+Helix,1144,1148,
+Helix,1152,1154,
+Beta strand,1156,1158,
+Beta strand,1159,1161,
+Beta strand,1201,1203,
+Helix,1205,1215,
+Beta strand,1223,1225,
+Beta strand,1228,1230,
+Beta strand,1231,1233,
+Beta strand,1236,1238,
+Helix,1240,1254,
+Turn,1255,1258,
+Beta strand,1259,1262,
+Beta strand,1263,1265,
+Helix,1266,1268,
+Helix,1269,1276,
+Helix,1343,1345,
+Helix,1349,1368,
+Helix,1370,1373,
+Helix,1374,1378,
+Helix,1379,1393,
+Helix,1400,1402,
+Helix,1407,1409,
+Beta strand,1410,1412,
+Beta strand,1414,1419,
+Helix,1425,1435,
+Beta strand,1436,1438,
+Beta strand,1440,1442,
+Beta strand,1451,1453,
+Helix,1458,1461,
+Helix,1463,1465,
+Helix,1468,1476,
+Beta strand,1481,1483,
+Helix,1486,1488,
+Helix,1489,1491,
+Beta strand,1493,1495,
+Turn,1504,1507,
+Helix,1510,1512,
+Beta strand,1513,1515,
+Turn,1517,1519,
+Beta strand,1520,1524,
+Beta strand,1526,1528,
+Helix,1530,1545,
+Beta strand,1548,1551,
+Beta strand,1558,1562,
+Helix,1567,1569,
+Turn,1570,1573,
+Helix,1574,1586,
+Turn,1587,1589,
+Helix,1593,1599,
+Helix,1602,1609,
+Beta strand,1612,1619,
+Helix,1627,1641,
+Beta strand,1645,1647,
+Turn,1649,1651,
+Beta strand,1653,1658,
+Helix,1660,1663,
+Helix,1665,1690,
+Helix,1692,1706,
+Helix,1709,1716,
+Helix,1720,1747,
+Turn,1748,1750,
+Helix,1752,1755,
+Turn,1757,1759,
+Helix,1760,1778,
+Helix,1781,1784,
+Helix,1788,1813,
+Beta strand,1817,1820,
+Helix,1821,1826,
+Helix,1827,1832,
+Helix,1833,1835,
+Helix,1837,1861,
+Beta strand,1870,1875,
+Helix,1876,1896,
+Helix,1912,1916,
+Helix,1919,1929,
+Beta strand,1931,1933,
+Beta strand,1937,1946,
+Turn,1948,1950,
+Beta strand,1952,1958,
+Beta strand,1967,1969,
+Beta strand,1974,1976,
+Helix,1978,1985,
+Beta strand,1986,1988,
+Beta strand,1993,1998,
+Beta strand,2003,2005,
+Turn,2009,2011,
+Beta strand,2013,2020,
+Beta strand,2025,2028,
+Helix,2034,2040,
+Helix,2044,2046,
+Turn,2050,2053,
+Helix,2055,2058,
+Turn,2062,2065,
+Turn,2068,2070,
+Helix,2073,2084,
+Turn,2085,2087,
+Beta strand,2090,2097,
+Helix,2103,2119,
+Beta strand,2122,2126,
+Beta strand,2131,2133,
+Turn,2134,2136,
+Beta strand,2138,2152,
+Helix,2154,2160,
+Beta strand,2166,2168,
+Helix,2179,2192,
+Beta strand,2197,2202,
+Beta strand,2207,2209,
+Helix,2217,2224,
+Turn,2225,2228,
+Beta strand,2235,2237,
+Helix,2238,2240,
+Helix,2241,2252,
