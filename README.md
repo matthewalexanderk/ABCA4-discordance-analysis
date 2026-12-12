@@ -62,10 +62,8 @@ All numbers are mean held-out ROC-AUC over five position-grouped folds, from the
 | `data/` | Manifest of fetched files and the derived tables; large raw downloads are not tracked |
 | `inputs/` | The supplied variant table |
 | `results/` | Result tables and figures |
-| `notebooks/` | End-to-end analysis and reporting notebook |
 | `tests/` | Unit tests |
 | `environment/` | Python version and the recorded package versions of the two environments |
-| `docs/` | Analysis specification (`analysis_spec.md`) and the register of external facts, with source and check |
 
 ## Limitations
 
@@ -77,8 +75,7 @@ All numbers are mean held-out ROC-AUC over five position-grouped folds, from the
   -10.7, -12.2) the number of variants called by exactly one tool ranges from 4 to 470 per direction, and at the
   Supporting thresholds for both tools the split is 106 AlphaMissense only against 129 ESM1b only (40 against 197 at
   the developers' cutoffs). A round-number grid gives 11 to 406 (`cutoff_sweep.csv`). The models were refitted at one
-  pair only, the ClinGen Supporting thresholds (`run_calibrated_cutoff_models.py`; post hoc and exploratory, with the
-  readings fixed in `docs/analysis_spec.md` section 9 before the run). There the full model has a mean fold AUC of
+  pair only, the ClinGen Supporting thresholds (`run_calibrated_cutoff_models.py`. There the full model has a mean fold AUC of
   0.822 against 0.685 for the domain family alone and 0.602 for position alone, so the finding that domain or position
   alone match the full model does not hold at these cutoffs; 42% of the AlphaMissense-only variants lie in ECD1,
   against 11% of the ESM1b-only variants. The two cohorts share 77 variants, so the AUCs are not compared by a test.
